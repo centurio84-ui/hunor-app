@@ -766,15 +766,16 @@ class EventQuizRepository {
         .update({'is_active': isActive}).eq('id', id);
   }
 
-  /// Uploads the rendered event poster PNG to public `quiz-posters/<slug>.png` so Facebook's
+  /// Uploads the rendered event poster PNG to public `quiz-posters/<slug><suffix>.png` so Facebook's
   /// crawler (`facebookexternalhit`) displays the exact event poster as a clickable card!
   Future<String?> uploadPublicPosterImage({
     required String slug,
     required Uint8List pngBytes,
+    String suffix = '',
   }) async {
     final cleanSlug = slug.trim().toLowerCase();
     if (cleanSlug.isEmpty) return null;
-    final objectPath = '$cleanSlug.png';
+    final objectPath = '$cleanSlug$suffix.png';
     try {
       await _client.storage.from('quiz-posters').uploadBinary(
             objectPath,
@@ -782,7 +783,7 @@ class EventQuizRepository {
             fileOptions: const FileOptions(
               contentType: 'image/png',
               upsert: true,
-              cacheControl: '60',
+              cacheControl: '30',
             ),
           );
       return _client.storage.from('quiz-posters').getPublicUrl(objectPath);

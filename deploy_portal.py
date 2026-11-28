@@ -5,19 +5,23 @@ Használat Mac-en:
   python3 deploy_portal.py
 """
 import hashlib
+import io
 import json
 import os
+import shutil
 import ssl
 import subprocess
 import sys
 import time
 from tempfile import TemporaryDirectory
 import urllib.request
+import zipfile
 from pathlib import Path
 
 SITE_ID = "e3cb84ef-0c83-4ac4-9f2e-472f14a76369"
 ROOT_DIR = Path(__file__).resolve().parent
 PORTAL_DIR = ROOT_DIR / "portal"
+FUNCTIONS_DIR = ROOT_DIR / "netlify" / "functions"
 TOKEN_FILE = ROOT_DIR / ".netlify-token"
 
 
@@ -39,7 +43,29 @@ def api_request(url: str, method: str, token: str, data: bytes = None, content_t
         req.add_header("Content-Type", content_type)
     ctx = ssl._create_unverified_context()
     with urllib.request.urlopen(req, context=ctx) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        raw = resp.read().decode("utf-8")
+        return json.loads(raw) if raw.strip() else {}
+
+
+def build_function_zips():
+    func_hashes = {}
+    func_zips_by_name = {}
+    if not FUNCTIONS_DIR.exists():
+        return func_hashes, func_zips_by_name
+
+    for js_file in sorted(FUNCTIONS_DIR.glob("*.js")):
+        name = js_file.stem
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            info = zipfile.ZipInfo(js_file.name)
+            info.date_time = (2026, 1, 1, 0, 0, 0)
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, js_file.read_bytes())
+        zip_bytes = buf.getvalue()
+        sha256_hex = hashlib.sha256(zip_bytes).hexdigest().lower()
+        func_hashes[name] = sha256_hex
+        func_zips_by_name[name] = (sha256_hex, zip_bytes)
+    return func_hashes, func_zips_by_name
 
 
 def main():
@@ -48,11 +74,14 @@ def main():
         sys.exit(1)
 
     token = get_token()
+    flutter_bin = shutil.which("flutter") or str(
+        Path.home() / "development" / "flutter" / "bin" / "flutter"
+    )
     with TemporaryDirectory(prefix="hunor-planning-") as temporary_dir:
         planning = Path(temporary_dir) / "planning"
         subprocess.run(
             [
-                "flutter", "build", "web", "--release",
+                flutter_bin, "build", "web", "--release",
                 "--base-href", "/planning/",
                 "--dart-define=HUNOR_PORTAL_PLANNING=true",
                 "--output", str(planning),
@@ -75,9 +104,15 @@ def deploy_site(token: str, planning: Path):
                 sha_map[relative] = sha1
                 file_objects[sha1] = path
 
-    print(f"Feltöltendő portál- és tervezőfájlok: {len(sha_map)}")
+    func_hashes, func_zips_by_name = build_function_zips()
 
-    body = json.dumps({"files": sha_map}).encode("utf-8")
+    print(f"Feltöltendő portál- és tervezőfájlok: {len(sha_map)} (Netlify Functions: {len(func_hashes)})")
+
+    payload = {"files": sha_map}
+    if func_hashes:
+        payload["functions"] = func_hashes
+
+    body = json.dumps(payload).encode("utf-8")
     deploy = api_request(
         f"https://api.netlify.com/api/v1/sites/{SITE_ID}/deploys",
         "POST",
@@ -87,7 +122,11 @@ def deploy_site(token: str, planning: Path):
 
     deploy_id = deploy["id"]
     required = deploy.get("required", [])
-    print(f"Deploy létrehozva: {deploy_id} (Feltöltendő módosult fájlok: {len(required)} db)")
+    required_funcs = set(deploy.get("required_functions", []) or [])
+    print(
+        f"Deploy létrehozva: {deploy_id} "
+        f"(Módosult fájlok: {len(required)} db, Módosult függvények: {len(required_funcs)} db)"
+    )
 
     for sha in required:
         fpath = file_objects[sha]
@@ -101,7 +140,18 @@ def deploy_site(token: str, planning: Path):
         )
         print(f"  ✓ Feltöltve: {fpath.name}")
 
-    for _ in range(15):
+    for fn_name, (fn_sha256, zip_bytes) in func_zips_by_name.items():
+        if fn_sha256 in required_funcs or required_funcs:
+            api_request(
+                f"https://api.netlify.com/api/v1/deploys/{deploy_id}/functions/{fn_name}?runtime=js",
+                "PUT",
+                token,
+                data=zip_bytes,
+                content_type="application/octet-stream",
+            )
+            print(f"  ✓ Netlify Function feltöltve: {fn_name}")
+
+    for _ in range(20):
         time.sleep(2)
         check = api_request(
             f"https://api.netlify.com/api/v1/sites/{SITE_ID}/deploys/{deploy_id}",
