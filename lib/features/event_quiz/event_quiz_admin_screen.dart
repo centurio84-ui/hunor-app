@@ -15,6 +15,7 @@ import '../../theme/hunor_theme.dart';
 import 'device_hash_helper.dart';
 import 'event_quiz_models.dart';
 import 'event_quiz_repository.dart';
+import 'facebook_poster_renderer.dart';
 
 enum _EventStatusFilter { all, active, inactive }
 
@@ -1357,8 +1358,9 @@ class _QuizEventFormDialogState extends State<_QuizEventFormDialog> {
           if (!_effectiveStats.any((s) => s.category == c)) c,
       ];
 
+      late final QuizEvent savedEvent;
       if (widget.existing == null) {
-        await widget.repository.createEvent(
+        savedEvent = await widget.repository.createEvent(
           slug: _slug.text.trim().toLowerCase(),
           title: _title.text.trim(),
           selectedCategories: orderedCats,
@@ -1372,7 +1374,7 @@ class _QuizEventFormDialogState extends State<_QuizEventFormDialog> {
           isActive: _isActive,
         );
       } else {
-        await widget.repository.updateEvent(
+        savedEvent = await widget.repository.updateEvent(
           id: widget.existing!.id,
           slug: _slug.text.trim().toLowerCase(),
           title: _title.text.trim(),
@@ -1387,6 +1389,17 @@ class _QuizEventFormDialogState extends State<_QuizEventFormDialog> {
           isActive: _isActive,
         );
       }
+      // Pre-publish the 1200x630 clickable Facebook poster card in the background
+      unawaited(() async {
+        try {
+          final fbBytes = await renderFacebookClickableCardPng(event: savedEvent);
+          await widget.repository.uploadPublicPosterImage(
+            slug: savedEvent.slug,
+            pngBytes: fbBytes,
+            suffix: '-fb',
+          );
+        } catch (_) {}
+      }());
       if (!mounted) return;
       Navigator.pop(context, 'saved');
     } catch (e) {
@@ -1729,12 +1742,20 @@ class _PrintableQrPosterDialogState extends State<_PrintableQrPosterDialog> {
   Future<void> _syncPosterToCloudSilently() async {
     if (!mounted || _cloudSynced) return;
     try {
-      final pngBytes = await _capturePosterPngBytes(pixelRatio: 2.5);
-      final uploaded = await widget.repository.uploadPublicPosterImage(
+      final results = await Future.wait([
+        renderFacebookClickableCardPng(event: widget.event),
+        _capturePosterPngBytes(pixelRatio: 2.5),
+      ]);
+      final uploadedFb = await widget.repository.uploadPublicPosterImage(
         slug: widget.event.slug,
-        pngBytes: pngBytes,
+        pngBytes: results[0],
+        suffix: '-fb',
       );
-      if (uploaded != null && mounted) {
+      await widget.repository.uploadPublicPosterImage(
+        slug: widget.event.slug,
+        pngBytes: results[1],
+      );
+      if (uploadedFb != null && mounted) {
         setState(() => _cloudSynced = true);
       }
     } catch (_) {}
@@ -1773,10 +1794,13 @@ class _PrintableQrPosterDialogState extends State<_PrintableQrPosterDialog> {
     setState(() => _sharing = true);
     try {
       if (!_cloudSynced) {
-        final pngBytes = await _capturePosterPngBytes(pixelRatio: 2.5);
+        final fbBytes = await renderFacebookClickableCardPng(
+          event: widget.event,
+        );
         await widget.repository.uploadPublicPosterImage(
           slug: widget.event.slug,
-          pngBytes: pngBytes,
+          pngBytes: fbBytes,
+          suffix: '-fb',
         );
         _cloudSynced = true;
       }
@@ -1791,7 +1815,7 @@ class _PrintableQrPosterDialogState extends State<_PrintableQrPosterDialog> {
         const SnackBar(
           duration: Duration(seconds: 6),
           content: Text(
-            '✓ Facebook megosztó megnyitva! A poszterkép egyetlen nagy KATTINTHATÓ kártyaként jelenik meg (a link a vágólapra is került)!',
+            '✓ Facebook megosztó megnyitva! A teljes poszterkép egyetlen nagy KATTINTHATÓ kártyaként jelenik meg (a link a vágólapra is került)!',
           ),
         ),
       );
@@ -2553,7 +2577,7 @@ class _PrintableQrPosterDialogState extends State<_PrintableQrPosterDialog> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        '💡 Facebookra: kattints a „Facebookra posztolás” gombra (vagy csak másold be a linket külön kép feltöltése nélkül) – így a teljes poszterkép KATTINTHATÓ lesz a Facebookon!',
+                        '💡 Facebookra: nyomj a kék „Facebookra posztolás” gombra (vagy csak illeszd be a linket külön kép feltöltése nélkül) – így a teljes poszterkép KATTINTHATÓ kártyaként jelenik meg! Ha sima fotóként / Storyba töltenéd fel, használd a Kép letöltése gombot.',
                         style: TextStyle(
                           fontSize: 11.5,
                           height: 1.35,
@@ -2562,43 +2586,47 @@ class _PrintableQrPosterDialogState extends State<_PrintableQrPosterDialog> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                if (!_cloudSynced) {
-                                  await _syncPosterToCloudSilently();
-                                }
-                                await Clipboard.setData(
-                                  ClipboardData(text: url),
-                                );
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    duration: Duration(seconds: 6),
-                                    content: Text(
-                                      '✓ Kattintható poszter-link vágólapra másolva! Illeszd be Facebookra (kép feltöltése nélkül), és a poszter kattintható kártyaként jelenik meg!',
-                                    ),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              if (!_cloudSynced) {
+                                await _syncPosterToCloudSilently();
+                              }
+                              await Clipboard.setData(
+                                ClipboardData(text: url),
+                              );
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  duration: Duration(seconds: 6),
+                                  content: Text(
+                                    '✓ Kattintható poszter-link vágólapra másolva! Illeszd be Facebookra (külön kép feltöltése nélkül), és a poszter kattintható kártyaként jelenik meg!',
                                   ),
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.link_rounded,
-                                size: 16,
-                              ),
-                              label: const Text('Kattintható link másolása'),
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.link_rounded,
+                              size: 16,
                             ),
+                            label: const Text('Kattintható link másolása'),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: (_sharing || _exporting)
-                                  ? null
-                                  : _copyPosterImageForFacebook,
-                              icon: const Icon(Icons.image_outlined, size: 16),
-                              label: const Text('Csak kép másolása'),
-                            ),
+                          OutlinedButton.icon(
+                            onPressed: (_sharing || _exporting)
+                                ? null
+                                : _downloadPosterPng,
+                            icon: const Icon(Icons.download_rounded, size: 16),
+                            label: const Text('Kép letöltése (PNG)'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: (_sharing || _exporting)
+                                ? null
+                                : _copyPosterImageForFacebook,
+                            icon: const Icon(Icons.image_outlined, size: 16),
+                            label: const Text('Kép másolása'),
                           ),
                         ],
                       ),
