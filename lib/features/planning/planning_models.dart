@@ -177,6 +177,9 @@ class Obstacle3D {
     required this.type,
     required this.localPosition,
     required this.rotationY,
+    this.label,
+    this.color,
+    this.status,
     this.dimensions,
     this.insaragCheckpointId,
     this.linkedTimelineEventId,
@@ -190,6 +193,9 @@ class Obstacle3D {
   final String type;
   final List<double> localPosition;
   final double rotationY;
+  final String? label;
+  final String? color;
+  final String? status;
   final List<double>? dimensions;
   final String? insaragCheckpointId;
   final String? linkedTimelineEventId;
@@ -221,6 +227,9 @@ class Obstacle3D {
       type: (json['type'] ?? 'lifting_concrete').toString(),
       localPosition: pos,
       rotationY: (json['rotationY'] as num?)?.toDouble() ?? 0.0,
+      label: json['label'] as String?,
+      color: json['color'] as String?,
+      status: json['status'] as String?,
       dimensions: dims,
       insaragCheckpointId: json['insaragCheckpointId'] as String?,
       linkedTimelineEventId: json['linkedTimelineEventId'] as String?,
@@ -240,6 +249,9 @@ class Obstacle3D {
         'type': type,
         'localPosition': localPosition,
         'rotationY': rotationY,
+        if (label != null && label!.isNotEmpty) 'label': label,
+        if (color != null && color!.isNotEmpty) 'color': color,
+        if (status != null && status!.isNotEmpty) 'status': status,
         if (dimensions != null) 'dimensions': dimensions,
         'insaragCheckpointId': insaragCheckpointId,
         if (linkedTimelineEventId != null)
@@ -258,6 +270,11 @@ class CasualtyPlacement3D {
     this.localPosition,
     this.rotationY = 0.0,
     this.pose = 'lying',
+    this.code,
+    this.title,
+    this.injuryType,
+    this.triage,
+    this.assignedTeam,
   });
 
   final String casualtyId;
@@ -266,6 +283,11 @@ class CasualtyPlacement3D {
   final List<double>? localPosition;
   final double rotationY;
   final String pose;
+  final String? code;
+  final String? title;
+  final String? injuryType;
+  final String? triage;
+  final String? assignedTeam;
 
   factory CasualtyPlacement3D.fromJson(Map<String, dynamic> json) {
     final rawPos = json['localPosition'];
@@ -283,6 +305,11 @@ class CasualtyPlacement3D {
       localPosition: pos,
       rotationY: (json['rotationY'] as num?)?.toDouble() ?? 0.0,
       pose: (json['pose'] ?? 'lying').toString(),
+      code: json['code'] as String?,
+      title: json['title'] as String?,
+      injuryType: json['injuryType'] as String?,
+      triage: json['triage'] as String?,
+      assignedTeam: json['assignedTeam'] as String?,
     );
   }
 
@@ -293,6 +320,11 @@ class CasualtyPlacement3D {
         if (localPosition != null) 'localPosition': localPosition,
         'rotationY': rotationY,
         'pose': pose,
+        if (code != null && code!.isNotEmpty) 'code': code,
+        if (title != null && title!.isNotEmpty) 'title': title,
+        if (injuryType != null) 'injuryType': injuryType,
+        if (triage != null && triage!.isNotEmpty) 'triage': triage,
+        if (assignedTeam != null) 'assignedTeam': assignedTeam,
       };
 }
 
@@ -302,12 +334,14 @@ class ExerciseScene3D {
     this.obstacles = const [],
     this.casualtyPlacements = const [],
     this.labelsVisible = true,
+    this.labelMode = 'all',
   });
 
   final List<Container3D> containers;
   final List<Obstacle3D> obstacles;
   final List<CasualtyPlacement3D> casualtyPlacements;
   final bool labelsVisible;
+  final String labelMode; // 'all' | 'titles' | 'hidden'
 
   bool get isEmpty =>
       containers.isEmpty && obstacles.isEmpty && casualtyPlacements.isEmpty;
@@ -317,6 +351,11 @@ class ExerciseScene3D {
     final rawC = json['containers'];
     final rawO = json['obstacles'];
     final rawP = json['casualtyPlacements'];
+    final vis = json['labelsVisible'] != false;
+    final rawMode = json['labelMode']?.toString();
+    final effectiveMode = (rawMode == 'all' || rawMode == 'titles' || rawMode == 'hidden')
+        ? rawMode!
+        : (vis ? 'all' : 'hidden');
     return ExerciseScene3D(
       containers: rawC is List
           ? rawC
@@ -337,13 +376,15 @@ class ExerciseScene3D {
                   CasualtyPlacement3D.fromJson(Map<String, dynamic>.from(p)))
               .toList()
           : const [],
-      labelsVisible: json['labelsVisible'] != false,
+      labelsVisible: effectiveMode != 'hidden',
+      labelMode: effectiveMode,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'version': 3,
-        'labelsVisible': labelsVisible,
+        'labelsVisible': labelMode != 'hidden',
+        'labelMode': labelMode,
         'containers': [for (final c in containers) c.toJson()],
         'obstacles': [for (final o in obstacles) o.toJson()],
         'casualtyPlacements': [for (final p in casualtyPlacements) p.toJson()],

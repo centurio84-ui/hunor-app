@@ -113,7 +113,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
 
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
       final iframe = _createElement('iframe')
-        ..src = '3d_container_planner.html?v=3'
+        ..src = '3d_container_planner.html?v=4'
         ..setAttribute('allow', 'accelerometer; gyroscope')
         ..setAttribute('title', '3D Konténerváz tervező');
       iframe.style
@@ -291,8 +291,9 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       final casualties = <Map<String, dynamic>>[];
       var sIndex = 1;
       for (final b in medicalBubbles) {
-        final code =
-            'S-${sIndex.toString().padLeft(2, '0')}';
+        final code = (b.specs['casualty_code']?.toString().trim().isNotEmpty == true)
+            ? b.specs['casualty_code'].toString().trim()
+            : 'S-${sIndex.toString().padLeft(2, '0')}';
         sIndex++;
         final blk = timelineByBubbleId[b.id];
         casualties.add({
@@ -303,6 +304,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           'careNotes': (b.specs['care_notes'] ?? '').toString(),
           'patientCount': (b.specs['patient_count'] as num?)?.toInt() ?? 1,
           'triage': _triageFromVictim(b),
+          'assignedTeam': (b.specs['assigned_team'] ?? '').toString(),
           'sectorId': b.sectorId,
           'plannedTimeLabel':
               blk != null ? _formatOffsetLabel(blk.planned.start) : null,
@@ -371,6 +373,9 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
   }
 
   String _obstacleTitleHu(Obstacle3D obs, String containerLabel) {
+    if (obs.label != null && obs.label!.trim().isNotEmpty) {
+      return '$containerLabel – ${obs.label!.trim()}';
+    }
     final base = switch (obs.type) {
       'shoring_zone' => 'Dúcolási / megtámasztási zóna',
       'lifting_concrete' => 'Emelendő betonelem (Lifting & Moving)',
@@ -428,9 +433,26 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         final nextPlaced = placement?.placed == true;
         final nextCont = nextPlaced ? placement?.containerId : null;
         final nextPos = nextPlaced ? placement?.localPosition : null;
+        final nextTitle = (placement?.title != null && placement!.title!.trim().isNotEmpty)
+            ? placement.title!.trim()
+            : b.title;
+        final nextCode = placement?.code?.trim();
+        final nextInjury = placement?.injuryType?.trim();
+        final nextTriage = placement?.triage?.trim();
+        final nextTeam = placement?.assignedTeam?.trim();
+
+        final prevCode = b.specs['casualty_code']?.toString();
+        final prevInjury = b.specs['injury_type']?.toString();
+        final prevTriage = b.specs['triage']?.toString();
+        final prevTeam = b.specs['assigned_team']?.toString();
 
         if (prevPlaced != nextPlaced ||
             prevCont != nextCont ||
+            b.title != nextTitle ||
+            (nextCode != null && nextCode != prevCode) ||
+            (nextInjury != null && nextInjury != prevInjury) ||
+            (nextTriage != null && nextTriage != prevTriage) ||
+            (nextTeam != null && nextTeam != prevTeam) ||
             jsonEncode(b.specs['local_pos_3d']) != jsonEncode(nextPos)) {
           final updatedSpecs = <String, dynamic>{
             ...b.specs,
@@ -440,12 +462,16 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
                 nextCont != null ? containerLabels[nextCont] : null,
             'local_pos_3d': nextPos,
             'pose_3d': placement?.pose ?? 'lying',
+            if (nextCode != null && nextCode.isNotEmpty) 'casualty_code': nextCode,
+            if (nextInjury != null) 'injury_type': nextInjury,
+            if (nextTriage != null && nextTriage.isNotEmpty) 'triage': nextTriage,
+            if (nextTeam != null) 'assigned_team': nextTeam,
           };
           await repo.updateBubbleDetails(
             bubble: b,
             discipline: BubbleDiscipline.medical,
             estimatedHours: b.estimatedHours,
-            title: b.title,
+            title: nextTitle,
             specs: updatedSpecs,
           );
         }
