@@ -463,7 +463,7 @@
     const date = new Date(row.starts_at);
     const endDate = row.ends_at ? new Date(row.ends_at) : new Date(date.getTime() + 60 * 60 * 1000);
     const dateInputValue = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-    const event = { id: row.id, startsAt:row.starts_at, endsAt:row.ends_at||endDate.toISOString(), title: row.title, date: dateInputValue(date), time: date.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}), endDate: dateInputValue(endDate), endTime: endDate.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}), place: row.location || '', eventType:row.event_type, kind: eventName[row.event_type] || eventName.other, visibility: row.visibility, description: row.description || '' };
+    const event = { id: row.id, createdBy: row.created_by, startsAt:row.starts_at, endsAt:row.ends_at||endDate.toISOString(), title: row.title, date: dateInputValue(date), time: date.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}), endDate: dateInputValue(endDate), endTime: endDate.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}), place: row.location || '', eventType:row.event_type, kind: eventName[row.event_type] || eventName.other, visibility: row.visibility, description: row.description || '' };
     event.tone = row.event_type === 'alert' ? 'blue' : row.event_type === 'demonstration' ? 'orange' : '';
     return event;
   }
@@ -766,16 +766,19 @@
 
   async function renderEventDetails(event, body) {
     const approved = user?.membershipStatus === 'approved';
-    let attendees = [], comments = [];
+    let attendees = [], comments = [], assigned = null;
     if (approved) {
-      const [participantsResult, commentsResult] = await Promise.all([
+      const [participantsResult, commentsResult, rolesResult] = await Promise.all([
         sb.from('event_participants').select('member_id,participation_role,profiles(name,position)').eq('event_id', event.id).eq('response', 'going').order('responded_at', { ascending: true }),
-        sb.from('event_comments').select('id,author_id,content,created_at,profiles(name)').eq('event_id', event.id).order('created_at', { ascending: true })
+        sb.from('event_comments').select('id,author_id,content,created_at,profiles(name)').eq('event_id', event.id).order('created_at', { ascending: true }),
+        event.eventType === 'alert' ? Promise.resolve({data:null}) :
+          sb.from('event_attendee_roles').select('member_id,role,profiles(name,position)').eq('event_id',event.id)
       ]);
       if (participantsResult.error) throw participantsResult.error;
       if (commentsResult.error) throw commentsResult.error;
       attendees = participantsResult.data || [];
       comments = commentsResult.data || [];
+      assigned = rolesResult.error ? null : rolesResult.data;
     }
     if (!body.isConnected) return;
     const date = new Date(`${event.date}T${event.time || '00:00'}`);
@@ -784,7 +787,9 @@
       const canDelete = comment.author_id === user.id || canEditContent();
       return `<article class="event-comment"><div class="event-comment-head"><b>${esc(comment.profiles?.name || 'Csapattag')}</b><span>${esc(new Date(comment.created_at).toLocaleString('hu-HU',{dateStyle:'medium',timeStyle:'short'}))}${canDelete ? ` · <button type="button" class="event-comment-delete" onclick="deleteEventComment('${esc(comment.id)}','${esc(event.id)}')">Törlés</button>` : ''}</span></div><p>${esc(comment.content)}</p></article>`;
     }).join('') : '<div class="empty">Még nincs hozzászólás.</div>';
-    body.innerHTML = `<div class="event-details-meta"><span>◷ ${esc(date.toLocaleString('hu-HU',{dateStyle:'full',timeStyle:'short'}))}${esc(endText)}</span><span>⌖ ${esc(event.place || 'Helyszín nincs megadva')}</span><span class="tag ${esc(event.tone || '')}">${esc(event.kind)}</span></div>${event.description ? `<p>${esc(event.description)}</p>` : ''}<section class="event-details-section"><h3>Jelentkezők · ${attendees.length}</h3>${approved ? renderParticipationGroups(event,attendees) : '<p class="empty">A jelentkezőlista csak jóváhagyott tagoknak látható.</p>'}</section><section class="event-details-section"><h3>Hozzászólások · ${comments.length}</h3><div class="event-comment-list">${commentHtml}</div>${approved ? `<form class="event-comment-form" id="eventCommentForm"><textarea name="content" maxlength="2000" required placeholder="Írj hozzászólást az eseményhez…" aria-label="Hozzászólás"></textarea><button class="pill-btn" type="submit">Hozzászólás küldése</button></form>` : '<p class="empty">Hozzászólni jóváhagyott tagként lehet.</p>'}</section>`;
+    body.innerHTML = `<div class="event-details-meta"><span>◷ ${esc(date.toLocaleString('hu-HU',{dateStyle:'full',timeStyle:'short'}))}${esc(endText)}</span><span>⌖ ${esc(event.place || 'Helyszín nincs megadva')}</span><span class="tag ${esc(event.tone || '')}">${esc(event.kind)}</span></div>${event.description ? `<p>${esc(event.description)}</p>` : ''}<section class="event-details-section"><h3>${assigned ? 'Résztvevők és oktatók' : `Jelentkezők · ${attendees.length}`}</h3>${approved ? renderEventAttendance(event,attendees,assigned) : '<p class="empty">A jelentkezőlista csak jóváhagyott tagoknak látható.</p>'}</section><section class="event-details-section"><h3>Hozzászólások · ${comments.length}</h3><div class="event-comment-list">${commentHtml}</div>${approved ? `<form class="event-comment-form" id="eventCommentForm"><textarea name="content" maxlength="2000" required placeholder="Írj hozzászólást az eseményhez…" aria-label="Hozzászólás"></textarea><button class="pill-btn" type="submit">Hozzászólás küldése</button></form>` : '<p class="empty">Hozzászólni jóváhagyott tagként lehet.</p>'}</section>`;
+    const manage = body.querySelector('[data-manage-event-attendance]');
+    manage?.addEventListener('click', () => openEventAttendanceEditor(event, body, attendees, assigned));
     const form = body.querySelector('#eventCommentForm');
     form?.addEventListener('submit', async e => {
       e.preventDefault();
@@ -796,6 +801,103 @@
       if (tellError(error, 'Nem sikerült elküldeni a hozzászólást.')) { button.disabled = false; return; }
       await renderEventDetails(event, body);
     });
+  }
+
+  function canManageEventAttendance(event) {
+    return Boolean(user?.membershipStatus === 'approved' && !guest &&
+      event.eventType !== 'alert' && (user.isAdmin || event.createdBy === user.id));
+  }
+
+  function renderEventAttendance(event, attendees, assignments) {
+    if (!assignments) return renderParticipationGroups(event, attendees);
+    const roles = new Map(assignments.map(item => [item.member_id, item]));
+    const participantRows = attendees.filter(item => roles.get(item.member_id)?.role !== 'instructor');
+    const applicantIds = new Set(attendees.map(item => item.member_id));
+    participantRows.push(...assignments.filter(item =>
+      item.role === 'participant' && !applicantIds.has(item.member_id)));
+    const instructors = assignments.filter(item => item.role === 'instructor');
+    return `${event.eventType === 'exercise' ? '' : `<h4>Résztvevők · ${participantRows.length}</h4>`}
+      ${renderParticipationGroups(event, participantRows)}
+      <section class="exercise-group">
+        <h4>Oktatók <span>${instructors.length}</span></h4>
+        ${instructors.length ? `<ul>${instructors.map(item => `<li>${esc(item.profiles?.name || 'Csapattag')}</li>`).join('')}</ul>`
+          : '<p class="log-help">Még nincs kijelölt oktató.</p>'}
+      </section>
+      ${canManageEventAttendance(event) ? '<button type="button" class="secondary" data-manage-event-attendance>Résztvevők és oktatók kezelése</button>' : ''}`;
+  }
+
+  async function openEventAttendanceEditor(event, body, attendees, assignments) {
+    if (!canManageEventAttendance(event)) return;
+    const trigger = body.querySelector('[data-manage-event-attendance]');
+    if (!trigger || trigger.disabled) return;
+    trigger.disabled = true;
+    try {
+      const {data, error} = await sb.from('profiles').select('id,name,position')
+        .eq('membership_status','approved').order('name');
+      if (error) throw error;
+      if (!body.isConnected || !canManageEventAttendance(event)) return;
+      const members = new Map((data || []).map(member => [member.id,member]));
+      const applicantIds = new Set(attendees.map(member => member.member_id));
+      const options = membersList => membersList.map(member =>
+        `<option value="${esc(member.id)}">${esc(member.name || 'Csapattag')}${member.position ? ` · ${esc(member.position)}` : ''}</option>`).join('');
+      const roster = [...members.values()];
+      const current = new Map(assignments.map(assignment => [assignment.member_id,assignment.role]));
+      const form = document.createElement('form');
+      form.className = 'event-details-section';
+      form.innerHTML = `<label>Tag kiválasztása
+        <select name="member" required><option value="">Válassz tagot</option>
+          <optgroup label="Jelentkezők">${options(roster.filter(member => applicantIds.has(member.id)))}</optgroup>
+          <optgroup label="További jóváhagyott tagok">${options(roster.filter(member => !applicantIds.has(member.id)))}</optgroup>
+        </select></label>
+        <label>Szerep <select name="role"><option value="participant">Résztvevő</option><option value="instructor">Oktató</option></select></label>
+        <button type="submit" class="pill-btn">Mentés</button>
+        <button type="button" class="secondary" data-clear-role disabled>Kijelölés törlése</button>
+        <button type="button" class="secondary" data-cancel>Mégse</button>`;
+      trigger.after(form);
+      const memberSelect = form.elements.namedItem('member');
+      const roleSelect = form.elements.namedItem('role');
+      const clearButton = form.querySelector('[data-clear-role]');
+      const syncRole = () => {
+        roleSelect.value = current.get(memberSelect.value) || 'participant';
+        clearButton.disabled = !current.has(memberSelect.value);
+      };
+      memberSelect.addEventListener('change', syncRole);
+      form.querySelector('[data-cancel]').onclick = () => { form.remove(); trigger.disabled = false; trigger.focus(); };
+      let saving = false;
+      const save = async clear => {
+        if (saving || !canManageEventAttendance(event) || !members.has(memberSelect.value)) return;
+        const buttons = [...form.querySelectorAll('button')];
+        saving = true;
+        buttons.forEach(button => button.disabled = true);
+        try {
+          const memberId = memberSelect.value;
+          const table = sb.from('event_attendee_roles');
+          // Use POST for first assignment and PATCH for changes; the primary
+          // key rejects concurrent duplicate inserts without merging keys.
+          const request = clear
+            ? table.delete().eq('event_id',event.id).eq('member_id',memberId)
+            : current.has(memberId)
+              ? table.update({role:roleSelect.value}).eq('event_id',event.id).eq('member_id',memberId)
+              : table.insert({event_id:event.id,member_id:memberId,role:roleSelect.value});
+          const {error} = await request.select('member_id').single();
+          if (error) throw error;
+          notify(clear ? 'A kijelölést töröltük.' : 'A szerepet elmentettük.');
+          if (body.isConnected) await renderEventDetails(event,body);
+        } catch (error) {
+          tellError(error,'A szerepet nem sikerült frissíteni. Frissítsd az esemény adatlapját.');
+        } finally {
+          saving = false;
+          buttons.forEach(button => button.disabled = false);
+          clearButton.disabled = !current.has(memberSelect.value);
+        }
+      };
+      form.addEventListener('submit', event => { event.preventDefault(); void save(false); });
+      clearButton.onclick = () => void save(true);
+      memberSelect.focus();
+    } catch (error) {
+      trigger.disabled = false;
+      tellError(error,'A jóváhagyott tagok listája nem tölthető be.');
+    }
   }
 
   window.openEventDetails = async eventId => {
