@@ -790,6 +790,9 @@
     body.innerHTML = `<div class="event-details-meta"><span>◷ ${esc(date.toLocaleString('hu-HU',{dateStyle:'full',timeStyle:'short'}))}${esc(endText)}</span><span>⌖ ${esc(event.place || 'Helyszín nincs megadva')}</span><span class="tag ${esc(event.tone || '')}">${esc(event.kind)}</span></div>${event.description ? `<p>${esc(event.description)}</p>` : ''}<section class="event-details-section"><h3>${assigned ? 'Résztvevők és oktatók' : `Jelentkezők · ${attendees.length}`}</h3>${approved ? renderEventAttendance(event,attendees,assigned) : '<p class="empty">A jelentkezőlista csak jóváhagyott tagoknak látható.</p>'}</section><section class="event-details-section"><h3>Hozzászólások · ${comments.length}</h3><div class="event-comment-list">${commentHtml}</div>${approved ? `<form class="event-comment-form" id="eventCommentForm"><textarea name="content" maxlength="2000" required placeholder="Írj hozzászólást az eseményhez…" aria-label="Hozzászólás"></textarea><button class="pill-btn" type="submit">Hozzászólás küldése</button></form>` : '<p class="empty">Hozzászólni jóváhagyott tagként lehet.</p>'}</section>`;
     const manage = body.querySelector('[data-manage-event-attendance]');
     manage?.addEventListener('click', () => openEventAttendanceEditor(event, body, attendees, assigned));
+    body.querySelectorAll('[data-applicant-role]').forEach(input => {
+      input.addEventListener('change', () => saveApplicantRole(event, body, assigned, input));
+    });
     const form = body.querySelector('#eventCommentForm');
     form?.addEventListener('submit', async e => {
       e.preventDefault();
@@ -808,6 +811,53 @@
       event.eventType !== 'alert' && (user.isAdmin || event.createdBy === user.id));
   }
 
+  function renderApplicantRolePicker(member, role) {
+    const id = esc(member.member_id);
+    const name = esc(member.profiles?.name || 'Csapattag');
+    return `<fieldset class="participation-admin" style="border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.65rem">
+      <legend class="sr-only">${name} szerepe</legend>
+      ${[['participant','Résztvevő'],['instructor','Oktató']].map(([value,label]) =>
+        `<label><input type="radio" name="applicant-role-${id}" data-applicant-role="${id}" value="${value}" ${role === value ? 'checked' : ''}> ${label}</label>`).join('')}
+    </fieldset>`;
+  }
+
+  async function writeEventAttendanceRole(eventId, memberId, role, exists) {
+    const table = sb.from('event_attendee_roles');
+    const request = role === null
+      ? table.delete().eq('event_id',eventId).eq('member_id',memberId)
+      : exists
+        ? table.update({role}).eq('event_id',eventId).eq('member_id',memberId)
+        : table.insert({event_id:eventId,member_id:memberId,role});
+    const {error} = await request.select('member_id').single();
+    if (error) throw error;
+  }
+
+  async function saveApplicantRole(event, body, assignments, input) {
+    if (!input.checked || !assignments || !canManageEventAttendance(event)) return;
+    const memberId = input.dataset.applicantRole;
+    const previous = assignments.find(item => item.member_id === memberId);
+    const controls = [...body.querySelectorAll('[data-applicant-role], [data-manage-event-attendance]')];
+    const activeControls = controls.filter(control => !control.disabled);
+    activeControls.forEach(control => control.disabled = true);
+    try {
+      await writeEventAttendanceRole(event.id, memberId, input.value, Boolean(previous));
+    } catch (error) {
+      input.closest('fieldset').querySelectorAll('input').forEach(choice => {
+        choice.checked = choice.value === previous?.role;
+      });
+      tellError(error, 'A szerepet nem sikerült menteni.');
+      activeControls.forEach(control => control.disabled = false);
+      return;
+    }
+    if (!body.isConnected) return;
+    notify('A szerepet elmentettük.');
+    try {
+      await renderEventDetails(event,body);
+    } catch (error) {
+      tellError(error, 'A szerepet elmentettük, de az adatlapot nem sikerült frissíteni.');
+    }
+  }
+
   function renderEventAttendance(event, attendees, assignments) {
     if (!assignments) return renderParticipationGroups(event, attendees);
     const roles = new Map(assignments.map(item => [item.member_id, item]));
@@ -816,14 +866,17 @@
     participantRows.push(...assignments.filter(item =>
       item.role === 'participant' && !applicantIds.has(item.member_id)));
     const instructors = assignments.filter(item => item.role === 'instructor');
+    const renderRolePicker = member => canManageEventAttendance(event) && applicantIds.has(member.member_id)
+      ? renderApplicantRolePicker(member, roles.get(member.member_id)?.role)
+      : '';
     return `${event.eventType === 'exercise' ? '' : `<h4>Résztvevők · ${participantRows.length}</h4>`}
-      ${renderParticipationGroups(event, participantRows)}
+      ${renderParticipationGroups(event, participantRows, renderRolePicker)}
       <section class="exercise-group">
         <h4>Oktatók <span>${instructors.length}</span></h4>
-        ${instructors.length ? `<ul>${instructors.map(item => `<li>${esc(item.profiles?.name || 'Csapattag')}</li>`).join('')}</ul>`
+        ${instructors.length ? `<ul>${instructors.map(item => `<li class="event-attendee">${esc(item.profiles?.name || 'Csapattag')}${renderRolePicker(item)}</li>`).join('')}</ul>`
           : '<p class="log-help">Még nincs kijelölt oktató.</p>'}
       </section>
-      ${canManageEventAttendance(event) ? '<button type="button" class="secondary" data-manage-event-attendance>Résztvevők és oktatók kezelése</button>' : ''}`;
+      ${canManageEventAttendance(event) ? '<button type="button" class="secondary" data-manage-event-attendance>Tag hozzáadása vagy kijelölés törlése</button>' : ''}`;
   }
 
   async function openEventAttendanceEditor(event, body, attendees, assignments) {
@@ -871,16 +924,7 @@
         buttons.forEach(button => button.disabled = true);
         try {
           const memberId = memberSelect.value;
-          const table = sb.from('event_attendee_roles');
-          // Use POST for first assignment and PATCH for changes; the primary
-          // key rejects concurrent duplicate inserts without merging keys.
-          const request = clear
-            ? table.delete().eq('event_id',event.id).eq('member_id',memberId)
-            : current.has(memberId)
-              ? table.update({role:roleSelect.value}).eq('event_id',event.id).eq('member_id',memberId)
-              : table.insert({event_id:event.id,member_id:memberId,role:roleSelect.value});
-          const {error} = await request.select('member_id').single();
-          if (error) throw error;
+          await writeEventAttendanceRole(event.id, memberId, clear ? null : roleSelect.value, current.has(memberId));
           notify(clear ? 'A kijelölést töröltük.' : 'A szerepet elmentettük.');
           if (body.isConnected) await renderEventDetails(event,body);
         } catch (error) {
@@ -1602,8 +1646,8 @@
   });
 
   function ensureExconNav(){let b=document.querySelector("#nav [data-page=\"excon\"]");b?.remove();}
-  function renderParticipationGroups(event,people){
-    const row=p=>`<div class="event-attendee"><span><b>${esc(p.profiles?.name||'Csapattag')}</b>${p.profiles?.position?`<small>${esc(p.profiles.position)}</small>`:''}</span>${user?.isAdmin&&event.eventType==='exercise'?`<label class="participation-admin"><span class="sr-only">${esc(p.profiles?.name)} besorolása</span><select aria-label="${esc(p.profiles?.name)} besorolása" onchange="changeParticipationRole('${event.id}','${p.member_id}',this)"><option value="excon" ${p.participation_role==='excon'?'selected':''}>EXCON</option><option value="participant" ${p.participation_role!=='excon'?'selected':''}>Résztvevő</option></select></label>`:''}</div>`;
+  function renderParticipationGroups(event,people,renderRolePicker=()=>''){
+    const row=p=>`<div class="event-attendee"><span><b>${esc(p.profiles?.name||'Csapattag')}</b>${p.profiles?.position?`<small>${esc(p.profiles.position)}</small>`:''}</span>${user?.isAdmin&&event.eventType==='exercise'?`<label class="participation-admin"><span class="sr-only">${esc(p.profiles?.name)} besorolása</span><select aria-label="${esc(p.profiles?.name)} besorolása" onchange="changeParticipationRole('${event.id}','${p.member_id}',this)"><option value="excon" ${p.participation_role==='excon'?'selected':''}>EXCON</option><option value="participant" ${p.participation_role!=='excon'?'selected':''}>Résztvevő</option></select></label>`:''}${renderRolePicker(p)}</div>`;
     if(event.eventType!=='exercise')return people.length?`<div class="event-attendee-list">${people.map(row).join('')}</div>`:'<div class="empty">Még senki nem jelentkezett.</div>';
     return `<div class="exercise-groups">${[['excon','EXCON'],['participant','Résztvevők']].map(([role,label])=>{const list=people.filter(p=>(p.participation_role||'participant')===role);return `<section class="exercise-group ${role}"><h4>${label}<span>${list.length}</span></h4><div class="event-attendee-list">${list.length?list.map(row).join(''):'<p class="log-help">Még nincs jelentkező.</p>'}</div></section>`;}).join('')}</div>`;
   }
