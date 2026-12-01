@@ -8,13 +8,106 @@ class PlanningRepository {
   final SupabaseClient _client;
   final String organizationId;
 
-  Future<List<InsaragCheckpoint>> fetchCheckpointCatalog() async {
+  Future<List<InsaragCheckpoint>> fetchCheckpointCatalog({
+    bool includeInactive = false,
+  }) async {
     final rows = await _client
         .from('insarag_checkpoint_catalog')
         .select()
         .order('sort_order', ascending: true)
         .order('id', ascending: true);
-    return rows.map(InsaragCheckpoint.fromJson).toList();
+    return rows
+        .where((row) => includeInactive || row['is_active'] != false)
+        .map(InsaragCheckpoint.fromJson)
+        .toList();
+  }
+
+  /// Fetches the 21 HUNOR-* summary INSARAG checkpoints (and active section 13/14 operational checkpoints).
+  Future<List<InsaragCheckpoint>> fetchAllCheckpointsFor3D() async {
+    return fetchCheckpointCatalog(includeInactive: true);
+  }
+
+  Future<ExerciseScene3D> fetchExerciseScene3D(String exerciseId) async {
+    try {
+      final row = await _client
+          .from('exercises')
+          .select('scene_3d')
+          .eq('id', exerciseId)
+          .single();
+      final raw = row['scene_3d'];
+      if (raw is Map && raw.isNotEmpty) {
+        return ExerciseScene3D.fromJson(Map<String, dynamic>.from(raw));
+      }
+    } catch (_) {
+      // Fallback: ha a scene_3d oszlop még nincs migrációval létrehozva, keressük a rejtett scene_3d_state buborékot
+    }
+
+    try {
+      final bubbles = await _client
+          .from('exercise_bubbles')
+          .select()
+          .eq('exercise_id', exerciseId)
+          .order('created_at', ascending: false);
+      for (final b in bubbles) {
+        final specs = b['specs'];
+        if (specs is Map && specs['is_scene_3d_state'] == true) {
+          final payload = specs['scene_3d'];
+          if (payload is Map) {
+            return ExerciseScene3D.fromJson(Map<String, dynamic>.from(payload));
+          }
+        }
+      }
+    } catch (_) {}
+    return const ExerciseScene3D();
+  }
+
+  Future<void> saveExerciseScene3D({
+    required String exerciseId,
+    required ExerciseScene3D scene,
+  }) async {
+    final jsonMap = scene.toJson();
+    try {
+      await _client
+          .from('exercises')
+          .update({'scene_3d': jsonMap})
+          .eq('id', exerciseId)
+          .select('id')
+          .single();
+      return;
+    } catch (_) {
+      // Ha az exercises.scene_3d oszlop még nem írható / nem létezik az adatbázisban,
+      // mentsük el biztonságos tartalékként az exercise_bubbles specs JSONB mezőbe!
+    }
+
+    final existing = await _client
+        .from('exercise_bubbles')
+        .select('id, specs')
+        .eq('exercise_id', exerciseId);
+    String? stateBubbleId;
+    for (final row in existing) {
+      final specs = row['specs'];
+      if (specs is Map && specs['is_scene_3d_state'] == true) {
+        stateBubbleId = row['id']?.toString();
+        break;
+      }
+    }
+    final stateSpecs = <String, dynamic>{
+      'is_scene_3d_state': true,
+      'scene_3d': jsonMap,
+    };
+    if (stateBubbleId != null) {
+      await _client
+          .from('exercise_bubbles')
+          .update({'specs': stateSpecs})
+          .eq('exercise_id', exerciseId)
+          .eq('id', stateBubbleId);
+    } else {
+      await _client.from('exercise_bubbles').insert({
+        'exercise_id': exerciseId,
+        'title': '[3D Konténer Pályaterv Állapot]',
+        'specs': stateSpecs,
+      });
+    }
   }
 
   Future<List<Exercise>> listExercises() async {
@@ -36,6 +129,48 @@ class PlanningRepository {
     return Exercise.fromJson(row);
   }
 
+  Future<Set<String>> fetchExercisePlanners(String exerciseId) async {
+    try {
+      final rows = await _client
+          .from('exercise_planners')
+          .select('member_id')
+          .eq('exercise_id', exerciseId);
+      return {
+        for (final row in rows)
+          if (row['member_id'] != null) row['member_id'].toString(),
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> setExercisePlanners({
+    required String exerciseId,
+    required Set<String> previousIds,
+    required Set<String> nextIds,
+    String? assignedBy,
+  }) async {
+    final toAdd = nextIds.difference(previousIds);
+    final toRemove = previousIds.difference(nextIds);
+    if (toRemove.isNotEmpty) {
+      await _client
+          .from('exercise_planners')
+          .delete()
+          .eq('exercise_id', exerciseId)
+          .inFilter('member_id', toRemove.toList());
+    }
+    if (toAdd.isNotEmpty) {
+      await _client.from('exercise_planners').insert([
+        for (final memberId in toAdd)
+          {
+            'exercise_id': exerciseId,
+            'member_id': memberId,
+            if (assignedBy != null) 'assigned_by': assignedBy,
+          },
+      ]);
+    }
+  }
+
   Future<ExerciseDetails> fetchExerciseDetails(String exerciseId) async {
     final results = await Future.wait([
       _client
@@ -52,13 +187,20 @@ class PlanningRepository {
     ]);
     return (
       sectors: results[0].map(ExerciseSector.fromJson).toList(),
-      bubbles: results[1].map(ExerciseBubble.fromJson).toList(),
+      bubbles: results[1]
+          .where((row) {
+            final specs = row['specs'];
+            return !(specs is Map && specs['is_scene_3d_state'] == true);
+          })
+          .map(ExerciseBubble.fromJson)
+          .toList(),
     );
   }
 
   Future<ExerciseBubble> addBubble({
     required String exerciseId,
     required String title,
+    String? sectorId,
     String? checkpointId,
     BubbleDiscipline discipline = BubbleDiscipline.custom,
     double? estimatedHours,
@@ -68,7 +210,7 @@ class PlanningRepository {
         .from('exercise_bubbles')
         .insert({
           'exercise_id': exerciseId,
-          'sector_id': null,
+          'sector_id': sectorId,
           'checkpoint_id': checkpointId,
           if (discipline != BubbleDiscipline.custom &&
               discipline != BubbleDiscipline.checkpoint)
@@ -100,6 +242,8 @@ class PlanningRepository {
   Future<ExerciseBubble> updateBubbleDetails({
     required ExerciseBubble bubble,
     BubbleDiscipline? discipline,
+    String? checkpointId,
+    bool updateCheckpointId = false,
     required double? estimatedHours,
     required String title,
     required Map<String, dynamic> specs,
@@ -107,6 +251,7 @@ class PlanningRepository {
       _updateBubble(bubble.exerciseId, bubble.id, {
         if (discipline != null && discipline != bubble.discipline)
           'bubble_type': discipline.value,
+        if (updateCheckpointId) 'checkpoint_id': checkpointId,
         'estimated_hours': estimatedHours,
         'title': title.trim(),
         'specs': specs,
@@ -146,10 +291,56 @@ class PlanningRepository {
         .single();
   }
 
-  Future<ExerciseSector> createSector(String exerciseId) async {
-    final row = await _client.rpc('create_planning_sector',
-        params: {'p_exercise_id': exerciseId}).single();
+  Future<ExerciseSector> createSector(
+    String exerciseId, {
+    String? name,
+    String icmsName = '',
+    String description = '',
+  }) async {
+    final params = <String, dynamic>{
+      'p_exercise_id': exerciseId,
+      if (name != null && name.trim().isNotEmpty) 'p_name': name.trim(),
+      if (icmsName.trim().isNotEmpty) 'p_icms_name': icmsName.trim(),
+      if (description.trim().isNotEmpty) 'p_description': description.trim(),
+    };
+    final row = await _client
+        .rpc('create_planning_sector', params: params)
+        .single();
     return ExerciseSector.fromJson(row);
+  }
+
+  Future<ExerciseSector> updateSector({
+    required String exerciseId,
+    required String sectorId,
+    required String name,
+    required String icmsName,
+    required String description,
+  }) async {
+    final row = await _client
+        .from('exercise_sectors')
+        .update({
+          'name': name.trim(),
+          'icms_name': icmsName.trim(),
+          'description': description.trim(),
+        })
+        .eq('exercise_id', exerciseId)
+        .eq('id', sectorId)
+        .select()
+        .single();
+    return ExerciseSector.fromJson(row);
+  }
+
+  Future<void> deleteSector({
+    required String exerciseId,
+    required String sectorId,
+  }) async {
+    await _client
+        .from('exercise_sectors')
+        .delete()
+        .eq('exercise_id', exerciseId)
+        .eq('id', sectorId)
+        .select('id')
+        .single();
   }
 
   Future<List<ExerciseTimelineBlock>> fetchTimeline(String exerciseId) async {
