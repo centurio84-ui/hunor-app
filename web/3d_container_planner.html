@@ -139,6 +139,51 @@
             border: 1px solid rgba(56, 189, 248, 0.75);
             color: #f1f5f9;
         }
+        /* EXCON élő státusz-színezés a 3D címkékre */
+        .cp-excon-planned {
+            background: rgba(30, 41, 59, 0.92);
+            border: 1.5px solid #94a3b8;
+            color: #e2e8f0;
+        }
+        .cp-excon-in-progress {
+            background: rgba(113, 63, 18, 0.95);
+            border: 2px solid #facc15;
+            color: #fef9c3;
+            animation: pulseExconYellow 1.6s infinite;
+        }
+        .cp-excon-completed {
+            background: rgba(6, 78, 59, 0.94);
+            border: 1.5px solid #34d399;
+            color: #ecfdf5;
+        }
+        .cp-excon-critical {
+            background: rgba(127, 29, 29, 0.96);
+            border: 2px solid #ef4444;
+            color: #fef2f2;
+            animation: pulseWarn 1.5s infinite;
+        }
+        @keyframes pulseExconYellow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.72); }
+            50% { box-shadow: 0 0 0 7px rgba(250, 204, 21, 0); }
+        }
+        .cp-jump-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            margin-left: 5px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(2, 132, 199, 0.35);
+            border: 1px solid rgba(56, 189, 248, 0.6);
+            color: #e0f2fe;
+            font-size: 9px;
+            font-weight: 800;
+            transition: background-color 0.12s ease;
+        }
+        .cp-jump-btn:hover {
+            background: rgba(2, 132, 199, 0.85);
+            color: #ffffff;
+        }
         .cp-theme-window {
             background: rgba(8, 47, 73, 0.92);
             border: 1.5px solid #38bdf8;
@@ -279,7 +324,11 @@
                             </button>
                             <button data-placetype="obs:deployment_point" data-search="bevetési pont entry belépési pont zászló manuális cp" onclick="startPlacementMode('obstacle', 'deployment_point', 'Bevetési pont (Entry)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-rose-950/60 hover:bg-rose-900/70 text-rose-100 border border-rose-500/40 flex items-center justify-between text-left">
                                 <span class="truncate pr-1">🚩 Bevetési pont (Entry)</span>
-                                <span class="text-[9.5px] text-rose-300 font-mono shrink-0">Kézi CP!</span>
+                                <span class="text-[9.5px] text-rose-300 font-mono shrink-0">Entry</span>
+                            </button>
+                            <button data-placetype="obs:marking_point" data-search="insarag jelölőpont marking point épületjelölő tábla szektor veszély sérültszám" onclick="startPlacementMode('obstacle', 'marking_point', 'INSARAG Jelölőpont (Marking Point)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-amber-950/60 hover:bg-amber-900/70 text-amber-100 border border-amber-400/50 flex items-center justify-between text-left">
+                                <span class="truncate pr-1">🔶 INSARAG Jelölőpont</span>
+                                <span class="text-[9.5px] text-amber-300 font-mono shrink-0">Marking</span>
                             </button>
                         </div>
                     </div>
@@ -586,6 +635,45 @@
                             </div>
                         </div>
 
+                        <!-- INSARAG JELÖLŐPONT (MARKING POINT) ÉPÜLETJELÖLŐ TÁBLA ADATAI -->
+                        <div id="marking-point-box" class="hidden bg-amber-950/35 border border-amber-400/45 rounded-xl p-2.5 flex-col gap-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold text-amber-300">🔶 INSARAG Jelölőtábla adatai</span>
+                                <span class="text-[9.5px] font-mono text-amber-200/80">1×1m szabvány</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 mb-0.5">Szektor / Objektum ID</label>
+                                    <input id="mp-sector-input" type="text" oninput="updateSelectedMarkingData()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400" placeholder="pl. C-1 / WS-1">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 mb-0.5">Csapatkód &amp; Státusz</label>
+                                    <select id="mp-go-select" onchange="updateSelectedMarkingData()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+                                        <option value="GO">GO (Behatolható)</option>
+                                        <option value="NOGO">NO GO (Tilos!)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-0.5">Veszélyek (Hazards – pl. Gáz, Omlás, Víz, Áram)</label>
+                                <input id="mp-hazards-input" type="text" oninput="updateSelectedMarkingData()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs text-amber-100 focus:outline-none focus:border-amber-400" placeholder="pl. Omlásveszély / Gáz Nincs">
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <div>
+                                    <label class="block text-[10px] text-emerald-300 mb-0.5">Élő sérült</label>
+                                    <input id="mp-live-input" type="number" min="0" max="99" oninput="updateSelectedMarkingData()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-emerald-300">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-300 mb-0.5">Elhunyt</label>
+                                    <input id="mp-dead-input" type="number" min="0" max="99" oninput="updateSelectedMarkingData()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-slate-200">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-sky-300 mb-0.5">Csapat</label>
+                                    <input id="mp-team-input" type="text" oninput="updateSelectedMarkingData()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-sky-200" placeholder="HUN-01">
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Méret finomhangolás (skálázás X/Y/Z) -->
                         <div id="obstacle-scale-box">
                             <div class="flex items-center justify-between mb-1">
@@ -629,16 +717,29 @@
                         </div>
                     </div>
 
-                    <!-- KÖZÖS INSARAG CHECKPOINT RENDELŐ (AKADÁLYOKHOZ ÉS ABLAKOKHOZ) -->
+                    <!-- KÖZÖS TÖBBES INSARAG CHECKPOINT RENDELŐ (AKADÁLYOKHOZ, JELÖLŐPONTHOZ, PORTÁLOKHOZ ÉS SÉRÜLTEKHEZ) -->
                     <div id="insarag-cp-box" class="hidden bg-slate-800/75 border border-sky-500/30 rounded-xl p-2.5 flex-col gap-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-sky-300">INSARAG Checkpoint (21)</span>
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-sky-300">INSARAG Checkpointok (21)</span>
                             <span id="cp-warning-pill" class="hidden text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-rose-600 text-white">KÖTELEZŐ!</span>
                         </div>
-                        <select id="insarag-cp-select" onchange="assignInsaragCheckpoint(this.value)" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-sky-400"></select>
-                        <div class="flex items-center gap-2">
+                        <!-- Csatolt checkpoint chipek (Több-az-egyhez lista + Idővonal ugrógomb + EXCON státusz) -->
+                        <div id="attached-cp-chips" class="flex flex-col gap-1"></div>
+
+                        <!-- Új checkpoint csatolása a 21 elemű listából -->
+                        <div class="flex items-center gap-1.5">
+                            <select id="insarag-cp-select" onchange="addInsaragCheckpointToActive(this.value); this.value='';" class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-sky-400"></select>
+                        </div>
+
+                        <!-- EXCON élő státusz visszajelző és gyors idővonal gomb -->
+                        <div id="excon-status-summary" class="hidden text-[10px] rounded-lg px-2 py-1.5 border bg-slate-900/90"></div>
+
+                        <div id="timeline-link-row" class="flex items-center gap-2 pt-0.5 border-t border-white/10">
                             <label class="text-[10.5px] text-slate-400 shrink-0">Idővonal:</label>
                             <select id="timeline-event-select" onchange="assignTimelineEvent(this.value)" class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-slate-200"></select>
+                            <button type="button" onclick="jumpActiveSelectionToTimeline()" class="px-2 py-1 rounded-md bg-sky-600/80 hover:bg-sky-500 text-[10px] font-bold text-white shrink-0 transition" title="Megnyitás az 5. Idővonal tervezőben">
+                                ⏱ Ugrás
+                            </button>
                         </div>
                     </div>
 
@@ -844,9 +945,14 @@
             hasExercise: false,
             exerciseId: null,
             exerciseTitle: null,
-            casualties: [],     // { casualtyId, code, title, injuryType, triage, assignedTeam, plannedTimeLabel }
-            timelineEvents: []  // { id, bubbleId, title, timeLabel }
+            casualties: [],     // { casualtyId, code, title, injuryType, triage, assignedTeam, checkpointIds, plannedTimeLabel }
+            timelineEvents: [], // { id, bubbleId, title, timeLabel, status, notes, responsible, checkpointIds, source3dId }
+            checkpointStatuses: {} // { [cpCodeOrId]: { state: 'planned'|'in_progress'|'completed'|'critical', note, responsible, timeLabel, timelineBlockId, bubbleId } }
         };
+
+        // 3D Fókusz kiemelés segéd-mesh-ek (idővonalról érkezett fókuszhoz)
+        let focusHighlightBoxes = [];
+        let focusHighlightTimer = null;
 
         // 3D Állapot
         let containersState = [];
@@ -1011,30 +1117,145 @@
         };
 
         // ============================================================================
-        // 2. AUTOMATIKUS ÉS MANUÁLIS INSARAG CHECKPOINT FELOLDÁS
+        // 2. AUTOMATIKUS (SMART DEFAULT) ÉS TÖBBES INSARAG CHECKPOINT FELOLDÁS + EXCON STÁTUSZ
         // ============================================================================
         function findCheckpointByIdOrCode(idOrCode) {
             if (!idOrCode) return null;
             return insaragCatalog.find(c => c.id === idOrCode || c.code === idOrCode) || null;
         }
 
-        function resolveDefaultInsaragCp(kind) {
-            if (kind === 'deployment_point' || kind === 'open_window') {
+        function canonicalCpId(idOrCode) {
+            const cp = findCheckpointByIdOrCode(idOrCode);
+            return cp ? cp.id : (idOrCode || '');
+        }
+
+        function normalizeCpIdsArray(obj) {
+            if (!obj) return [];
+            const out = [];
+            const add = (val) => {
+                const s = String(val || '').trim();
+                if (!s) return;
+                const cid = canonicalCpId(s);
+                if (cid && !out.includes(cid)) out.push(cid);
+            };
+            if (Array.isArray(obj.checkpoint_ids)) obj.checkpoint_ids.forEach(add);
+            if (Array.isArray(obj.checkpointIds)) obj.checkpointIds.forEach(add);
+            if (obj.insaragCheckpointId) add(obj.insaragCheckpointId);
+            return out;
+        }
+
+        function collectUsedCheckpointIds() {
+            const used = new Set();
+            const mark = (idOrCode) => {
+                const cp = findCheckpointByIdOrCode(idOrCode);
+                if (cp) {
+                    used.add(cp.id);
+                    if (cp.code) used.add(cp.code);
+                } else if (idOrCode) {
+                    used.add(idOrCode);
+                }
+            };
+            obstaclesState.forEach(o => normalizeCpIdsArray(o).forEach(mark));
+            containersState.forEach(c => (c.windows || []).forEach(w => normalizeCpIdsArray(w).forEach(mark)));
+            casualtyPlacements.filter(p => p.placed).forEach(p => normalizeCpIdsArray(p).forEach(mark));
+            return used;
+        }
+
+        // Smart Default: kiválasztja a típusnak megfelelő legközelebbi SZABAD checkpointot a 21-es listából;
+        // ha mind foglalt a preferált kategóriában, visszaadja az első szakmailag illeszkedőt (Több-az-egyhez engedélyezett).
+        function resolveSmartDefaultInsaragCp(kind) {
+            if (kind === 'open_window') {
                 return null;
             }
-            const preferCodes = {
-                shoring_zone: ['HUNOR-RESCUE-01', 'INSARAG-14.11.6', 'INSARAG-14.11.1'],
-                lifting_concrete: ['HUNOR-RESCUE-03', 'INSARAG-14.10.1', 'INSARAG-14.10.2'],
-                wood_beam_30x30x100: ['INSARAG-14.9.6', 'HUNOR-RESCUE-02', 'HUNOR-RESCUE-01'],
-                breach_wall: ['HUNOR-RESCUE-02', 'INSARAG-14.9.2'],
-                concrete_panel: ['HUNOR-RESCUE-02', 'INSARAG-14.9.2']
+            const preferPools = {
+                shoring_zone: ['HUNOR-RESCUE-01', 'INSARAG-14.11.6', 'INSARAG-14.11.4', 'HUNOR-ASR-4'],
+                lifting_concrete: ['HUNOR-RESCUE-03', 'HUNOR-RESCUE-04', 'INSARAG-14.10.1', 'INSARAG-14.10.2'],
+                wood_beam_30x30x100: ['HUNOR-RESCUE-02', 'INSARAG-14.9.6', 'HUNOR-RESCUE-01'],
+                breach_wall: ['HUNOR-RESCUE-02', 'INSARAG-14.9.2', 'HUNOR-SEARCH-03', 'HUNOR-SEARCH-04'],
+                concrete_panel: ['HUNOR-RESCUE-02', 'INSARAG-14.9.2', 'HUNOR-SEARCH-03'],
+                marking_point: ['HUNOR-COORD-03', 'HUNOR-ASR-2', 'HUNOR-ASR-3', 'HUNOR-COORD-02'],
+                deployment_point: ['HUNOR-SEARCH-01', 'HUNOR-ASR-3', 'HUNOR-SEARCH-02', 'HUNOR-COORD-02'],
+                casualty: ['HUNOR-MEDICAL-01', 'HUNOR-MEDICAL-02', 'HUNOR-MEDICAL-03', 'HUNOR-RESCUE-04'],
+                i_beam: ['INSARAG-14.9.8', 'HUNOR-RESCUE-02'],
+                steel_plate: ['INSARAG-14.9.7', 'HUNOR-RESCUE-02']
             }[kind] || [];
 
-            for (const code of preferCodes) {
-                const found = insaragCatalog.find(c => c.code === code || c.id === code);
+            if (!preferPools.length) return null;
+            const used = collectUsedCheckpointIds();
+
+            // 1. Első szabad checkpoint a preferált sorból
+            for (const code of preferPools) {
+                const found = findCheckpointByIdOrCode(code);
+                if (found && !used.has(found.id) && !(found.code && used.has(found.code))) {
+                    return found.id;
+                }
+            }
+            // 2. Ha a szűkebb lista már mind használatban van, nézzük meg az azonos kategóriájú szabad HUNOR-* elemeket
+            const firstMatch = findCheckpointByIdOrCode(preferPools[0]);
+            if (firstMatch && firstMatch.category) {
+                const freeInCat = insaragCatalog.find(c =>
+                    c.category === firstMatch.category &&
+                    !used.has(c.id) &&
+                    !(c.code && used.has(c.code))
+                );
+                if (freeInCat) return freeInCat.id;
+            }
+            // 3. Fallback: első szakmailag pontos elem (egy checkpointhoz több 3D elem is tartozhat)
+            for (const code of preferPools) {
+                const found = findCheckpointByIdOrCode(code);
                 if (found) return found.id;
             }
-            return insaragCatalog[0] ? insaragCatalog[0].id : null;
+            return null;
+        }
+
+        function resolveDefaultInsaragCp(kind) {
+            return resolveSmartDefaultInsaragCp(kind);
+        }
+
+        function getExconStatusForCp(cpIdOrCode) {
+            if (!cpIdOrCode) return null;
+            const map = planningContext.checkpointStatuses || {};
+            if (map[cpIdOrCode]) return map[cpIdOrCode];
+            const cp = findCheckpointByIdOrCode(cpIdOrCode);
+            if (cp) {
+                if (cp.code && map[cp.code]) return map[cp.code];
+                if (map[cp.id]) return map[cp.id];
+            }
+            return null;
+        }
+
+        // Aggregált EXCON státusz több csatolt checkpointhoz:
+        // critical (piros) > in_progress (pulzáló sárga) > completed (zöld) > planned (szürke)
+        function getCombinedExconVisual(cpIds, localFallbackStatus = '') {
+            if (localFallbackStatus === 'hazard') {
+                return { state: 'critical', themeClass: 'cp-excon-critical', dotHtml: '🔴', labelHu: 'Kritikus / NO GO' };
+            }
+            const ranks = { critical: 4, in_progress: 3, completed: 2, planned: 1 };
+            let bestState = localFallbackStatus === 'active'
+                ? 'in_progress'
+                : (localFallbackStatus === 'cleared' ? 'completed' : 'planned');
+            let bestMeta = null;
+
+            (cpIds || []).forEach(id => {
+                const st = getExconStatusForCp(id);
+                if (st && st.state) {
+                    if ((ranks[st.state] || 1) >= (ranks[bestState] || 1)) {
+                        bestState = st.state;
+                        bestMeta = st;
+                    }
+                }
+            });
+
+            if (bestState === 'critical') {
+                return { state: 'critical', themeClass: 'cp-excon-critical', dotHtml: '🔴', labelHu: 'Kritikus EXCON észrevétel', meta: bestMeta };
+            }
+            if (bestState === 'in_progress') {
+                return { state: 'in_progress', themeClass: 'cp-excon-in-progress', dotHtml: '🟡', labelHu: 'Folyamatban lévő beavatkozás', meta: bestMeta };
+            }
+            if (bestState === 'completed') {
+                return { state: 'completed', themeClass: 'cp-excon-completed', dotHtml: '🟢', labelHu: 'Teljesített checkpoint', meta: bestMeta };
+            }
+            return { state: 'planned', themeClass: 'cp-excon-planned', dotHtml: '⚪', labelHu: 'Tervezett (nem megkezdett)', meta: bestMeta };
         }
 
         function formatCheckpointBadgeText(cpId, fallbackPrefix = '') {
@@ -1042,9 +1263,57 @@
             if (!cp) return fallbackPrefix || '[Nincs CP]';
             const code = cp.code || cp.id;
             const shortTitle = (cp.titleHu || '').replace(/^[0-9.]+\s*/, '');
-            const trimmed = shortTitle.length > 32 ? shortTitle.slice(0, 30) + '…' : shortTitle;
+            const trimmed = shortTitle.length > 28 ? shortTitle.slice(0, 26) + '…' : shortTitle;
             return `${code} • ${trimmed}`;
         }
+
+        function formatMultiCheckpointLine(cpIds, fallbackText = '[Nincs CP]', source3dId = '') {
+            if (!cpIds || cpIds.length === 0) return fallbackText;
+            const first = formatCheckpointBadgeText(cpIds[0]);
+            const extra = cpIds.length > 1 ? ` <span class="px-1 py-0.2 rounded bg-white/15 text-[9px] font-extrabold">+${cpIds.length - 1} CP</span>` : '';
+            const primaryCode = (findCheckpointByIdOrCode(cpIds[0])?.code) || cpIds[0];
+            const safeCp = String(primaryCode).replace(/'/g, '');
+            const safeSrc = String(source3dId || '').replace(/'/g, '');
+            const jumpBtn = `<button type="button" class="cp-jump-btn" onpointerdown="event.stopPropagation(); window.requestTimelineJump('${safeCp}', '${safeSrc}')" title="Ugrás az idővonalon ehhez a checkpointhoz">⏱ Idővonal →</button>`;
+            return `${first}${extra}${jumpBtn}`;
+        }
+
+        window.requestTimelineJump = function(cpCodeOrId, source3dId = '', timelineEventId = '', bubbleId = '') {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({
+                    type: 'PLANNER_3D_JUMP_TO_TIMELINE',
+                    checkpointId: cpCodeOrId || null,
+                    source3dId: source3dId || null,
+                    timelineEventId: timelineEventId || null,
+                    bubbleId: bubbleId || null
+                }, '*');
+            } else {
+                showToast(`Idővonal ugrás: ${cpCodeOrId || source3dId}`);
+            }
+        };
+
+        window.jumpActiveSelectionToTimeline = function() {
+            const cont = getSelectedContainer();
+            if (inspectorMode === 'obstacle') {
+                const obs = obstaclesState.find(o => o.id === selectedObstacleId);
+                if (!obs) return;
+                const cps = normalizeCpIdsArray(obs);
+                const cp0 = cps[0] ? ((findCheckpointByIdOrCode(cps[0])?.code) || cps[0]) : '';
+                requestTimelineJump(cp0, obs.id, obs.linkedTimelineEventId || '');
+            } else if (inspectorMode === 'window' && cont) {
+                const win = cont.windows.find(w => w.id === selectedWindowId);
+                if (!win) return;
+                const cps = normalizeCpIdsArray(win);
+                const cp0 = cps[0] ? ((findCheckpointByIdOrCode(cps[0])?.code) || cps[0]) : '';
+                requestTimelineJump(cp0, `win_${win.id}`);
+            } else if (inspectorMode === 'casualty') {
+                const p = casualtyPlacements.find(x => x.casualtyId === selectedCasualtyId && x.placed);
+                if (!p) return;
+                const cps = normalizeCpIdsArray(p);
+                const cp0 = cps[0] ? ((findCheckpointByIdOrCode(cps[0])?.code) || cps[0]) : '';
+                requestTimelineJump(cp0, '', '', p.casualtyId);
+            }
+        };
 
         function findTimelineLabel(timelineEventId) {
             if (!timelineEventId) return '';
@@ -1205,6 +1474,9 @@
                 }
                 if ((ch.isMesh || ch.isLineSegments) && ch.geometry) {
                     ch.geometry.dispose();
+                }
+                if (ch.isMesh && ch.userData && ch.userData.ownsTexture) {
+                    try { ch.userData.ownsTexture.dispose(); } catch (_) {}
                 }
                 if (ch.isMesh && ch.userData && ch.userData.ownsMaterial && ch.material) {
                     if (Array.isArray(ch.material)) ch.material.forEach(m => m.dispose());
@@ -1430,21 +1702,23 @@
         function refreshWindowLabel(contObj, winData, meshGroup) {
             const g = meshGroup || winData.mesh;
             if (!g) return;
+            const cps = normalizeCpIdsArray(winData);
+            const exconVis = getCombinedExconVisual(cps);
             let fullHtml = '';
             let compactHtml = '';
-            let theme = 'cp-theme-window';
+            let theme = cps.length > 0 ? exconVis.themeClass : 'cp-theme-window';
+
             if (winData.fillType === 'open_window') {
-                const cpPart = winData.insaragCheckpointId
-                    ? `<div class="text-[9.5px] text-sky-200 font-semibold">${formatCheckpointBadgeText(winData.insaragCheckpointId)}</div>`
+                const cpPart = cps.length > 0
+                    ? `<div class="text-[9.5px] font-semibold mt-0.5">${exconVis.dotHtml} ${formatMultiCheckpointLine(cps, '', `win_${winData.id}`)}</div>`
                     : '';
                 fullHtml = `<div class="font-extrabold tracking-wide">🪟 ABLAK</div>${cpPart}`;
-                compactHtml = `<span class="font-extrabold">🪟 ABLAK</span>`;
-                theme = 'cp-theme-window';
+                compactHtml = `<span class="font-extrabold">${cps.length > 0 ? exconVis.dotHtml + ' ' : ''}🪟 ABLAK</span>`;
             } else {
-                const cpTxt = formatCheckpointBadgeText(winData.insaragCheckpointId, 'Vasbeton áttörés');
-                fullHtml = `<div class="font-extrabold text-amber-300">🧱 BETON PANEL</div><div class="text-[9.5px]">${cpTxt}</div>`;
-                compactHtml = `<span class="font-extrabold text-amber-300">🧱 BETON PANEL</span>`;
-                theme = 'cp-theme-concrete';
+                const cpTxt = formatMultiCheckpointLine(cps, 'Vasbeton áttörés', `win_${winData.id}`);
+                theme = cps.length > 0 ? exconVis.themeClass : 'cp-theme-concrete';
+                fullHtml = `<div class="font-extrabold text-amber-200">${exconVis.dotHtml} 🧱 BETON PANEL</div><div class="text-[9.5px] mt-0.5">${cpTxt}</div>`;
+                compactHtml = `<span class="font-extrabold">${exconVis.dotHtml} 🧱 BETON PANEL</span>`;
             }
             attachCss2DLabel(g, 0.72, fullHtml, compactHtml, theme, () => {
                 selectedContainerId = contObj.id;
@@ -1517,11 +1791,98 @@
                 wood_beam_30x30x100: 'Fagerenda 30×30×100',
                 breach_wall: '4-szekciós beton áttörőfal',
                 deployment_point: 'Bevetési pont (Entry)',
+                marking_point: 'INSARAG Jelölőpont',
                 car: 'Személyautó',
                 i_beam: 'I-vasgerenda',
                 steel_plate: 'Vaslap 50×50',
                 concrete_block: 'Betontömb 50×50×200'
             }[type] || type;
+        }
+
+        function createInsaragMarkingBoardMaterial(markingData) {
+            const md = markingData || {};
+            const sectorId = String(md.sectorId || 'C-1').trim();
+            const goMode = String(md.goStatus || 'GO').toUpperCase() === 'NOGO' ? 'NOGO' : 'GO';
+            const hazards = String(md.hazards || 'Nincs adat').trim();
+            const live = Number(md.liveVictims) || 0;
+            const dead = Number(md.deadVictims) || 0;
+            const team = String(md.teamCode || 'HUN-01').trim();
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Alap fehértábla / falfelület narancssárga INSARAG festéssel
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, 512, 512);
+            ctx.strokeStyle = goMode === 'NOGO' ? '#ef4444' : '#fb923c';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(10, 10, 492, 492);
+
+            const paintColor = goMode === 'NOGO' ? '#f87171' : '#ff7a00';
+
+            // Felső sáv: Szektor azonosító + Veszélyek (Hazards)
+            ctx.fillStyle = '#fde047';
+            ctx.font = '800 32px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`SZEKTOR: ${sectorId}`, 256, 52);
+
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = '700 24px Inter, Arial, sans-serif';
+            ctx.fillText(`⚠ ${hazards.slice(0, 26)}`, 256, 88);
+
+            // Középső INSARAG négyzet / doboz (1x1m jelölés)
+            const bx = 136, by = 132, bs = 240;
+            ctx.strokeStyle = paintColor;
+            ctx.lineWidth = 12;
+            ctx.strokeRect(bx, by, bs, bs);
+
+            if (goMode === 'NOGO') {
+                // Áthúzott X (NO GO)
+                ctx.beginPath();
+                ctx.moveTo(bx - 24, by - 24); ctx.lineTo(bx + bs + 24, by + bs + 24);
+                ctx.moveTo(bx + bs + 24, by - 24); ctx.lineTo(bx - 24, by + bs + 24);
+                ctx.stroke();
+            }
+
+            // Belül: Csapatkód + GO/NO GO + dátum
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 44px Inter, Arial, sans-serif';
+            ctx.fillText(goMode === 'NOGO' ? 'NO GO' : 'GO', 256, 212);
+
+            ctx.fillStyle = paintColor;
+            ctx.font = '800 34px Inter, Arial, sans-serif';
+            ctx.fillText(team, 256, 268);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 24px Inter, Arial, sans-serif';
+            ctx.fillText('INSARAG C&M', 256, 326);
+
+            // Bal oldal: Élő sérültek száma
+            ctx.fillStyle = '#4ade80';
+            ctx.font = '900 54px Inter, Arial, sans-serif';
+            ctx.fillText(`L:${live}`, 68, 265);
+
+            // Jobb oldal: Elhunytak száma
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '900 54px Inter, Arial, sans-serif';
+            ctx.fillText(`D:${dead}`, 444, 265);
+
+            // Alsó összegző sáv
+            ctx.fillStyle = 'rgba(251, 146, 60, 0.18)';
+            ctx.fillRect(24, 412, 464, 72);
+            ctx.fillStyle = '#fed7aa';
+            ctx.font = '800 26px Inter, Arial, sans-serif';
+            ctx.fillText(`ÉLŐ: ${live} fő   |   ELHUNYT: ${dead} fő`, 256, 456);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const mat = new THREE.MeshStandardMaterial({
+                map: tex,
+                roughness: 0.45,
+                metalness: 0.12
+            });
+            return { tex, mat };
         }
 
         function makeGroupGhostTransparent(group) {
@@ -1634,6 +1995,26 @@
                 arrowCone.position.set(0, 0.24, 0.36);
                 g.add(baseRing, pole, flag, arrowCone);
 
+            } else if (type === 'marking_point') {
+                // INSARAG Jelölőpont (Marking Point): állványos / fali 1.0×1.0m épületjelölő tábla
+                const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.85, 10), matDarkSteel);
+                postL.position.set(-0.46, 0.925, 0);
+                const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.85, 10), matDarkSteel);
+                postR.position.set(0.46, 0.925, 0);
+                const footL = addBoxWithEdges(g, 0.16, 0.03, 0.36, matDarkSteel, -0.46, 0.015, 0);
+                const footR = addBoxWithEdges(g, 0.16, 0.03, 0.36, matDarkSteel,  0.46, 0.015, 0);
+                g.add(postL, postR, footL, footR);
+
+                const { tex, mat } = createInsaragMarkingBoardMaterial(obs.markingData);
+                const boardGeom = new THREE.BoxGeometry(1.00, 1.00, 0.05);
+                const boardMats = [matDarkSteel, matDarkSteel, matDarkSteel, matDarkSteel, mat, mat];
+                const boardMesh = new THREE.Mesh(boardGeom, boardMats);
+                boardMesh.position.set(0, 1.32, 0);
+                boardMesh.castShadow = true;
+                boardMesh.userData.ownsMaterial = true;
+                boardMesh.userData.ownsTexture = tex;
+                g.add(boardMesh);
+
             } else if (type === 'car') {
                 addBoxWithEdges(g, 1.76, 0.52, 4.30, matCarBody, 0, 0.48, 0);
                 addBoxWithEdges(g, 1.52, 0.07, 1.85, matCarBody, 0, 1.41, 0.12);
@@ -1688,6 +2069,7 @@
             if (type === 'lifting_concrete') return 1.38;
             if (type === 'breach_wall') return 1.18;
             if (type === 'deployment_point') return 1.72;
+            if (type === 'marking_point') return 1.95;
             if (type === 'wood_beam_30x30x100') return 0.32;
             if (type === 'car') return 1.62;
             return 0.65;
@@ -1700,6 +2082,7 @@
                 wood_beam_30x30x100: '🪵',
                 breach_wall: '🧱',
                 deployment_point: '🚩',
+                marking_point: '🔶',
                 car: '🚗',
                 i_beam: '🔩',
                 steel_plate: '⬛',
@@ -1713,6 +2096,7 @@
             if (type === 'wood_beam_30x30x100') return '🪵 FAGERENDA (30×30×100)';
             if (type === 'breach_wall') return '🧱 ÁTTÖRŐFAL (4 szekció)';
             if (type === 'deployment_point') return '🚩 BEVETÉSI PONT';
+            if (type === 'marking_point') return '🔶 INSARAG JELÖLŐPONT';
             if (type === 'car') return '🚗 SZEMÉLYAUTÓ';
             return `${icon} ${defaultObstacleDisplayName(type)}`;
         }
@@ -1720,8 +2104,9 @@
         function refreshObstacleLabel(contObj, obs, meshGroup) {
             const g = meshGroup || obs.mesh;
             if (!g) return;
-            const isCoreObstacle = ['shoring_zone', 'lifting_concrete', 'wood_beam_30x30x100', 'breach_wall', 'deployment_point'].includes(obs.type);
-            if (!isCoreObstacle && !obs.insaragCheckpointId && !(obs.label && obs.label.trim())) {
+            const cps = normalizeCpIdsArray(obs);
+            const isCoreObstacle = ['shoring_zone', 'lifting_concrete', 'wood_beam_30x30x100', 'breach_wall', 'deployment_point', 'marking_point'].includes(obs.type);
+            if (!isCoreObstacle && cps.length === 0 && !(obs.label && obs.label.trim())) {
                 const existing = g.children.filter(c => c.isCSS2DObject);
                 existing.forEach(old => {
                     if (old.element && old.element.parentNode) old.element.parentNode.removeChild(old.element);
@@ -1732,11 +2117,18 @@
 
             const timeSuffix = findTimelineLabel(obs.linkedTimelineEventId);
             const hdr = obstacleShortHeader(obs.type, obs.label);
+            const exconVis = getCombinedExconVisual(cps, obs.status);
 
-            if (obs.type === 'deployment_point' && !obs.insaragCheckpointId) {
+            let markingSub = '';
+            if (obs.type === 'marking_point' && obs.markingData) {
+                const md = obs.markingData;
+                markingSub = `<div class="text-[9.5px] text-amber-200 font-semibold">Szektor: ${md.sectorId || 'C-1'} • Élő:${md.liveVictims ?? 0} / Elhunyt:${md.deadVictims ?? 0} • ${md.hazards || 'OK'}</div>`;
+            }
+
+            if (obs.type === 'deployment_point' && cps.length === 0) {
                 const warnFull = `<div class="font-extrabold">[!] INSARAG CP kijelölésre vár</div><div class="text-[9.5px] opacity-90">${hdr} – kattints a kiválasztáshoz!</div>`;
                 const warnCompact = `<span class="font-extrabold">[!] ${hdr}</span>`;
-                attachCss2DLabel(g, obstacleLabelYOffset(obs.type), warnFull, warnCompact, 'cp-theme-warning', () => {
+                attachCss2DLabel(g, obstacleLabelYOffset(obs.type), warnFull, warnCompact, 'cp-excon-critical', () => {
                     selectedContainerId = contObj.id;
                     selectedObstacleId = obs.id;
                     setInspectorMode('obstacle');
@@ -1744,15 +2136,14 @@
                 return;
             }
 
-            const statusBadge = obs.status === 'cleared'
-                ? ' <span class="text-emerald-400">✓</span>'
-                : (obs.status === 'hazard' ? ' <span class="text-rose-400">⚠</span>' : '');
-            const cpLine = formatCheckpointBadgeText(obs.insaragCheckpointId, 'CP kijelölésre vár');
-            const fullHtml = `<div class="text-[9.5px] text-sky-300 font-extrabold">${hdr}${timeSuffix}${statusBadge}</div><div>${cpLine}</div>`;
-            const compactHtml = `<span class="font-extrabold">${hdr}${statusBadge}</span>`;
-            const theme = obs.status === 'hazard' ? 'cp-theme-warning' : 'cp-theme-normal';
+            const cpLine = formatMultiCheckpointLine(cps, 'CP kijelölésre vár', obs.id);
+            const noteLine = (exconVis.meta && exconVis.meta.note && exconVis.state === 'critical')
+                ? `<div class="text-[9px] text-rose-200 font-bold">⚠ EXCON: ${String(exconVis.meta.note).slice(0, 38)}</div>`
+                : '';
+            const fullHtml = `<div class="text-[9.5px] font-extrabold flex items-center gap-1"><span>${exconVis.dotHtml}</span><span>${hdr}${timeSuffix}</span></div>${markingSub}<div>${cpLine}</div>${noteLine}`;
+            const compactHtml = `<span class="font-extrabold">${exconVis.dotHtml} ${hdr}</span>`;
 
-            attachCss2DLabel(g, obstacleLabelYOffset(obs.type), fullHtml, compactHtml, theme, () => {
+            attachCss2DLabel(g, obstacleLabelYOffset(obs.type), fullHtml, compactHtml, exconVis.themeClass, () => {
                 selectedContainerId = contObj.id;
                 selectedObstacleId = obs.id;
                 setInspectorMode('obstacle');
@@ -1791,7 +2182,9 @@
             if (banner && txt) {
                 const hintTarget = subType === 'wood_beam_30x30x100'
                     ? 'Kattints a keretre'
-                    : (category === 'window' ? 'Kattints a konténer falára' : 'Kattints a konténer padlójára');
+                    : (category === 'window' || subType === 'marking_point'
+                        ? 'Kattints a falfelületre vagy bevetési pont mellé'
+                        : 'Kattints a konténer padlójára');
                 txt.textContent = `Elhelyezés: ${label} — ${hintTarget}, ESC a kilépéshez`;
                 banner.classList.remove('hidden');
             }
@@ -1915,6 +2308,49 @@
                     containerId: contObj.id,
                     localPos: snap.best.pos.clone(),
                     rotY: THREE.MathUtils.radToDeg(snap.best.rotY)
+                };
+                return;
+            }
+
+            if (activePlacementMode.subType === 'marking_point') {
+                // INSARAG Jelölőpont: falfelületre vagy bevetési pont mellé pattintható
+                const roots = containersState.map(c => c.group);
+                const hits = raycaster.intersectObjects(roots, true);
+                if (!hits.length) return hidePlacementGhost();
+                const contObj = containersState.find(c => c.id === hits[0].object.userData.containerId);
+                if (!contObj) return hidePlacementGhost();
+
+                contObj.group.updateMatrixWorld(true);
+                const localPt = contObj.group.worldToLocal(hits[0].point.clone());
+                localPt.y = SOLID_FLOOR_TOP_Y;
+
+                // Ha közel van valamelyik külső falhoz, a falfelület síkjába és megfelelő forgatásba állítjuk
+                let rotDeg = 0;
+                const dRight = Math.abs(localPt.x - ISO_40.W / 2);
+                const dLeft = Math.abs(localPt.x + ISO_40.W / 2);
+                const dFront = Math.abs(localPt.z + ISO_40.L / 2);
+                const dBack = Math.abs(localPt.z - ISO_40.L / 2);
+                const minWall = Math.min(dRight, dLeft, dFront, dBack);
+
+                if (minWall < 0.55) {
+                    if (minWall === dRight) { localPt.x = ISO_40.W / 2 - 0.04; rotDeg = 90; }
+                    else if (minWall === dLeft) { localPt.x = -ISO_40.W / 2 + 0.04; rotDeg = -90; }
+                    else if (minWall === dFront) { localPt.z = -ISO_40.L / 2 + 0.14; rotDeg = 180; }
+                    else { localPt.z = ISO_40.L / 2 - 0.14; rotDeg = 0; }
+                } else {
+                    localPt.x = Math.max(-ISO_40.W / 2 + 0.25, Math.min(ISO_40.W / 2 - 0.25, localPt.x));
+                    localPt.z = Math.max(-ISO_40.L / 2 + 0.20, Math.min(ISO_40.L / 2 - 0.20, localPt.z));
+                }
+
+                const worldPos = contObj.group.localToWorld(localPt.clone());
+                placementGhostGroup.position.copy(worldPos);
+                placementGhostGroup.rotation.set(0, contObj.group.rotation.y + THREE.MathUtils.degToRad(rotDeg), 0);
+                placementGhostGroup.visible = true;
+
+                lastValidPlacementHit = {
+                    containerId: contObj.id,
+                    localPos: localPt,
+                    rotY: rotDeg
                 };
                 return;
             }
@@ -2047,16 +2483,22 @@
             const title = placement.title || rec.title || 'Sérült bábu';
             const triage = placement.triage || rec.triage || 'red';
             const assignedTeam = placement.assignedTeam ?? rec.assignedTeam ?? '';
+            const cps = normalizeCpIdsArray(placement);
 
             const g = buildCasualtyMannequinMesh(triage, placement.pose || 'lying', false);
             const lp = placement.localPosition || [0, SOLID_FLOOR_TOP_Y, 0];
             g.position.set(lp[0], lp[1], lp[2]);
             g.rotation.set(0, THREE.MathUtils.degToRad(placement.rotationY || 0), 0);
 
-            const triageTheme = `cp-theme-casualty-${triage}`;
+            const triageTheme = cps.length > 0
+                ? getCombinedExconVisual(cps).themeClass
+                : `cp-theme-casualty-${triage}`;
             const timePart = rec.plannedTimeLabel ? ` • ${rec.plannedTimeLabel}` : '';
             const teamPart = assignedTeam ? `<div class="text-[9px] opacity-90">👥 ${assignedTeam}</div>` : '';
-            const fullHtml = `<div class="font-extrabold">🚑 ${code} – ${title}${timePart}</div>${teamPart}`;
+            const cpPart = cps.length > 0
+                ? `<div class="text-[9px] mt-0.5">${formatMultiCheckpointLine(cps, '', '')}</div>`
+                : '';
+            const fullHtml = `<div class="font-extrabold">🚑 ${code} – ${title}${timePart}</div>${teamPart}${cpPart}`;
             const compactHtml = `<span class="font-extrabold">🚑 ${code}</span>`;
 
             attachCss2DLabel(g, placement.pose === 'sitting' ? 0.92 : 0.36, fullHtml, compactHtml, triageTheme, () => {
@@ -2211,6 +2653,7 @@
             ];
 
             let placement = casualtyPlacements.find(p => p.casualtyId === rec.casualtyId);
+            const smartCasualtyCp = resolveSmartDefaultInsaragCp('casualty');
             if (placement) {
                 if (placement.mesh && placement.mesh.parent) {
                     placement.mesh.parent.remove(placement.mesh);
@@ -2226,7 +2669,16 @@
                 placement.injuryType = placement.injuryType ?? rec.injuryType ?? '';
                 placement.triage = placement.triage || rec.triage || 'red';
                 placement.assignedTeam = placement.assignedTeam ?? rec.assignedTeam ?? '';
+                const existingCps = normalizeCpIdsArray(placement);
+                placement.checkpoint_ids = existingCps.length > 0
+                    ? existingCps
+                    : (Array.isArray(rec.checkpointIds) && rec.checkpointIds.length > 0
+                        ? rec.checkpointIds.slice()
+                        : (smartCasualtyCp ? [smartCasualtyCp] : []));
             } else {
+                const initCps = (Array.isArray(rec.checkpointIds) && rec.checkpointIds.length > 0)
+                    ? rec.checkpointIds.slice()
+                    : (smartCasualtyCp ? [smartCasualtyCp] : []);
                 placement = {
                     casualtyId: rec.casualtyId,
                     code: rec.code,
@@ -2234,6 +2686,7 @@
                     injuryType: rec.injuryType || '',
                     triage: rec.triage || 'red',
                     assignedTeam: rec.assignedTeam || '',
+                    checkpoint_ids: initCps,
                     placed: true,
                     containerId: contObj.id,
                     localPosition: lp,
@@ -2372,6 +2825,33 @@
             showToast('Sérült visszaküldve a bal oldali dokkolóba');
         };
 
+        function refreshCasualtyLabel(contObj, placement) {
+            if (!placement || !placement.mesh || !contObj) return;
+            const rec = getCasualtyRecord(placement.casualtyId) || {};
+            const code = placement.code || rec.code || 'S-01';
+            const title = placement.title || rec.title || 'Sérült bábu';
+            const triage = placement.triage || rec.triage || 'red';
+            const assignedTeam = placement.assignedTeam ?? rec.assignedTeam ?? '';
+            const cps = normalizeCpIdsArray(placement);
+
+            const triageTheme = cps.length > 0
+                ? getCombinedExconVisual(cps).themeClass
+                : `cp-theme-casualty-${triage}`;
+            const timePart = rec.plannedTimeLabel ? ` • ${rec.plannedTimeLabel}` : '';
+            const teamPart = assignedTeam ? `<div class="text-[9px] opacity-90">👥 ${assignedTeam}</div>` : '';
+            const cpPart = cps.length > 0
+                ? `<div class="text-[9px] mt-0.5">${formatMultiCheckpointLine(cps, '', '')}</div>`
+                : '';
+            const fullHtml = `<div class="font-extrabold">🚑 ${code} – ${title}${timePart}</div>${teamPart}${cpPart}`;
+            const compactHtml = `<span class="font-extrabold">🚑 ${code}</span>`;
+
+            attachCss2DLabel(placement.mesh, placement.pose === 'sitting' ? 0.92 : 0.36, fullHtml, compactHtml, triageTheme, () => {
+                selectedContainerId = contObj.id;
+                selectedCasualtyId = placement.casualtyId;
+                setInspectorMode('casualty');
+            });
+        }
+
         window.updateSelectedCasualtyMeta = function() {
             const p = casualtyPlacements.find(x => x.casualtyId === selectedCasualtyId && x.placed);
             if (!p) return;
@@ -2411,17 +2891,7 @@
                 contObj.casualtiesGroup.add(p.mesh);
                 refreshGizmoAttachment();
             } else {
-                // Címke frissítése helyben
-                const triageTheme = `cp-theme-casualty-${p.triage}`;
-                const timePart = rec && rec.plannedTimeLabel ? ` • ${rec.plannedTimeLabel}` : '';
-                const teamPart = p.assignedTeam ? `<div class="text-[9px] opacity-90">👥 ${p.assignedTeam}</div>` : '';
-                const fullHtml = `<div class="font-extrabold">🚑 ${p.code} – ${p.title}${timePart}</div>${teamPart}`;
-                const compactHtml = `<span class="font-extrabold">🚑 ${p.code}</span>`;
-                attachCss2DLabel(p.mesh, p.pose === 'sitting' ? 0.92 : 0.36, fullHtml, compactHtml, triageTheme, () => {
-                    selectedContainerId = contObj.id;
-                    selectedCasualtyId = p.casualtyId;
-                    setInspectorMode('casualty');
-                });
+                refreshCasualtyLabel(contObj, p);
             }
 
             const hdrTitle = document.getElementById('inspector-context-title');
@@ -2495,12 +2965,18 @@
 
             if (Array.isArray(spec.windows)) {
                 spec.windows.forEach(w => {
+                    const initCps = normalizeCpIdsArray(w);
+                    if (initCps.length === 0 && w.fillType === 'concrete_panel') {
+                        const defCp = resolveSmartDefaultInsaragCp('concrete_panel');
+                        if (defCp) initCps.push(defCp);
+                    }
                     const winObj = {
                         id: w.id || uid('win'),
                         side: w.side || 'right',
                         offsetAlongWall: Number(w.offsetAlongWall) || 0,
                         fillType: w.fillType || 'open_window',
-                        insaragCheckpointId: w.insaragCheckpointId || (w.fillType === 'concrete_panel' ? resolveDefaultInsaragCp('concrete_panel') : null),
+                        insaragCheckpointId: initCps[0] || null,
+                        checkpoint_ids: initCps,
                         mesh: null
                     };
                     winObj.mesh = buildWindowPortalMesh(contObj, winObj);
@@ -2537,7 +3013,8 @@
                 side: w.side,
                 offsetAlongWall: w.offsetAlongWall,
                 fillType: w.fillType,
-                insaragCheckpointId: w.insaragCheckpointId
+                insaragCheckpointId: w.insaragCheckpointId,
+                checkpoint_ids: normalizeCpIdsArray(w)
             }));
 
             const created = addContainerFrame({
@@ -2558,6 +3035,8 @@
                     localPosition: ro.localPosition.slice(),
                     rotationY: ro.rotationY,
                     insaragCheckpointId: ro.insaragCheckpointId,
+                    checkpoint_ids: normalizeCpIdsArray(ro),
+                    markingData: ro.markingData ? JSON.parse(JSON.stringify(ro.markingData)) : undefined,
                     slots: ro.slots ? ro.slots.slice() : undefined
                 }, true);
             });
@@ -2634,12 +3113,14 @@
             if (!cont) return;
             const existingOnSide = cont.windows.filter(w => w.side === side).length;
             const offset = explicitOffset !== null ? explicitOffset : ((existingOnSide % 5) - 2) * 1.8;
+            const smartCp = fillType === 'concrete_panel' ? resolveSmartDefaultInsaragCp('concrete_panel') : null;
             const winObj = {
                 id: uid('win'),
                 side,
                 offsetAlongWall: offset,
                 fillType,
-                insaragCheckpointId: fillType === 'concrete_panel' ? resolveDefaultInsaragCp('concrete_panel') : null,
+                insaragCheckpointId: smartCp,
+                checkpoint_ids: smartCp ? [smartCp] : [],
                 mesh: null
             };
             winObj.mesh = buildWindowPortalMesh(cont, winObj);
@@ -2671,9 +3152,13 @@
             const win = cont.windows.find(w => w.id === selectedWindowId);
             if (!win) return;
             win.fillType = fillType;
-            if (fillType === 'concrete_panel' && !win.insaragCheckpointId) {
-                win.insaragCheckpointId = resolveDefaultInsaragCp('concrete_panel');
+            const curCps = normalizeCpIdsArray(win);
+            if (fillType === 'concrete_panel' && curCps.length === 0) {
+                const defCp = resolveSmartDefaultInsaragCp('concrete_panel');
+                if (defCp) curCps.push(defCp);
             }
+            win.checkpoint_ids = curCps;
+            win.insaragCheckpointId = curCps[0] || null;
             cont.windowsGroup.remove(win.mesh);
             disposeGroupGeometries(win.mesh);
             win.mesh = buildWindowPortalMesh(cont, win);
@@ -2712,7 +3197,7 @@
             showToast('Ablaknyílás törölve');
         };
 
-        // --- AKADÁLYOK / PÁLYAELEMEK ---
+        // --- AKADÁLYOK / PÁLYAELEMEK / JELÖLŐPONTOK ---
         window.addObstacle = function(type, customSpec = null, silent = false) {
             const spec = customSpec || {};
             const cont = containersState.find(c => c.id === spec.containerId) || getSelectedContainer();
@@ -2726,6 +3211,9 @@
                 defaultPos = [0, SOLID_FLOOR_TOP_Y + 1.00, 0];
             } else if (type === 'deployment_point') {
                 defaultPos = [0, SOLID_FLOOR_TOP_Y, -ISO_40.L / 2 + 0.35];
+            } else if (type === 'marking_point') {
+                defaultPos = [-0.65, SOLID_FLOOR_TOP_Y, -ISO_40.L / 2 + 0.16];
+                defaultRotY = 180;
             } else if (type === 'wood_beam_30x30x100') {
                 const baseLocal = Array.isArray(spec.localPosition)
                     ? new THREE.Vector3(spec.localPosition[0], spec.localPosition[1], spec.localPosition[2])
@@ -2738,9 +3226,26 @@
                 defaultPos = [0, SOLID_FLOOR_TOP_Y, carCount % 2 === 0 ? -2.90 : 2.90];
             }
 
-            const initialCp = ('insaragCheckpointId' in spec)
-                ? spec.insaragCheckpointId
-                : resolveDefaultInsaragCp(type);
+            let resolvedCps = normalizeCpIdsArray(spec);
+            if (!('checkpoint_ids' in spec) && !('checkpointIds' in spec) && !('insaragCheckpointId' in spec)) {
+                const smart = resolveSmartDefaultInsaragCp(type);
+                if (smart) resolvedCps = [smart];
+            }
+
+            const defaultMarking = type === 'marking_point'
+                ? {
+                    sectorId: (spec.markingData && spec.markingData.sectorId) || cont.label.split(' ')[0] || 'C-1',
+                    goStatus: (spec.markingData && spec.markingData.goStatus) || 'GO',
+                    hazards: (spec.markingData && spec.markingData.hazards) || 'Omlásveszély / Gáz OK',
+                    liveVictims: (spec.markingData && typeof spec.markingData.liveVictims === 'number')
+                        ? spec.markingData.liveVictims
+                        : casualtyPlacements.filter(p => p.placed && p.containerId === cont.id && p.triage !== 'black').length,
+                    deadVictims: (spec.markingData && typeof spec.markingData.deadVictims === 'number')
+                        ? spec.markingData.deadVictims
+                        : casualtyPlacements.filter(p => p.placed && p.containerId === cont.id && p.triage === 'black').length,
+                    teamCode: (spec.markingData && spec.markingData.teamCode) || 'HUN-01'
+                }
+                : undefined;
 
             const obs = {
                 id: spec.id || uid('obs'),
@@ -2758,8 +3263,10 @@
                 dimensions: Array.isArray(spec.dimensions)
                     ? spec.dimensions.slice()
                     : (type === 'wood_beam_30x30x100' ? [0.30, 0.30, 1.00] : [1.0, 1.0, 1.0]),
-                insaragCheckpointId: type === 'deployment_point' && !('insaragCheckpointId' in spec) ? null : initialCp,
+                insaragCheckpointId: resolvedCps[0] || null,
+                checkpoint_ids: resolvedCps,
                 linkedTimelineEventId: spec.linkedTimelineEventId || undefined,
+                markingData: defaultMarking,
                 slots: Array.isArray(spec.slots) ? spec.slots.slice() : (type === 'breach_wall' ? ['concrete', 'concrete', 'nogo', 'concrete'] : undefined),
                 mesh: null
             };
@@ -2773,16 +3280,42 @@
                 selectedObstacleId = obs.id;
                 setInspectorMode('obstacle');
                 queueSceneSave();
-                if (type === 'deployment_point') {
-                    showToast('🚩 Bevetési pont lerakva – válassz hozzá INSARAG CP-t a jobb panelen!');
+                if (type === 'marking_point') {
+                    showToast('🔶 INSARAG Jelölőpont elhelyezve – állítsd be a tábla adatait jobbra!');
                 } else if (type === 'wood_beam_30x30x100') {
                     showToast('🪵 30×30×100cm fagerenda a keretbe pattintva!');
                 } else {
-                    showToast(`${obs.label} hozzáadva`);
+                    const cpHint = resolvedCps[0] ? ` (${(findCheckpointByIdOrCode(resolvedCps[0])?.code) || resolvedCps[0]})` : '';
+                    showToast(`${obs.label} hozzáadva${cpHint}`);
                 }
             }
             updateFooterStats();
             return obs;
+        };
+
+        window.updateSelectedMarkingData = function() {
+            const obs = obstaclesState.find(o => o.id === selectedObstacleId);
+            if (!obs || obs.type !== 'marking_point') return;
+            const cont = containersState.find(c => c.id === obs.containerId);
+            if (!cont) return;
+
+            syncObstacleModelFromMesh(obs);
+            obs.markingData = {
+                sectorId: (document.getElementById('mp-sector-input')?.value || '').trim() || 'C-1',
+                goStatus: document.getElementById('mp-go-select')?.value || 'GO',
+                hazards: (document.getElementById('mp-hazards-input')?.value || '').trim(),
+                liveVictims: Math.max(0, parseInt(document.getElementById('mp-live-input')?.value || '0', 10) || 0),
+                deadVictims: Math.max(0, parseInt(document.getElementById('mp-dead-input')?.value || '0', 10) || 0),
+                teamCode: (document.getElementById('mp-team-input')?.value || '').trim() || 'HUN-01'
+            };
+
+            if (transformControls) transformControls.detach();
+            cont.obstaclesGroup.remove(obs.mesh);
+            disposeGroupGeometries(obs.mesh);
+            obs.mesh = buildObstacleMesh(cont, obs);
+            cont.obstaclesGroup.add(obs.mesh);
+            refreshGizmoAttachment();
+            queueSceneSave();
         };
 
         window.renameSelectedObstacle = function(val) {
@@ -2852,6 +3385,7 @@
             } else {
                 nextPos[2] = Math.min(ISO_40.L / 2 - 0.8, nextPos[2] + 0.85);
             }
+            const clonedCps = normalizeCpIdsArray(obs);
             addObstacle(obs.type, {
                 id: uid('obs'),
                 containerId: obs.containerId,
@@ -2861,7 +3395,9 @@
                 dimensions: obs.dimensions ? obs.dimensions.slice() : undefined,
                 localPosition: nextPos,
                 rotationY: obs.rotationY,
-                insaragCheckpointId: obs.type === 'deployment_point' ? null : obs.insaragCheckpointId,
+                insaragCheckpointId: clonedCps[0] || null,
+                checkpoint_ids: clonedCps,
+                markingData: obs.markingData ? JSON.parse(JSON.stringify(obs.markingData)) : undefined,
                 slots: obs.slots ? obs.slots.slice() : undefined
             }, false);
         };
@@ -2915,26 +3451,82 @@
             else deleteSelectedContainer();
         };
 
-        // --- INSARAG CHECKPOINT ÉS IDŐVONAL HOZZÁRENDELÉS ---
-        window.assignInsaragCheckpoint = function(cpId) {
-            const val = cpId || null;
+        // --- TÖBB-AZ-EGYHEZ INSARAG CHECKPOINT ÉS IDŐVONAL HOZZÁRENDELÉS ---
+        function escHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getActiveCheckpointBindingTarget() {
             const cont = getSelectedContainer();
-            if (!cont) return;
-            if (inspectorMode === 'window') {
+            if (inspectorMode === 'window' && cont) {
                 const win = cont.windows.find(w => w.id === selectedWindowId);
-                if (!win) return;
-                win.insaragCheckpointId = val;
-                refreshWindowLabel(cont, win);
-                refreshInspectorUI();
-                queueSceneSave(true);
-            } else if (inspectorMode === 'obstacle') {
-                const obs = obstaclesState.find(o => o.id === selectedObstacleId);
-                if (!obs) return;
-                obs.insaragCheckpointId = val;
-                refreshObstacleLabel(cont, obs);
-                refreshInspectorUI();
-                queueSceneSave(true);
+                return win ? { kind: 'window', obj: win, cont } : null;
             }
+            if (inspectorMode === 'obstacle') {
+                const obs = obstaclesState.find(o => o.id === selectedObstacleId);
+                const obsCont = obs ? (containersState.find(c => c.id === obs.containerId) || cont) : null;
+                return (obs && obsCont) ? { kind: 'obstacle', obj: obs, cont: obsCont } : null;
+            }
+            if (inspectorMode === 'casualty') {
+                const cas = casualtyPlacements.find(p => p.casualtyId === selectedCasualtyId && p.placed);
+                const casCont = cas ? (containersState.find(c => c.id === cas.containerId) || cont) : null;
+                return (cas && casCont) ? { kind: 'casualty', obj: cas, cont: casCont } : null;
+            }
+            return null;
+        }
+
+        function applyCheckpointListToBindingTarget(nextIds) {
+            const binding = getActiveCheckpointBindingTarget();
+            if (!binding) return;
+            const deduped = [];
+            (nextIds || []).forEach(raw => {
+                const cid = canonicalCpId(raw);
+                if (cid && !deduped.includes(cid)) deduped.push(cid);
+            });
+
+            binding.obj.checkpoint_ids = deduped;
+            binding.obj.insaragCheckpointId = deduped[0] || null;
+
+            if (binding.kind === 'window') {
+                refreshWindowLabel(binding.cont, binding.obj);
+            } else if (binding.kind === 'obstacle') {
+                refreshObstacleLabel(binding.cont, binding.obj);
+            } else if (binding.kind === 'casualty') {
+                const rec = getCasualtyRecord(binding.obj.casualtyId);
+                if (rec) rec.checkpointIds = deduped.slice();
+                refreshCasualtyLabel(binding.cont, binding.obj);
+            }
+
+            refreshInspectorUI();
+            queueSceneSave(true);
+        }
+
+        window.addInsaragCheckpointToActive = function(cpId) {
+            if (!cpId) return;
+            const binding = getActiveCheckpointBindingTarget();
+            if (!binding) return;
+            const current = normalizeCpIdsArray(binding.obj);
+            const canonical = canonicalCpId(cpId);
+            if (!canonical || current.includes(canonical)) return;
+            current.push(canonical);
+            applyCheckpointListToBindingTarget(current);
+        };
+
+        window.removeInsaragCheckpointFromActive = function(cpId) {
+            const binding = getActiveCheckpointBindingTarget();
+            if (!binding) return;
+            const targetCanonical = canonicalCpId(cpId);
+            const next = normalizeCpIdsArray(binding.obj).filter(id => id !== targetCanonical && id !== cpId);
+            applyCheckpointListToBindingTarget(next);
+        };
+
+        window.assignInsaragCheckpoint = function(cpId) {
+            if (!cpId) applyCheckpointListToBindingTarget([]);
+            else addInsaragCheckpointToActive(cpId);
         };
 
         window.assignTimelineEvent = function(eventId) {
@@ -2984,39 +3576,146 @@
             renderCasualtyDock();
         };
 
-        function populateInsaragSelect(selectedCpId, allowEmpty, emptyLabel) {
+        function renderMultiCheckpointBox() {
+            const binding = getActiveCheckpointBindingTarget();
+            const chipsEl = document.getElementById('attached-cp-chips');
             const sel = document.getElementById('insarag-cp-select');
-            if (!sel) return;
-            sel.innerHTML = '';
-            if (allowEmpty) {
-                const emptyOpt = document.createElement('option');
-                emptyOpt.value = '';
-                emptyOpt.textContent = emptyLabel;
-                if (!selectedCpId) emptyOpt.selected = true;
-                sel.appendChild(emptyOpt);
+            const exconEl = document.getElementById('excon-status-summary');
+            const tlRow = document.getElementById('timeline-link-row');
+            const tlSel = document.getElementById('timeline-event-select');
+            if (!binding || !chipsEl || !sel) return;
+
+            const attached = normalizeCpIdsArray(binding.obj);
+            const attachedCodes = new Set(
+                attached.map(id => {
+                    const cp = findCheckpointByIdOrCode(id);
+                    return cp ? (cp.code || cp.id) : id;
+                })
+            );
+            const usedGlobally = collectUsedCheckpointIds();
+
+            // 1. Csatolt checkpoint chipek megjelenítése
+            chipsEl.innerHTML = '';
+            if (attached.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'text-[10.5px] text-slate-400 italic py-0.5';
+                emptyMsg.textContent = 'Még nincs INSARAG checkpoint csatolva.';
+                chipsEl.appendChild(emptyMsg);
+            } else {
+                attached.forEach(cpId => {
+                    const cp = findCheckpointByIdOrCode(cpId);
+                    const code = cp ? (cp.code || cp.id) : cpId;
+                    const title = cp ? cp.titleHu : cpId;
+                    const cpVisual = getCombinedExconVisual([cpId]);
+                    const srcId = binding.kind === 'obstacle'
+                        ? binding.obj.id
+                        : (binding.kind === 'window' ? `win_${binding.obj.id}` : '');
+                    const bubbleId = binding.kind === 'casualty' ? binding.obj.casualtyId : '';
+                    const tlEvId = binding.kind === 'obstacle' ? (binding.obj.linkedTimelineEventId || '') : '';
+
+                    const chip = document.createElement('div');
+                    chip.className = 'flex items-center justify-between gap-1.5 bg-slate-900/95 border border-white/15 rounded-lg px-2 py-1 text-[10.5px]';
+                    chip.innerHTML = `
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-white truncate">${cpVisual.dotHtml} <span class="text-sky-300">${escHtml(code)}</span></div>
+                            <div class="text-[9.5px] text-slate-300 truncate">${escHtml(title)}</div>
+                        </div>
+                    `;
+                    const actions = document.createElement('div');
+                    actions.className = 'flex items-center gap-1 shrink-0';
+
+                    const jumpBtn = document.createElement('button');
+                    jumpBtn.type = 'button';
+                    jumpBtn.className = 'px-1.5 py-0.5 rounded bg-sky-600/80 hover:bg-sky-500 text-[9.5px] font-bold text-white transition';
+                    jumpBtn.title = 'Megnyitás az 5. Idővonal tervezőben';
+                    jumpBtn.textContent = '⏱';
+                    jumpBtn.onclick = () => requestTimelineJump(code, srcId, tlEvId, bubbleId);
+
+                    const rmBtn = document.createElement('button');
+                    rmBtn.type = 'button';
+                    rmBtn.className = 'px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-600 text-[9.5px] font-bold text-slate-300 hover:text-white transition';
+                    rmBtn.title = 'Checkpoint leválasztása';
+                    rmBtn.textContent = '✕';
+                    rmBtn.onclick = () => removeInsaragCheckpointFromActive(cpId);
+
+                    actions.append(jumpBtn, rmBtn);
+                    chip.appendChild(actions);
+                    chipsEl.appendChild(chip);
+                });
             }
+
+            // 2. + Checkpoint hozzáadása <select> feltöltése (csoportosítva, szabad/foglalt jelzéssel)
+            sel.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = `+ Checkpoint csatolása (${attached.length} aktív)...`;
+            placeholder.selected = true;
+            sel.appendChild(placeholder);
+
+            const groupBuckets = new Map();
             insaragCatalog.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c.id;
-                const code = c.code ? `${c.code} – ` : '';
-                opt.textContent = `${code}${c.titleHu}`;
-                if (selectedCpId && (c.id === selectedCpId || c.code === selectedCpId)) {
-                    opt.selected = true;
-                }
-                sel.appendChild(opt);
+                const cCode = c.code || c.id;
+                if (attached.includes(c.id) || attachedCodes.has(cCode)) return;
+                const grp = c.group || '21 tételes INSARAG katalógus';
+                if (!groupBuckets.has(grp)) groupBuckets.set(grp, []);
+                groupBuckets.get(grp).push(c);
             });
 
-            const tlSel = document.getElementById('timeline-event-select');
-            if (tlSel) {
-                tlSel.innerHTML = '<option value="">(Nincs időpont kötve)</option>';
-                const obs = obstaclesState.find(o => o.id === selectedObstacleId);
-                (planningContext.timelineEvents || []).forEach(ev => {
+            groupBuckets.forEach((items, grpName) => {
+                const containerEl = groupBuckets.size > 1 ? document.createElement('optgroup') : sel;
+                if (groupBuckets.size > 1) containerEl.label = grpName;
+                items.forEach(c => {
                     const opt = document.createElement('option');
-                    opt.value = ev.id;
-                    opt.textContent = `${ev.timeLabel} – ${ev.title}`;
-                    if (obs && obs.linkedTimelineEventId === ev.id) opt.selected = true;
-                    tlSel.appendChild(opt);
+                    opt.value = c.id;
+                    const codePrefix = c.code ? `${c.code} – ` : '';
+                    const isUsedElsewhere = usedGlobally.has(c.id) || (c.code && usedGlobally.has(c.code));
+                    opt.textContent = `${isUsedElsewhere ? '✓ ' : '○ '}${codePrefix}${c.titleHu}`;
+                    containerEl.appendChild(opt);
                 });
+                if (groupBuckets.size > 1) sel.appendChild(containerEl);
+            });
+
+            // 3. EXCON élő státusz összesítő doboz
+            if (exconEl) {
+                const localFallback = binding.kind === 'obstacle' ? (binding.obj.status || '') : '';
+                if (attached.length === 0 && !localFallback) {
+                    exconEl.classList.add('hidden');
+                } else {
+                    const vis = getCombinedExconVisual(attached, localFallback);
+                    const borderTone = vis.state === 'critical'
+                        ? 'border-rose-500/60 text-rose-200'
+                        : (vis.state === 'in_progress'
+                            ? 'border-amber-400/60 text-amber-200'
+                            : (vis.state === 'completed'
+                                ? 'border-emerald-500/60 text-emerald-200'
+                                : 'border-slate-600/60 text-slate-300'));
+                    const resp = vis.meta && vis.meta.responsible
+                        ? `<div class="text-[9.5px] text-sky-300 mt-0.5">👥 ${escHtml(vis.meta.responsible)}${vis.meta.timeLabel ? ' • ' + escHtml(vis.meta.timeLabel) : ''}</div>`
+                        : '';
+                    const note = vis.meta && vis.meta.note
+                        ? `<div class="text-[9.5px] text-amber-100/90 mt-0.5 italic">„${escHtml(vis.meta.note)}”</div>`
+                        : '';
+                    exconEl.className = `text-[10px] rounded-lg px-2 py-1.5 border bg-slate-900/90 ${borderTone}`;
+                    exconEl.innerHTML = `<div class="font-bold">${vis.dotHtml} EXCON: ${escHtml(vis.labelHu)}</div>${resp}${note}`;
+                    exconEl.classList.remove('hidden');
+                }
+            }
+
+            // 4. Idővonal sor frissítése
+            if (tlRow && tlSel) {
+                if (binding.kind === 'obstacle') {
+                    tlSel.classList.remove('hidden');
+                    tlSel.innerHTML = '<option value="">(Automatikus CP szinkron)</option>';
+                    (planningContext.timelineEvents || []).forEach(ev => {
+                        const opt = document.createElement('option');
+                        opt.value = ev.id;
+                        opt.textContent = `${ev.timeLabel} – ${ev.title}`;
+                        if (binding.obj.linkedTimelineEventId === ev.id) opt.selected = true;
+                        tlSel.appendChild(opt);
+                    });
+                } else {
+                    tlSel.classList.add('hidden');
+                }
             }
         }
 
@@ -3101,7 +3800,7 @@
 
                     cpBox.classList.remove('hidden'); cpBox.classList.add('flex');
                     cpWarn.classList.add('hidden');
-                    populateInsaragSelect(win.insaragCheckpointId, win.fillType === 'open_window', '(Nincs CP rendelve – opcionális)');
+                    renderMultiCheckpointBox();
                 }
                 transformBox.classList.add('hidden');
 
@@ -3112,6 +3811,7 @@
                 const obs = obstaclesState.find(o => o.id === selectedObstacleId);
                 const woodBanner = document.getElementById('wood-snap-banner');
                 const bwSlots = document.getElementById('breach-wall-slots');
+                const mpBox = document.getElementById('marking-point-box');
                 const scaleBox = document.getElementById('obstacle-scale-box');
 
                 if (obs) {
@@ -3151,20 +3851,37 @@
                         }
                     }
 
+                    if (mpBox) {
+                        const isMp = obs.type === 'marking_point';
+                        mpBox.classList.toggle('hidden', !isMp);
+                        mpBox.classList.toggle('flex', isMp);
+                        if (isMp) {
+                            const md = obs.markingData || {};
+                            const secEl = document.getElementById('mp-sector-input');
+                            const goEl = document.getElementById('mp-go-select');
+                            const hazEl = document.getElementById('mp-hazards-input');
+                            const liveEl = document.getElementById('mp-live-input');
+                            const deadEl = document.getElementById('mp-dead-input');
+                            const teamEl = document.getElementById('mp-team-input');
+                            if (secEl && document.activeElement !== secEl) secEl.value = md.sectorId || 'C-1';
+                            if (goEl && document.activeElement !== goEl) goEl.value = md.goStatus || 'GO';
+                            if (hazEl && document.activeElement !== hazEl) hazEl.value = md.hazards || '';
+                            if (liveEl && document.activeElement !== liveEl) liveEl.value = typeof md.liveVictims === 'number' ? md.liveVictims : 0;
+                            if (deadEl && document.activeElement !== deadEl) deadEl.value = typeof md.deadVictims === 'number' ? md.deadVictims : 0;
+                            if (teamEl && document.activeElement !== teamEl) teamEl.value = md.teamCode || 'HUN-01';
+                        }
+                    }
+
                     cpBox.classList.remove('hidden'); cpBox.classList.add('flex');
-                    const isDep = obs.type === 'deployment_point';
-                    cpWarn.classList.toggle('hidden', !(isDep && !obs.insaragCheckpointId));
-                    populateInsaragSelect(
-                        obs.insaragCheckpointId,
-                        true,
-                        isDep ? '⚠️ [!] Válassz manuálisan INSARAG CP-t!' : '(Nincs INSARAG CP)'
-                    );
+                    const hasAnyCp = normalizeCpIdsArray(obs).length > 0;
+                    const needsCp = (obs.type === 'deployment_point' || obs.type === 'marking_point') && !hasAnyCp;
+                    cpWarn.classList.toggle('hidden', !needsCp);
+                    renderMultiCheckpointBox();
                 }
                 document.getElementById('pos-coords-title').textContent = 'Lokális pozíció (m)';
 
             } else if (inspectorMode === 'casualty') {
                 if (hdrDot) hdrDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-                cpBox.classList.add('hidden'); cpBox.classList.remove('flex');
                 transformBox.classList.remove('hidden');
 
                 const curP = casualtyPlacements.find(p => p.casualtyId === selectedCasualtyId && p.placed);
@@ -3197,6 +3914,12 @@
                             ? 'py-1.5 rounded-lg text-[10.5px] font-extrabold bg-rose-600 text-white border border-rose-300'
                             : 'py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 border border-white/10';
                     });
+
+                    cpBox.classList.remove('hidden'); cpBox.classList.add('flex');
+                    cpWarn.classList.add('hidden');
+                    renderMultiCheckpointBox();
+                } else {
+                    cpBox.classList.add('hidden'); cpBox.classList.remove('flex');
                 }
                 document.getElementById('pos-coords-title').textContent = 'Sérült pozíciója (m)';
 
@@ -3496,23 +4219,40 @@
             const totalCas = Math.max(allCasualties.length, placedCount);
             if (elCas) elCas.textContent = `${placedCount}/${totalCas}`;
 
-            // Egyedi lefedett INSARAG checkpointok száma (a 21-ből)
-            const coveredCodes = new Set();
-            obstaclesState.forEach(o => {
-                if (o.insaragCheckpointId) {
-                    const cp = findCheckpointByIdOrCode(o.insaragCheckpointId);
-                    coveredCodes.add(cp ? (cp.code || cp.id) : o.insaragCheckpointId);
-                }
-            });
-            containersState.forEach(c => {
-                (c.windows || []).forEach(w => {
-                    if (w.insaragCheckpointId) {
-                        const cp = findCheckpointByIdOrCode(w.insaragCheckpointId);
-                        coveredCodes.add(cp ? (cp.code || cp.id) : w.insaragCheckpointId);
+            // Egyedi lefedett INSARAG checkpointok száma (a 21-es törzslistából)
+            const covered21 = new Set();
+            const coveredAny = new Set();
+            const registerCps = (entity) => {
+                normalizeCpIdsArray(entity).forEach(rawId => {
+                    const cp = findCheckpointByIdOrCode(rawId);
+                    const code = cp ? (cp.code || cp.id) : rawId;
+                    if (!code) return;
+                    coveredAny.add(code);
+                    if (String(code).startsWith('HUNOR-')) {
+                        covered21.add(code);
                     }
                 });
+            };
+            obstaclesState.forEach(registerCps);
+            containersState.forEach(c => (c.windows || []).forEach(registerCps));
+            casualtyPlacements.filter(p => p.placed).forEach(registerCps);
+
+            const countVal = covered21.size > 0 ? covered21.size : Math.min(21, coveredAny.size);
+            if (elCp) elCp.textContent = `${countVal}/21`;
+        }
+
+        function refreshAll3DLabels() {
+            containersState.forEach(cont => {
+                (cont.windows || []).forEach(win => refreshWindowLabel(cont, win));
             });
-            if (elCp) elCp.textContent = `${coveredCodes.size}/21`;
+            obstaclesState.forEach(obs => {
+                const cont = containersState.find(c => c.id === obs.containerId);
+                if (cont) refreshObstacleLabel(cont, obs);
+            });
+            casualtyPlacements.filter(p => p.placed).forEach(p => {
+                const cont = containersState.find(c => c.id === p.containerId);
+                if (cont) refreshCasualtyLabel(cont, p);
+            });
         }
 
         function recordHistorySnapshot() {
@@ -3597,6 +4337,7 @@
                 const found = casualtyPlacements.find(p => p.casualtyId === rec.casualtyId);
                 seen.add(rec.casualtyId);
                 if (found && found.placed) {
+                    const cps = normalizeCpIdsArray(found);
                     allPlacementsOut.push({
                         casualtyId: rec.casualtyId,
                         placed: true,
@@ -3608,9 +4349,12 @@
                         title: found.title || rec.title,
                         injuryType: found.injuryType ?? rec.injuryType,
                         triage: found.triage || rec.triage,
-                        assignedTeam: found.assignedTeam ?? rec.assignedTeam
+                        assignedTeam: found.assignedTeam ?? rec.assignedTeam,
+                        insaragCheckpointId: cps[0] || null,
+                        checkpoint_ids: cps
                     });
                 } else {
+                    const recCps = Array.isArray(rec.checkpointIds) ? rec.checkpointIds : [];
                     allPlacementsOut.push({
                         casualtyId: rec.casualtyId,
                         placed: false,
@@ -3618,12 +4362,15 @@
                         title: rec.title,
                         injuryType: rec.injuryType,
                         triage: rec.triage,
-                        assignedTeam: rec.assignedTeam
+                        assignedTeam: rec.assignedTeam,
+                        insaragCheckpointId: recCps[0] || null,
+                        checkpoint_ids: recCps
                     });
                 }
             });
             casualtyPlacements.forEach(p => {
                 if (!seen.has(p.casualtyId) && p.placed) {
+                    const cps = normalizeCpIdsArray(p);
                     allPlacementsOut.push({
                         casualtyId: p.casualtyId,
                         placed: true,
@@ -3635,13 +4382,15 @@
                         title: p.title,
                         injuryType: p.injuryType,
                         triage: p.triage,
-                        assignedTeam: p.assignedTeam
+                        assignedTeam: p.assignedTeam,
+                        insaragCheckpointId: cps[0] || null,
+                        checkpoint_ids: cps
                     });
                 }
             });
 
             return {
-                version: 3,
+                version: 4,
                 labelsVisible: insaragLabelMode !== 'hidden',
                 labelMode: insaragLabelMode,
                 savedAt: new Date().toISOString(),
@@ -3651,28 +4400,37 @@
                     color: c.color,
                     position: c.position || [0, 0, 0],
                     rotationY: c.rotationY || 0,
-                    windows: c.windows.map(w => ({
-                        id: w.id,
-                        side: w.side,
-                        offsetAlongWall: w.offsetAlongWall,
-                        fillType: w.fillType,
-                        insaragCheckpointId: w.insaragCheckpointId || null
-                    }))
+                    windows: c.windows.map(w => {
+                        const wCps = normalizeCpIdsArray(w);
+                        return {
+                            id: w.id,
+                            side: w.side,
+                            offsetAlongWall: w.offsetAlongWall,
+                            fillType: w.fillType,
+                            insaragCheckpointId: wCps[0] || null,
+                            checkpoint_ids: wCps
+                        };
+                    })
                 })),
-                obstacles: obstaclesState.map(o => ({
-                    id: o.id,
-                    containerId: o.containerId,
-                    type: o.type,
-                    label: o.label,
-                    color: o.color || undefined,
-                    status: o.status || undefined,
-                    localPosition: o.localPosition,
-                    rotationY: o.rotationY || 0,
-                    dimensions: o.dimensions,
-                    insaragCheckpointId: o.insaragCheckpointId || null,
-                    linkedTimelineEventId: o.linkedTimelineEventId,
-                    slots: o.slots
-                })),
+                obstacles: obstaclesState.map(o => {
+                    const oCps = normalizeCpIdsArray(o);
+                    return {
+                        id: o.id,
+                        containerId: o.containerId,
+                        type: o.type,
+                        label: o.label,
+                        color: o.color || undefined,
+                        status: o.status || undefined,
+                        localPosition: o.localPosition,
+                        rotationY: o.rotationY || 0,
+                        dimensions: o.dimensions,
+                        insaragCheckpointId: oCps[0] || null,
+                        checkpoint_ids: oCps,
+                        linkedTimelineEventId: o.linkedTimelineEventId,
+                        markingData: o.markingData || undefined,
+                        slots: o.slots
+                    };
+                }),
                 casualtyPlacements: allPlacementsOut
             };
         }
@@ -3715,6 +4473,7 @@
         };
 
         function clearEntire3DScene() {
+            clearFocusHighlights();
             if (transformControls) transformControls.detach();
             containersState.forEach(c => {
                 scene.remove(c.group);
@@ -3753,6 +4512,10 @@
                     const contObj = containersState.find(c => c.id === pSpec.containerId) || containersState[0];
                     if (!contObj) return;
                     const rec = getCasualtyRecord(pSpec.casualtyId);
+                    const pCps = normalizeCpIdsArray(pSpec);
+                    const mergedCps = pCps.length > 0
+                        ? pCps
+                        : (rec && Array.isArray(rec.checkpointIds) ? rec.checkpointIds.slice() : []);
                     const pObj = {
                         casualtyId: pSpec.casualtyId,
                         code: pSpec.code || (rec ? rec.code : 'S-01'),
@@ -3760,6 +4523,8 @@
                         injuryType: pSpec.injuryType ?? (rec ? rec.injuryType : ''),
                         triage: pSpec.triage || (rec ? rec.triage : 'red'),
                         assignedTeam: pSpec.assignedTeam ?? (rec ? rec.assignedTeam : ''),
+                        insaragCheckpointId: mergedCps[0] || null,
+                        checkpoint_ids: mergedCps,
                         placed: true,
                         containerId: contObj.id,
                         localPosition: Array.isArray(pSpec.localPosition) ? pSpec.localPosition.slice() : [0, SOLID_FLOOR_TOP_Y, 0],
@@ -3788,6 +4553,9 @@
             planningContext.exerciseTitle = msg.exerciseTitle || null;
             planningContext.casualties = Array.isArray(msg.casualties) ? msg.casualties : [];
             planningContext.timelineEvents = Array.isArray(msg.timelineEvents) ? msg.timelineEvents : [];
+            planningContext.checkpointStatuses = (msg.checkpointStatuses && typeof msg.checkpointStatuses === 'object')
+                ? msg.checkpointStatuses
+                : {};
 
             const badge = document.getElementById('exercise-context-badge');
             if (badge) {
@@ -3799,6 +4567,8 @@
             if (msg.scene && Array.isArray(msg.scene.containers) && msg.scene.containers.length > 0) {
                 loadSceneFromObject(msg.scene);
                 syncCasualtyLabelsWithPlanningRecords();
+                refreshAll3DLabels();
+                refreshInspectorUI();
                 resetHistoryBaseline();
                 setSyncIndicator('Mentve', 'bg-emerald-400');
             } else if (planningContext.hasExercise) {
@@ -3806,6 +4576,7 @@
                 const first = addContainerFrame({ label: 'WS-1 Konténer', position: [0, 0, 0], rotationY: 0 }, true);
                 planningContext.casualties.forEach(rec => {
                     if (rec.placed3d && Array.isArray(rec.localPos3d)) {
+                        const cCps = Array.isArray(rec.checkpointIds) ? rec.checkpointIds.slice() : [];
                         const pObj = {
                             casualtyId: rec.casualtyId,
                             code: rec.code,
@@ -3813,6 +4584,8 @@
                             injuryType: rec.injuryType,
                             triage: rec.triage,
                             assignedTeam: rec.assignedTeam,
+                            insaragCheckpointId: cCps[0] || null,
+                            checkpoint_ids: cCps,
                             placed: true,
                             containerId: first.id,
                             localPosition: rec.localPos3d,
@@ -3830,6 +4603,7 @@
                 resetHistoryBaseline();
                 setSyncIndicator('Mentve', 'bg-emerald-400');
             } else {
+                refreshAll3DLabels();
                 renderCasualtyDock();
                 refreshInspectorUI();
                 resetHistoryBaseline();
@@ -3851,6 +4625,10 @@
                     p.code = p.code || rec.code;
                     p.title = p.title || rec.title;
                     p.triage = p.triage || rec.triage;
+                    if (normalizeCpIdsArray(p).length === 0 && Array.isArray(rec.checkpointIds) && rec.checkpointIds.length > 0) {
+                        p.checkpoint_ids = rec.checkpointIds.slice();
+                        p.insaragCheckpointId = p.checkpoint_ids[0] || null;
+                    }
                 }
                 if (p.placed && p.mesh) {
                     const cont = containersState.find(c => c.id === p.containerId);
@@ -4125,6 +4903,8 @@
                 }
                 if (d.type === 'INIT_PLANNING_CONTEXT') {
                     handleIncomingPlanningContext(d);
+                } else if (d.type === 'PLANNER_3D_FOCUS_TARGET') {
+                    focusAndHighlightByTarget(d);
                 } else if (d.type === 'PLANNER_3D_SYNC_SAVED') {
                     setSyncIndicator('Mentve', 'bg-emerald-400');
                 } else if (d.type === 'PLANNER_3D_SYNC_ERROR') {
@@ -4132,6 +4912,160 @@
                 }
             };
             window.addEventListener('message', onMessageHandler);
+        }
+
+        function clearFocusHighlights() {
+            if (focusHighlightTimer) {
+                clearTimeout(focusHighlightTimer);
+                focusHighlightTimer = null;
+            }
+            focusHighlightBoxes.forEach(entry => {
+                if (entry.helper) {
+                    if (scene) scene.remove(entry.helper);
+                    try { entry.helper.geometry.dispose(); } catch (_) {}
+                    try { entry.helper.material.dispose(); } catch (_) {}
+                }
+            });
+            focusHighlightBoxes = [];
+        }
+
+        function focusAndHighlightByTarget(msg) {
+            if (!msg || !scene) return;
+            clearFocusHighlights();
+
+            const rawCp = msg.checkpointId ? String(msg.checkpointId).trim() : '';
+            const rawSrc = msg.source3dId ? String(msg.source3dId).trim() : '';
+            const rawCas = msg.casualtyId ? String(msg.casualtyId).trim() : '';
+
+            const targetCpKeys = new Set();
+            if (rawCp) {
+                targetCpKeys.add(rawCp);
+                const cpObj = findCheckpointByIdOrCode(rawCp);
+                if (cpObj) {
+                    if (cpObj.id) targetCpKeys.add(cpObj.id);
+                    if (cpObj.code) targetCpKeys.add(cpObj.code);
+                }
+            }
+
+            const hasMatchingCp = (entity) => {
+                if (targetCpKeys.size === 0) return false;
+                return normalizeCpIdsArray(entity).some(cid => {
+                    if (targetCpKeys.has(cid)) return true;
+                    const resolved = findCheckpointByIdOrCode(cid);
+                    return Boolean(resolved && (targetCpKeys.has(resolved.id) || (resolved.code && targetCpKeys.has(resolved.code))));
+                });
+            };
+
+            const matches = [];
+            const seenMeshes = new Set();
+            const pushMatch = (item, priority = false) => {
+                if (!item || !item.mesh || seenMeshes.has(item.mesh)) return;
+                seenMeshes.add(item.mesh);
+                if (priority) matches.unshift(item);
+                else matches.push(item);
+            };
+
+            // 1. Közvetlen egyezés source3dId vagy casualtyId alapján
+            if (rawCas) {
+                const cas = casualtyPlacements.find(p => p.placed && p.casualtyId === rawCas);
+                if (cas) {
+                    const cont = containersState.find(c => c.id === cas.containerId);
+                    if (cont) pushMatch({ kind: 'casualty', obj: cas, cont, mesh: cas.mesh }, true);
+                }
+            }
+            if (rawSrc) {
+                const winIdCandidate = rawSrc.startsWith('win_') ? rawSrc.slice(4) : rawSrc;
+                containersState.forEach(cont => {
+                    const win = (cont.windows || []).find(w => w.id === winIdCandidate || w.id === rawSrc);
+                    if (win) pushMatch({ kind: 'window', obj: win, cont, mesh: win.mesh }, true);
+                });
+                const obs = obstaclesState.find(o => o.id === rawSrc);
+                if (obs) {
+                    const cont = containersState.find(c => c.id === obs.containerId);
+                    if (cont) pushMatch({ kind: 'obstacle', obj: obs, cont, mesh: obs.mesh }, true);
+                }
+            }
+
+            // 2. Összes 3D elem, amelyhez a keresett INSARAG checkpoint hozzá van rendelve
+            if (targetCpKeys.size > 0) {
+                obstaclesState.forEach(obs => {
+                    if (hasMatchingCp(obs)) {
+                        const cont = containersState.find(c => c.id === obs.containerId);
+                        if (cont) pushMatch({ kind: 'obstacle', obj: obs, cont, mesh: obs.mesh }, false);
+                    }
+                });
+                containersState.forEach(cont => {
+                    (cont.windows || []).forEach(win => {
+                        if (hasMatchingCp(win)) pushMatch({ kind: 'window', obj: win, cont, mesh: win.mesh }, false);
+                    });
+                });
+                casualtyPlacements.filter(p => p.placed).forEach(cas => {
+                    if (hasMatchingCp(cas)) {
+                        const cont = containersState.find(c => c.id === cas.containerId);
+                        if (cont) pushMatch({ kind: 'casualty', obj: cas, cont, mesh: cas.mesh }, false);
+                    }
+                });
+            }
+
+            if (matches.length === 0) {
+                const labelInfo = rawCp || rawSrc || 'kijelölt tétel';
+                showToast(`ℹ️ Nincs elhelyezett 3D elem ehhez: ${labelInfo}`);
+                return;
+            }
+
+            // Elsődleges találat kijelölése a jobb oldali tulajdonságpanelen
+            const primary = matches[0];
+            selectedContainerId = primary.cont.id;
+            if (primary.kind === 'obstacle') {
+                selectedObstacleId = primary.obj.id;
+                setInspectorMode('obstacle');
+            } else if (primary.kind === 'window') {
+                selectedWindowId = primary.obj.id;
+                setInspectorMode('window');
+            } else if (primary.kind === 'casualty') {
+                selectedCasualtyId = primary.obj.casualtyId;
+                setInspectorMode('casualty');
+            }
+
+            // Kamera fókuszálás az összes érintett 3D objektum befoglaló dobozára
+            const combinedBox = new THREE.Box3();
+            matches.forEach(m => {
+                m.mesh.updateMatrixWorld(true);
+                combinedBox.expandByObject(m.mesh);
+                const helper = new THREE.BoxHelper(m.mesh, 0xfbbf24);
+                helper.material.transparent = true;
+                helper.material.opacity = 1.0;
+                helper.material.depthTest = false;
+                scene.add(helper);
+                focusHighlightBoxes.push({ helper, target: m.mesh });
+            });
+
+            const center = new THREE.Vector3();
+            const size = new THREE.Vector3();
+            combinedBox.getCenter(center);
+            combinedBox.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z, 2.0);
+            const dist = Math.max(5.0, maxDim * 1.65);
+
+            const dir = camera.position.clone().sub(orbitControls.target);
+            if (dir.lengthSq() < 0.01) dir.set(1, 0.7, 1);
+            dir.normalize();
+
+            targetControlsTarget.copy(center);
+            targetCamPos.copy(center).add(dir.multiplyScalar(dist));
+            if (targetCamPos.y < 1.3) targetCamPos.y = 1.9;
+            isCameraAnimating = true;
+
+            const cpDisp = rawCp ? ((findCheckpointByIdOrCode(rawCp)?.code) || rawCp) : '';
+            showToast(
+                cpDisp
+                    ? `🎯 Fókusz: ${cpDisp} (${matches.length} db 3D elem kiemelve)`
+                    : `🎯 Fókuszálva a kijelölt 3D elemre`
+            );
+
+            focusHighlightTimer = setTimeout(() => {
+                clearFocusHighlights();
+            }, 4500);
         }
 
         function updateSize(container) {
@@ -4151,6 +5085,7 @@
             if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
             clearTimeout(toastTimeout);
             clearTimeout(saveTimer);
+            clearFocusHighlights();
             if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
             if (renderer && renderer.domElement && onPointerDownHandler) {
                 renderer.domElement.removeEventListener('pointerdown', onPointerDownHandler);
@@ -4287,6 +5222,15 @@
             const activeTarget = getActiveTransformTarget();
             if (activeTarget && selectionBoxHelper && selectionBoxHelper.visible) {
                 selectionBoxHelper.setFromObject(activeTarget);
+            }
+            if (focusHighlightBoxes.length > 0) {
+                const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(performance.now() * 0.009));
+                focusHighlightBoxes.forEach(entry => {
+                    if (entry.helper && entry.target) {
+                        entry.helper.setFromObject(entry.target);
+                        entry.helper.material.opacity = pulse;
+                    }
+                });
             }
             if (isCameraAnimating) {
                 camera.position.lerp(targetCamPos, 0.10);

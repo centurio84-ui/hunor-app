@@ -154,6 +154,32 @@ class _PlanningWorkspaceState extends State<_PlanningWorkspace> {
   bool _creating = false;
   bool _savingBoard = false;
   _PlanningTab _activeTab = _PlanningTab.container3d;
+  PlannerTimelineJumpRequest? _pendingTimelineJump;
+  Planner3DFocusTarget? _pending3DFocus;
+
+  void _handleOpenInTimeline(PlannerTimelineJumpRequest req) {
+    if (_selectedId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Válassz ki egy gyakorlatot a felső sávban az idővonal megnyitásához!',
+          ),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _pendingTimelineJump = req;
+      _activeTab = _PlanningTab.timeline;
+    });
+  }
+
+  void _handleFocusIn3D(Planner3DFocusTarget target) {
+    setState(() {
+      _pending3DFocus = target;
+      _activeTab = _PlanningTab.container3d;
+    });
+  }
 
   @override
   void initState() {
@@ -694,6 +720,8 @@ class _PlanningWorkspaceState extends State<_PlanningWorkspace> {
                       exerciseId: _selectedId,
                       exerciseTitle: selectedExercise?.title,
                       repository: widget.repository,
+                      focusTarget: _pending3DFocus,
+                      onOpenInTimeline: _handleOpenInTimeline,
                       onSavingChanged: (saving) =>
                           setState(() => _savingBoard = saving),
                     )
@@ -738,6 +766,8 @@ class _PlanningWorkspaceState extends State<_PlanningWorkspace> {
                               key: ValueKey('timeline-${_selectedId!}'),
                               exerciseId: _selectedId!,
                               repository: widget.repository,
+                              jumpRequest: _pendingTimelineJump,
+                              onFocusIn3D: _handleFocusIn3D,
                               onSavingChanged: (saving) =>
                                   setState(() => _savingBoard = saving),
                             ),
@@ -745,6 +775,7 @@ class _PlanningWorkspaceState extends State<_PlanningWorkspace> {
                               key: ValueKey('real-${_selectedId!}'),
                               exerciseId: _selectedId!,
                               repository: widget.repository,
+                              onFocusIn3D: _handleFocusIn3D,
                               onSavingChanged: (saving) =>
                                   setState(() => _savingBoard = saving),
                             ),
@@ -755,6 +786,8 @@ class _PlanningWorkspaceState extends State<_PlanningWorkspace> {
                               exerciseId: _selectedId,
                               exerciseTitle: selectedExercise?.title,
                               repository: widget.repository,
+                              focusTarget: _pending3DFocus,
+                              onOpenInTimeline: _handleOpenInTimeline,
                               onSavingChanged: (saving) =>
                                   setState(() => _savingBoard = saving),
                             ),

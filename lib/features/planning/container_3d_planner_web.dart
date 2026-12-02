@@ -5,6 +5,7 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/material.dart';
 
+import 'container_3d_planner_tab.dart';
 import 'planning_models.dart';
 import 'planning_repository.dart';
 
@@ -77,12 +78,16 @@ class Container3DPlannerTabImpl extends StatefulWidget {
     this.exerciseTitle,
     this.repository,
     this.onSavingChanged,
+    this.focusTarget,
+    this.onOpenInTimeline,
   });
 
   final String? exerciseId;
   final String? exerciseTitle;
   final PlanningRepository? repository;
   final ValueChanged<bool>? onSavingChanged;
+  final Planner3DFocusTarget? focusTarget;
+  final ValueChanged<PlannerTimelineJumpRequest>? onOpenInTimeline;
 
   @override
   State<Container3DPlannerTabImpl> createState() =>
@@ -97,6 +102,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
   bool _syncInFlight = false;
   Timer? _debounceSaveTimer;
   Map<String, dynamic>? _pendingSceneJson;
+  int? _lastDispatchedFocusNonce;
 
   List<InsaragCheckpoint> _allCatalog = [];
 
@@ -113,7 +119,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
 
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
       final iframe = _createElement('iframe')
-        ..src = '3d_container_planner.html?v=4'
+        ..src = '3d_container_planner.html?v=5'
         ..setAttribute('allow', 'accelerometer; gyroscope')
         ..setAttribute('title', '3D Konténerváz tervező');
       iframe.style
@@ -139,14 +145,29 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.exerciseId != widget.exerciseId && _iframeReady) {
       _pushPlanningContextToIframe();
+    } else if (widget.focusTarget != null &&
+        widget.focusTarget?.nonce != _lastDispatchedFocusNonce &&
+        _iframeReady) {
+      _dispatchFocusTargetToIframe();
     }
+  }
+
+  void _dispatchFocusTargetToIframe() {
+    final ft = widget.focusTarget;
+    if (ft == null) return;
+    _lastDispatchedFocusNonce = ft.nonce;
+    _postToIframe({
+      'type': 'PLANNER_3D_FOCUS_TARGET',
+      'checkpointId': ft.checkpointId,
+      'source3dId': ft.source3dId,
+      'casualtyId': ft.casualtyId,
+    });
   }
 
   void _postToIframe(Map<String, dynamic> message) {
     final win = _iframe?.contentWindow;
     if (win == null) return;
     try {
-      // Pass JSON string inside a simple envelope to avoid deep jsify pitfalls
       final envelope = <String, Object?>{
         'type': message['type'],
         'json': jsonEncode(message),
@@ -175,6 +196,15 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
             immediate: map['immediate'] == true,
           );
         }
+      } else if (type == 'PLANNER_3D_JUMP_TO_TIMELINE') {
+        widget.onOpenInTimeline?.call(
+          PlannerTimelineJumpRequest(
+            checkpointId: map['checkpointId']?.toString(),
+            timelineEventId: map['timelineEventId']?.toString(),
+            bubbleId: map['bubbleId']?.toString(),
+            source3dId: map['source3dId']?.toString(),
+          ),
+        );
       }
     } catch (_) {}
   }
@@ -187,8 +217,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         explicit == 'black') {
       return explicit;
     }
-    final inj =
-        '${b.title} ${b.specs['injury_type'] ?? ''}'.toLowerCase();
+    final inj = '${b.title} ${b.specs['injury_type'] ?? ''}'.toLowerCase();
     if (inj.contains('elhunyt') || inj.contains('black')) return 'black';
     if (inj.contains('crush') ||
         inj.contains('amput') ||
@@ -212,6 +241,154 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
     return 'T+$hh:$mm';
   }
 
+  List<String> _extractBubbleCheckpointIds(ExerciseBubble b) {
+    final out = <String>[];
+    void addIfValid(String? val) {
+      final t = val?.trim() ?? '';
+      if (t.isNotEmpty && !out.contains(t)) out.add(t);
+    }
+
+    addIfValid(b.checkpointId);
+    final rawList = b.specs['checkpoint_ids'];
+    if (rawList is List) {
+      for (final item in rawList) {
+        addIfValid(item?.toString());
+      }
+    }
+    final rawCode = b.specs['insarag_code']?.toString() ?? '';
+    for (final part in rawCode.split(RegExp(r'[,;\s]+'))) {
+      addIfValid(part);
+    }
+    return out;
+  }
+
+  /// Computes live EXCON status map per checkpoint code/id:
+  /// - 'planned' -> Szürke (tervezett / még nem megkezdett)
+  /// - 'in_progress' -> Sárga pulzáló keret (folyamatban lévő beavatkozás)
+  /// - 'completed' -> Zöld (teljesített checkpoint)
+  /// - 'critical' -> Piros (kritikus EXCON észrevétel / biztonsági vagy technikai hiba)
+  Map<String, Map<String, dynamic>> _buildCheckpointStatuses({
+    required List<InsaragCheckpoint> catalog,
+    required List<ExerciseBubble> bubbles,
+    required List<ExerciseTimelineBlock> timeline,
+    required List<Map<String, dynamic>> exconEvals,
+  }) {
+    final statusMap = <String, Map<String, dynamic>>{};
+    final codeById = <String, String>{};
+    for (final c in catalog) {
+      codeById[c.id] = c.code ?? c.id;
+    }
+
+    int severityRank(String st) => switch (st) {
+          'critical' => 4,
+          'in_progress' => 3,
+          'completed' => 2,
+          _ => 1,
+        };
+
+    void mergeStatus(
+      String rawKey, {
+      required String state,
+      String? note,
+      String? responsible,
+      String? timeLabel,
+      String? timelineBlockId,
+      String? bubbleId,
+    }) {
+      if (rawKey.isEmpty) return;
+      final canonical = codeById[rawKey] ?? rawKey;
+      for (final key in {rawKey, canonical}) {
+        final prev = statusMap[key];
+        final prevRank =
+            prev == null ? 0 : severityRank(prev['state']?.toString() ?? 'planned');
+        final nextRank = severityRank(state);
+        if (prev == null || nextRank >= prevRank) {
+          statusMap[key] = {
+            'state': state,
+            'note': (note != null && note.isNotEmpty)
+                ? note
+                : (prev?['note'] ?? ''),
+            'responsible': (responsible != null && responsible.isNotEmpty)
+                ? responsible
+                : (prev?['responsible'] ?? ''),
+            'timeLabel': timeLabel ?? prev?['timeLabel'],
+            'timelineBlockId': timelineBlockId ?? prev?['timelineBlockId'],
+            'bubbleId': bubbleId ?? prev?['bubbleId'],
+          };
+        }
+      }
+    }
+
+    final bubbleById = {for (final b in bubbles) b.id: b};
+
+    // 1. Timeline blocks status
+    for (final blk in timeline) {
+      final b = bubbleById[blk.bubbleId];
+      if (b == null) continue;
+      final cpIds = _extractBubbleCheckpointIds(b);
+      final noteLower = blk.notes.toLowerCase();
+      final hasCritKeyword = noteLower.contains('hiba') ||
+          noteLower.contains('kritikus') ||
+          noteLower.contains('veszély') ||
+          noteLower.contains('safety') ||
+          noteLower.contains('no go');
+
+      // Map timeline block status to 4-state EXCON visual semantics:
+      // - inProgress -> 'in_progress' (Sárga pulzáló)
+      // - completed / delayed (without critical note) -> 'completed' (Zöld)
+      // - critical note or explicit excon_alert -> 'critical' (Piros)
+      String mapped = 'planned';
+      if (hasCritKeyword || b.specs['excon_status'] == 'critical') {
+        mapped = 'critical';
+      } else if (blk.status == TimelineStatus.inProgress) {
+        mapped = 'in_progress';
+      } else if (blk.status == TimelineStatus.completed ||
+          blk.status == TimelineStatus.delayed) {
+        mapped = 'completed';
+      }
+
+      final resp = (b.specs['responsible'] ??
+              b.specs['assigned_team'] ??
+              b.specs['evaluator'] ??
+              '')
+          .toString();
+
+      for (final cp in cpIds) {
+        mergeStatus(
+          cp,
+          state: mapped,
+          note: blk.notes,
+          responsible: resp,
+          timeLabel: _formatOffsetLabel(
+            (blk.actual ?? blk.planned).start,
+          ),
+          timelineBlockId: blk.id,
+          bubbleId: b.id,
+        );
+      }
+    }
+
+    // 2. Direct EXCON evaluations (score 0 -> critical/red, score 1 -> in_progress/yellow, score 2 -> completed/green)
+    for (final ev in exconEvals) {
+      final code = ev['checkpoint_code']?.toString().trim() ?? '';
+      final score = (ev['score'] as num?)?.toInt() ?? -1;
+      if (code.isEmpty || score < 0) continue;
+      final comment = ev['comment']?.toString().trim() ?? '';
+      final evaluator = ev['evaluator_name']?.toString().trim() ?? '';
+      final state = score == 0
+          ? 'critical'
+          : (score == 1 ? 'in_progress' : 'completed');
+      mergeStatus(
+        code,
+        state: state,
+        note: comment,
+        responsible: evaluator.isNotEmpty ? 'EXCON: $evaluator' : null,
+      );
+    }
+
+    return statusMap;
+  }
+
   Future<void> _pushPlanningContextToIframe() async {
     final repo = widget.repository;
     final exerciseId = widget.exerciseId;
@@ -226,6 +403,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         'sectors': const [],
         'casualties': const [],
         'timelineEvents': const [],
+        'checkpointStatuses': const {},
         'scene': null,
       });
       return;
@@ -236,7 +414,10 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         repo.fetchAllCheckpointsFor3D(),
         repo.fetchExerciseDetails(exerciseId),
         repo.fetchExerciseScene3D(exerciseId),
-        repo.fetchTimeline(exerciseId).catchError((_) => <ExerciseTimelineBlock>[]),
+        repo
+            .fetchTimeline(exerciseId)
+            .catchError((_) => <ExerciseTimelineBlock>[]),
+        repo.fetchExconEvaluationsFor3D(),
       ]);
 
       final allCp = results[0] as List<InsaragCheckpoint>;
@@ -244,14 +425,13 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       final details = results[1] as ExerciseDetails;
       final scene = results[2] as ExerciseScene3D;
       final timeline = results[3] as List<ExerciseTimelineBlock>;
+      final exconEvals = results[4] as List<Map<String, dynamic>>;
 
-      // Build the 21-item INSARAG catalog (HUNOR-* items) + key 14.8–14.11 operational items
       final hunor21 = allCp
           .where((c) => (c.code ?? '').startsWith('HUNOR-'))
           .toList()
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
-      // Also expose specific 14.9 / 14.10 / 14.11 items if present, after the 21 core items
       final extra14 = allCp
           .where((c) =>
               (c.code ?? '').startsWith('INSARAG-14.8') ||
@@ -279,11 +459,11 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           : _fallback21Catalog;
 
       final bubbleById = {for (final b in details.bubbles) b.id: b};
+      final sectorById = {for (final s in details.sectors) s.id: s};
       final timelineByBubbleId = {
         for (final blk in timeline) blk.bubbleId: blk,
       };
 
-      // Extract casualty records from /planning (medical discipline bubbles)
       final medicalBubbles = details.bubbles
           .where((b) => b.discipline == BubbleDiscipline.medical)
           .toList();
@@ -291,9 +471,10 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       final casualties = <Map<String, dynamic>>[];
       var sIndex = 1;
       for (final b in medicalBubbles) {
-        final code = (b.specs['casualty_code']?.toString().trim().isNotEmpty == true)
-            ? b.specs['casualty_code'].toString().trim()
-            : 'S-${sIndex.toString().padLeft(2, '0')}';
+        final code =
+            (b.specs['casualty_code']?.toString().trim().isNotEmpty == true)
+                ? b.specs['casualty_code'].toString().trim()
+                : 'S-${sIndex.toString().padLeft(2, '0')}';
         sIndex++;
         final blk = timelineByBubbleId[b.id];
         casualties.add({
@@ -305,6 +486,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           'patientCount': (b.specs['patient_count'] as num?)?.toInt() ?? 1,
           'triage': _triageFromVictim(b),
           'assignedTeam': (b.specs['assigned_team'] ?? '').toString(),
+          'checkpointIds': _extractBubbleCheckpointIds(b),
           'sectorId': b.sectorId,
           'plannedTimeLabel':
               blk != null ? _formatOffsetLabel(blk.planned.start) : null,
@@ -316,15 +498,36 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
 
       final timelineEvents = <Map<String, dynamic>>[
         for (final blk in timeline)
-          {
-            'id': blk.id,
-            'bubbleId': blk.bubbleId,
-            'title': bubbleById[blk.bubbleId]?.title ?? 'Idővonal esemény',
-            'startHour': blk.planned.start,
-            'durationHours': blk.planned.duration,
-            'timeLabel': _formatOffsetLabel(blk.planned.start),
-          },
+          () {
+            final b = bubbleById[blk.bubbleId];
+            final sec = b?.sectorId != null ? sectorById[b!.sectorId!] : null;
+            return {
+              'id': blk.id,
+              'bubbleId': blk.bubbleId,
+              'title': b?.title ?? 'Idővonal esemény',
+              'startHour': blk.planned.start,
+              'durationHours': blk.planned.duration,
+              'timeLabel': _formatOffsetLabel(blk.planned.start),
+              'status': blk.status.value,
+              'notes': blk.notes,
+              'sectorName': sec?.name ?? '',
+              'responsible': (b?.specs['responsible'] ??
+                      b?.specs['assigned_team'] ??
+                      '')
+                  .toString(),
+              'checkpointIds':
+                  b != null ? _extractBubbleCheckpointIds(b) : const <String>[],
+              'source3dId': b?.specs['source_3d_id']?.toString(),
+            };
+          }(),
       ];
+
+      final checkpointStatuses = _buildCheckpointStatuses(
+        catalog: allCp,
+        bubbles: details.bubbles,
+        timeline: timeline,
+        exconEvals: exconEvals,
+      );
 
       _postToIframe({
         'type': 'INIT_PLANNING_CONTEXT',
@@ -343,8 +546,17 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         ],
         'casualties': casualties,
         'timelineEvents': timelineEvents,
+        'checkpointStatuses': checkpointStatuses,
         'scene': scene.isEmpty ? null : scene.toJson(),
       });
+
+      if (widget.focusTarget != null &&
+          widget.focusTarget?.nonce != _lastDispatchedFocusNonce) {
+        Future<void>.delayed(
+          const Duration(milliseconds: 120),
+          _dispatchFocusTargetToIframe,
+        );
+      }
     } catch (_) {}
   }
 
@@ -382,6 +594,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       'wood_beam_30x30x100' => '30×30×100cm fagerenda áthatolás',
       'breach_wall' => '4-szekciós beton áttörőfal',
       'deployment_point' => 'Bevetési / belépési pont',
+      'marking_point' => 'INSARAG Jelölőpont (Marking Point)',
       _ => '3D Pályaelem (${obs.type})',
     };
     return '$containerLabel – $base';
@@ -394,6 +607,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       'wood_beam_30x30x100' => 'breaching',
       'breach_wall' => 'breaching',
       'deployment_point' => 'confined_search',
+      'marking_point' => 'confined_search',
       _ => 'breaching',
     };
   }
@@ -415,13 +629,13 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       // 1. Save full structured 3D scene JSONB to Supabase
       await repo.saveExerciseScene3D(exerciseId: exerciseId, scene: scene);
 
-      // 2. Two-way sync with /planning exercise_bubbles (casualty placements + 3D obstacles/windows)
+      // 2. Two-way sync with /planning exercise_bubbles (casualty placements + 3D obstacles/windows/marking)
       final details = await repo.fetchExerciseDetails(exerciseId);
       final containerLabels = {
         for (final c in scene.containers) c.id: c.label,
       };
 
-      // 2a. Sync CasualtyPlacement3D -> medical ExerciseBubble specs
+      // 2a. Sync CasualtyPlacement3D -> medical ExerciseBubble specs (including multi-checkpoint_ids)
       final placementByCasualtyId = {
         for (final p in scene.casualtyPlacements) p.casualtyId: p,
       };
@@ -433,18 +647,21 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         final nextPlaced = placement?.placed == true;
         final nextCont = nextPlaced ? placement?.containerId : null;
         final nextPos = nextPlaced ? placement?.localPosition : null;
-        final nextTitle = (placement?.title != null && placement!.title!.trim().isNotEmpty)
-            ? placement.title!.trim()
-            : b.title;
+        final nextTitle =
+            (placement?.title != null && placement!.title!.trim().isNotEmpty)
+                ? placement.title!.trim()
+                : b.title;
         final nextCode = placement?.code?.trim();
         final nextInjury = placement?.injuryType?.trim();
         final nextTriage = placement?.triage?.trim();
         final nextTeam = placement?.assignedTeam?.trim();
+        final nextCpIds = placement?.checkpointIds ?? const <String>[];
 
         final prevCode = b.specs['casualty_code']?.toString();
         final prevInjury = b.specs['injury_type']?.toString();
         final prevTriage = b.specs['triage']?.toString();
         final prevTeam = b.specs['assigned_team']?.toString();
+        final prevCpJson = jsonEncode(b.specs['checkpoint_ids'] ?? const []);
 
         if (prevPlaced != nextPlaced ||
             prevCont != nextCont ||
@@ -453,6 +670,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
             (nextInjury != null && nextInjury != prevInjury) ||
             (nextTriage != null && nextTriage != prevTriage) ||
             (nextTeam != null && nextTeam != prevTeam) ||
+            prevCpJson != jsonEncode(nextCpIds) ||
             jsonEncode(b.specs['local_pos_3d']) != jsonEncode(nextPos)) {
           final updatedSpecs = <String, dynamic>{
             ...b.specs,
@@ -462,9 +680,13 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
                 nextCont != null ? containerLabels[nextCont] : null,
             'local_pos_3d': nextPos,
             'pose_3d': placement?.pose ?? 'lying',
-            if (nextCode != null && nextCode.isNotEmpty) 'casualty_code': nextCode,
+            'checkpoint_ids': nextCpIds,
+            if (nextCpIds.isNotEmpty) 'insarag_code': nextCpIds.join(', '),
+            if (nextCode != null && nextCode.isNotEmpty)
+              'casualty_code': nextCode,
             if (nextInjury != null) 'injury_type': nextInjury,
-            if (nextTriage != null && nextTriage.isNotEmpty) 'triage': nextTriage,
+            if (nextTriage != null && nextTriage.isNotEmpty)
+              'triage': nextTriage,
             if (nextTeam != null) 'assigned_team': nextTeam,
           };
           await repo.updateBubbleDetails(
@@ -477,7 +699,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         }
       }
 
-      // 2b. Sync 3D obstacles + concrete windows -> /planning obstacle bubbles (tagged source_3d_id)
+      // 2b. Sync 3D obstacles + marking points + concrete windows -> /planning obstacle bubbles
       final existing3dBubbles = <String, ExerciseBubble>{};
       for (final b in details.bubbles) {
         final sid = b.specs['source_3d_id']?.toString();
@@ -489,52 +711,80 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       final desired3dItems = <String, ({
         String title,
         String categoryKey,
-        String? cpCode,
+        List<String> cpCodes,
         String specText,
       })>{};
 
       for (final obs in scene.obstacles) {
-        // Only sync tactical USAR obstacles/entry points to /planning Obstacles board
-        if (!const {
+        final effCps = obs.effectiveCheckpointIds;
+        final isTacticalType = const {
           'shoring_zone',
           'lifting_concrete',
           'wood_beam_30x30x100',
           'breach_wall',
           'deployment_point',
-        }.contains(obs.type)) {
+          'marking_point',
+        }.contains(obs.type);
+        if (!isTacticalType && effCps.isEmpty) {
           continue;
         }
         final cLabel = containerLabels[obs.containerId] ?? '3D Konténer';
-        final cp = _findCatalogItem(obs.insaragCheckpointId);
-        final cpCode = cp?.code ?? obs.insaragCheckpointId ?? '';
+        final resolvedCodes = <String>[];
+        final resolvedTitles = <String>[];
+        for (final rawId in effCps) {
+          final cp = _findCatalogItem(rawId);
+          final code = cp?.code ?? rawId;
+          if (!resolvedCodes.contains(code)) resolvedCodes.add(code);
+          if (cp != null) resolvedTitles.add('${cp.code ?? ''} ${cp.titleHu}'.trim());
+        }
+
+        String specSummary = resolvedTitles.isNotEmpty
+            ? resolvedTitles.join(' · ')
+            : (obs.type == 'deployment_point'
+                ? 'Manuális INSARAG CP kijelölésre vár'
+                : '3D konténer pályaelem');
+
+        if (obs.type == 'marking_point' && obs.markingData != null) {
+          final md = obs.markingData!;
+          final secId = (md['sectorId'] ?? 'C-1').toString();
+          final haz = (md['hazards'] ?? '-').toString();
+          final live = (md['liveVictims'] ?? 0).toString();
+          final dead = (md['deadVictims'] ?? 0).toString();
+          specSummary =
+              'Szektor: $secId | Veszély: $haz | Élő: $live, Elhunyt: $dead${resolvedTitles.isNotEmpty ? " · ${resolvedTitles.join(", ")}" : ""}';
+        }
+
         desired3dItems[obs.id] = (
           title: _obstacleTitleHu(obs, cLabel),
           categoryKey: _obstacleCategoryKey(obs.type),
-          cpCode: cpCode,
-          specText: cp != null
-              ? '${cp.code ?? ''} ${cp.titleHu}'.trim()
-              : (obs.type == 'deployment_point'
-                  ? 'Manuális INSARAG CP kijelölésre vár'
-                  : '3D konténer pályaelem'),
+          cpCodes: resolvedCodes,
+          specText: specSummary,
         );
       }
 
       for (final cont in scene.containers) {
         for (final win in cont.windows) {
-          if (win.fillType == 'concrete_panel' ||
-              (win.insaragCheckpointId != null &&
-                  win.insaragCheckpointId!.isNotEmpty)) {
-            final cp = _findCatalogItem(win.insaragCheckpointId);
-            final cpCode = cp?.code ?? win.insaragCheckpointId ?? '';
+          final effCps = win.effectiveCheckpointIds;
+          if (win.fillType == 'concrete_panel' || effCps.isNotEmpty) {
+            final resolvedCodes = <String>[];
+            final resolvedTitles = <String>[];
+            for (final rawId in effCps) {
+              final cp = _findCatalogItem(rawId);
+              final code = cp?.code ?? rawId;
+              if (!resolvedCodes.contains(code)) resolvedCodes.add(code);
+              if (cp != null) {
+                resolvedTitles.add('${cp.code ?? ''} ${cp.titleHu}'.trim());
+              }
+            }
             final isConcrete = win.fillType == 'concrete_panel';
             desired3dItems['win_${win.id}'] = (
               title: isConcrete
                   ? '${cont.label} – Beton ablakpanel áttörés'
                   : '${cont.label} – Átjárható ABLAK nyílás',
               categoryKey: isConcrete ? 'breaching' : 'confined_search',
-              cpCode: cpCode,
-              specText: cp != null
-                  ? '${cp.code ?? ''} ${cp.titleHu}'.trim()
+              cpCodes: resolvedCodes,
+              specText: resolvedTitles.isNotEmpty
+                  ? resolvedTitles.join(' · ')
                   : 'Oldalfali nyílás (${win.side})',
             );
           }
@@ -546,13 +796,15 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         final key = entry.key;
         final item = entry.value;
         final existing = existing3dBubbles.remove(key);
+        final joinedCodes = item.cpCodes.join(', ');
         final specs = <String, dynamic>{
           if (existing != null) ...existing.specs,
           'is_obstacle': true,
           'from_3d_planner': true,
           'source_3d_id': key,
           'obstacle_category': item.categoryKey,
-          'insarag_code': item.cpCode ?? '',
+          'insarag_code': joinedCodes,
+          'checkpoint_ids': item.cpCodes,
           'technical_spec': item.specText,
         };
         if (existing == null) {
@@ -563,7 +815,9 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
             specs: specs,
           );
         } else if (existing.title != item.title ||
-            existing.specs['insarag_code'] != (item.cpCode ?? '') ||
+            existing.specs['insarag_code'] != joinedCodes ||
+            jsonEncode(existing.specs['checkpoint_ids'] ?? const []) !=
+                jsonEncode(item.cpCodes) ||
             existing.specs['technical_spec'] != item.specText) {
           await repo.updateBubbleDetails(
             bubble: existing,
@@ -574,7 +828,6 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         }
       }
 
-      // Delete bubbles whose 3D obstacle was removed in the 3D view
       for (final orphan in existing3dBubbles.values) {
         await repo.deleteBubble(
           exerciseId: exerciseId,
@@ -615,7 +868,8 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
     _iframe = null;
     if (iframe != null) {
       try {
-        final payload = <String, Object?>{'type': 'DISPOSE_3D_PLANNER'}.jsify();
+        final payload =
+            <String, Object?>{'type': 'DISPOSE_3D_PLANNER'}.jsify();
         iframe.contentWindow?.postMessage(payload, '*');
       } catch (_) {}
       try {
