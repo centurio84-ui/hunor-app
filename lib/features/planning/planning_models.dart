@@ -99,6 +99,18 @@ List<String> _parseCheckpointIdList(Map<String, dynamic> json) {
   return out;
 }
 
+String _normalizeClassificationLevel(Object? raw, {String fallback = 'heavy'}) {
+  final s = raw?.toString().trim().toLowerCase() ?? '';
+  if (s == 'light' || s == 'medium' || s == 'heavy') return s;
+  return fallback;
+}
+
+String? _parseOptionalLevelOverride(Object? raw) {
+  final s = raw?.toString().trim().toLowerCase() ?? '';
+  if (s == 'light' || s == 'medium' || s == 'heavy') return s;
+  return null;
+}
+
 class ContainerWindow3D {
   const ContainerWindow3D({
     required this.id,
@@ -107,6 +119,7 @@ class ContainerWindow3D {
     required this.fillType,
     this.insaragCheckpointId,
     this.checkpointIds = const [],
+    this.levelOverride,
   });
 
   final String id;
@@ -115,6 +128,7 @@ class ContainerWindow3D {
   final String fillType; // 'open_window' | 'concrete_panel'
   final String? insaragCheckpointId;
   final List<String> checkpointIds;
+  final String? levelOverride; // 'light' | 'medium' | 'heavy' | null
 
   List<String> get effectiveCheckpointIds => checkpointIds.isNotEmpty
       ? checkpointIds
@@ -132,6 +146,9 @@ class ContainerWindow3D {
       insaragCheckpointId:
           ids.isNotEmpty ? ids.first : (json['insaragCheckpointId'] as String?),
       checkpointIds: ids,
+      levelOverride: _parseOptionalLevelOverride(
+        json['level_override'] ?? json['levelOverride'],
+      ),
     );
   }
 
@@ -144,6 +161,7 @@ class ContainerWindow3D {
       'fillType': fillType,
       'insaragCheckpointId': eff.isNotEmpty ? eff.first : null,
       'checkpoint_ids': eff,
+      if (levelOverride != null) 'level_override': levelOverride,
     };
   }
 }
@@ -155,6 +173,7 @@ class Container3D {
     required this.position,
     required this.rotationY,
     this.color = '#8b261d',
+    this.classificationLevel = 'heavy',
     this.windows = const [],
   });
 
@@ -163,6 +182,7 @@ class Container3D {
   final List<double> position;
   final double rotationY;
   final String color;
+  final String classificationLevel; // 'light' | 'medium' | 'heavy'
   final List<ContainerWindow3D> windows;
 
   factory Container3D.fromJson(Map<String, dynamic> json) {
@@ -181,6 +201,9 @@ class Container3D {
       position: pos,
       rotationY: (json['rotationY'] as num?)?.toDouble() ?? 0.0,
       color: (json['color'] ?? '#8b261d').toString(),
+      classificationLevel: _normalizeClassificationLevel(
+        json['classification_level'] ?? json['classificationLevel'],
+      ),
       windows: rawWin is List
           ? rawWin
               .whereType<Map>()
@@ -197,6 +220,7 @@ class Container3D {
         'position': position,
         'rotationY': rotationY,
         'color': color,
+        'classification_level': classificationLevel,
         'windows': [for (final w in windows) w.toJson()],
       };
 }
@@ -214,10 +238,13 @@ class Obstacle3D {
     this.dimensions,
     this.insaragCheckpointId,
     this.checkpointIds = const [],
+    this.levelOverride,
+    this.secondaryContainerId,
     this.linkedTimelineEventId,
     this.linkedBubbleId,
     this.slots,
     this.markingData,
+    this.technicalOptions,
     this.extra,
   });
 
@@ -232,10 +259,13 @@ class Obstacle3D {
   final List<double>? dimensions;
   final String? insaragCheckpointId;
   final List<String> checkpointIds;
+  final String? levelOverride; // 'light' | 'medium' | 'heavy' | null
+  final String? secondaryContainerId;
   final String? linkedTimelineEventId;
   final String? linkedBubbleId;
   final List<String>? slots;
   final Map<String, dynamic>? markingData;
+  final Map<String, dynamic>? technicalOptions;
   final Map<String, dynamic>? extra;
 
   List<String> get effectiveCheckpointIds => checkpointIds.isNotEmpty
@@ -276,6 +306,12 @@ class Obstacle3D {
       insaragCheckpointId:
           ids.isNotEmpty ? ids.first : (json['insaragCheckpointId'] as String?),
       checkpointIds: ids,
+      levelOverride: _parseOptionalLevelOverride(
+        json['level_override'] ?? json['levelOverride'],
+      ),
+      secondaryContainerId: (json['secondaryContainerId'] ??
+              json['secondary_container_id'])
+          ?.toString(),
       linkedTimelineEventId: json['linkedTimelineEventId'] as String?,
       linkedBubbleId: json['linkedBubbleId'] as String?,
       slots: rawSlots is List
@@ -283,6 +319,9 @@ class Obstacle3D {
           : null,
       markingData: json['markingData'] is Map
           ? Map<String, dynamic>.from(json['markingData'] as Map)
+          : null,
+      technicalOptions: json['technicalOptions'] is Map
+          ? Map<String, dynamic>.from(json['technicalOptions'] as Map)
           : null,
       extra: json['extra'] is Map
           ? Map<String, dynamic>.from(json['extra'] as Map)
@@ -304,11 +343,15 @@ class Obstacle3D {
       if (dimensions != null) 'dimensions': dimensions,
       'insaragCheckpointId': eff.isNotEmpty ? eff.first : null,
       'checkpoint_ids': eff,
+      if (levelOverride != null) 'level_override': levelOverride,
+      if (secondaryContainerId != null && secondaryContainerId!.isNotEmpty)
+        'secondaryContainerId': secondaryContainerId,
       if (linkedTimelineEventId != null)
         'linkedTimelineEventId': linkedTimelineEventId,
       if (linkedBubbleId != null) 'linkedBubbleId': linkedBubbleId,
       if (slots != null) 'slots': slots,
       if (markingData != null) 'markingData': markingData,
+      if (technicalOptions != null) 'technicalOptions': technicalOptions,
       if (extra != null) 'extra': extra,
     };
   }
@@ -327,6 +370,7 @@ class CasualtyPlacement3D {
     this.injuryType,
     this.triage,
     this.assignedTeam,
+    this.liveSimulated = false,
     this.checkpointIds = const [],
   });
 
@@ -341,6 +385,7 @@ class CasualtyPlacement3D {
   final String? injuryType;
   final String? triage;
   final String? assignedTeam;
+  final bool liveSimulated;
   final List<String> checkpointIds;
 
   factory CasualtyPlacement3D.fromJson(Map<String, dynamic> json) {
@@ -365,6 +410,8 @@ class CasualtyPlacement3D {
       injuryType: json['injuryType'] as String?,
       triage: json['triage'] as String?,
       assignedTeam: json['assignedTeam'] as String?,
+      liveSimulated:
+          json['live_simulated'] == true || json['liveSimulated'] == true,
       checkpointIds: ids,
     );
   }
@@ -381,6 +428,7 @@ class CasualtyPlacement3D {
         if (injuryType != null) 'injuryType': injuryType,
         if (triage != null && triage!.isNotEmpty) 'triage': triage,
         if (assignedTeam != null) 'assignedTeam': assignedTeam,
+        'live_simulated': liveSimulated,
         'checkpoint_ids': checkpointIds,
       };
 }
@@ -398,7 +446,7 @@ class ExerciseScene3D {
   final List<Obstacle3D> obstacles;
   final List<CasualtyPlacement3D> casualtyPlacements;
   final bool labelsVisible;
-  final String labelMode; // 'all' | 'titles' | 'hidden'
+  final String labelMode; // 'all' | 'codes' | 'titles' | 'hidden'
 
   bool get isEmpty =>
       containers.isEmpty && obstacles.isEmpty && casualtyPlacements.isEmpty;
@@ -410,8 +458,11 @@ class ExerciseScene3D {
     final rawP = json['casualtyPlacements'];
     final vis = json['labelsVisible'] != false;
     final rawMode = json['labelMode']?.toString();
-    final effectiveMode = (rawMode == 'all' || rawMode == 'titles' || rawMode == 'hidden')
-        ? rawMode!
+    final effectiveMode = (rawMode == 'all' ||
+            rawMode == 'codes' ||
+            rawMode == 'titles' ||
+            rawMode == 'hidden')
+        ? (rawMode == 'titles' ? 'codes' : rawMode!)
         : (vis ? 'all' : 'hidden');
     return ExerciseScene3D(
       containers: rawC is List
@@ -439,7 +490,7 @@ class ExerciseScene3D {
   }
 
   Map<String, dynamic> toJson() => {
-        'version': 3,
+        'version': 5,
         'labelsVisible': labelMode != 'hidden',
         'labelMode': labelMode,
         'containers': [for (final c in containers) c.toJson()],

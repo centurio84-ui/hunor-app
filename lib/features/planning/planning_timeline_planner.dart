@@ -194,15 +194,26 @@ class _PlanningTimelinePlannerState extends State<PlanningTimelinePlanner> {
     }
   }
 
+  String _normCpKey(String raw) => raw
+      .trim()
+      .replaceFirst(RegExp(r'^INSARAG-', caseSensitive: false), '');
+
   bool _bubbleMatchesCp(ExerciseBubble b, String cpIdOrCode) {
     if (cpIdOrCode.isEmpty) return false;
-    if (b.checkpointId == cpIdOrCode) return true;
+    final target = _normCpKey(cpIdOrCode);
+    if (b.checkpointId != null && _normCpKey(b.checkpointId!) == target) {
+      return true;
+    }
     final list = b.specs['checkpoint_ids'];
-    if (list is List && list.any((x) => x?.toString() == cpIdOrCode)) {
+    if (list is List &&
+        list.any((x) => x != null && _normCpKey(x.toString()) == target)) {
       return true;
     }
     final rawCode = b.specs['insarag_code']?.toString() ?? '';
-    return rawCode.contains(cpIdOrCode);
+    for (final part in rawCode.split(RegExp(r'[,;\s]+'))) {
+      if (part.isNotEmpty && _normCpKey(part) == target) return true;
+    }
+    return rawCode.contains(target);
   }
 
   String? _primaryCpOfBubble(ExerciseBubble b) {

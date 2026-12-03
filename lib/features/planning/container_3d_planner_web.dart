@@ -46,29 +46,249 @@ extension type _DomElement(JSObject _) implements JSObject {
 
 int _nextPlannerViewId = 0;
 
-/// Built-in 21-item INSARAG Checkpoint Catalog fallback (if DB rows are unavailable).
-const List<Map<String, dynamic>> _fallback21Catalog = [
-  {'id': 'HUNOR-ASR-1', 'code': 'HUNOR-ASR-1', 'category': 'ASR', 'titleHu': 'ASR 1 – Nagy területű felmérés', 'sortOrder': 100},
-  {'id': 'HUNOR-ASR-2', 'code': 'HUNOR-ASR-2', 'category': 'ASR', 'titleHu': 'ASR 2 – Kárhelyek felmérése és rangsorolása', 'sortOrder': 110},
-  {'id': 'HUNOR-ASR-3', 'code': 'HUNOR-ASR-3', 'category': 'ASR', 'titleHu': 'ASR 3 – Gyors kutatás-mentés', 'sortOrder': 120},
-  {'id': 'HUNOR-ASR-4', 'code': 'HUNOR-ASR-4', 'category': 'ASR', 'titleHu': 'ASR 4 – Teljes körű kutatás-mentés', 'sortOrder': 130},
-  {'id': 'HUNOR-ASR-5', 'code': 'HUNOR-ASR-5', 'category': 'ASR', 'titleHu': 'ASR 5 – Teljes lefedettségű kutatás és kiemelés', 'sortOrder': 140},
-  {'id': 'HUNOR-SEARCH-01', 'code': 'HUNOR-SEARCH-01', 'category': 'SEARCH', 'titleHu': 'Személyes kutatás és visszajelzés', 'sortOrder': 200},
-  {'id': 'HUNOR-SEARCH-02', 'code': 'HUNOR-SEARCH-02', 'category': 'SEARCH', 'titleHu': 'Mentőkutyás kutatás', 'sortOrder': 210},
-  {'id': 'HUNOR-SEARCH-03', 'code': 'HUNOR-SEARCH-03', 'category': 'SEARCH', 'titleHu': 'Műszeres vizuális kutatás', 'sortOrder': 220},
-  {'id': 'HUNOR-SEARCH-04', 'code': 'HUNOR-SEARCH-04', 'category': 'SEARCH', 'titleHu': 'Műszeres akusztikus kutatás', 'sortOrder': 230},
-  {'id': 'HUNOR-RESCUE-01', 'code': 'HUNOR-RESCUE-01', 'category': 'RESCUE', 'titleHu': 'Szerkezeti stabilizálás és dúcolás (Shoring)', 'sortOrder': 300},
-  {'id': 'HUNOR-RESCUE-02', 'code': 'HUNOR-RESCUE-02', 'category': 'RESCUE', 'titleHu': 'Hozzáférési nyílás kialakítása vasbetonban (Breaching)', 'sortOrder': 310},
-  {'id': 'HUNOR-RESCUE-03', 'code': 'HUNOR-RESCUE-03', 'category': 'RESCUE', 'titleHu': 'Teher emelése és mozgatása (Lifting & Moving)', 'sortOrder': 320},
-  {'id': 'HUNOR-RESCUE-04', 'code': 'HUNOR-RESCUE-04', 'category': 'RESCUE', 'titleHu': 'Sérült kimentése kötéltechnikával', 'sortOrder': 330},
-  {'id': 'HUNOR-MEDICAL-01', 'code': 'HUNOR-MEDICAL-01', 'category': 'MEDICAL', 'titleHu': 'Sérültvizsgálat és triázs', 'sortOrder': 400},
-  {'id': 'HUNOR-MEDICAL-02', 'code': 'HUNOR-MEDICAL-02', 'category': 'MEDICAL', 'titleHu': 'Egészségügyi ellátás szűk térben', 'sortOrder': 410},
-  {'id': 'HUNOR-MEDICAL-03', 'code': 'HUNOR-MEDICAL-03', 'category': 'MEDICAL', 'titleHu': 'Sérült kiürítése és átadása', 'sortOrder': 420},
-  {'id': 'HUNOR-MEDICAL-04', 'code': 'HUNOR-MEDICAL-04', 'category': 'MEDICAL', 'titleHu': 'Csapattag egészségügyi kiürítésének gyakorlása', 'sortOrder': 430},
-  {'id': 'HUNOR-COORD-01', 'code': 'HUNOR-COORD-01', 'category': 'COORDINATION', 'titleHu': 'Fogadási és indulási központ (RDC)', 'sortOrder': 500},
-  {'id': 'HUNOR-COORD-02', 'code': 'HUNOR-COORD-02', 'category': 'COORDINATION', 'titleHu': 'UCC-koordináció és feladatkiosztás', 'sortOrder': 510},
-  {'id': 'HUNOR-COORD-03', 'code': 'HUNOR-COORD-03', 'category': 'COORDINATION', 'titleHu': 'Kárhelyjelölés és műveleti jelentés', 'sortOrder': 520},
-  {'id': 'HUNOR-COORD-04', 'code': 'HUNOR-COORD-04', 'category': 'COORDINATION', 'titleHu': 'Egyeztetés a helyi hatósággal (LEMA)', 'sortOrder': 530},
+String _stripInsaragPrefix(String raw) =>
+    raw.trim().replaceFirst(RegExp(r'^INSARAG-', caseSensitive: false), '');
+
+/// Official 18-item INSARAG Checkpoint Catalog (14.9 – 14.12) with Light/Medium/Heavy specs.
+const List<Map<String, dynamic>> _official18Catalog = [
+  // 14.9 Vágás, törés, áttörés
+  {
+    'id': '14.9.1',
+    'code': '14.9.1',
+    'dbCode': 'INSARAG-14.9.1',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Acélbeton áttörés felülről (üregbe)',
+    'specsByLevel': {'light': '200 mm', 'medium': '200 mm', 'heavy': '200 mm'},
+    'elementHint': 'Konténertető / födém betonelem',
+    'sortOrder': 101,
+  },
+  {
+    'id': '14.9.2',
+    'code': '14.9.2',
+    'dbCode': 'INSARAG-14.9.2',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Acélbeton áttörés oldalról (üregbe)',
+    'specsByLevel': {'light': '200 mm', 'medium': '200 mm', 'heavy': '200 mm'},
+    'elementHint': '4-szekciós beton áttörőfal / beton ablak',
+    'sortOrder': 102,
+  },
+  {
+    'id': '14.9.3',
+    'code': '14.9.3',
+    'dbCode': 'INSARAG-14.9.3',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Acélbeton áttörés alulról („piszkos” technika)',
+    'specsByLevel': {'light': '200 mm', 'medium': '200 mm', 'heavy': '200 mm'},
+    'elementHint': 'Konténer közti betonfödém',
+    'sortOrder': 103,
+  },
+  {
+    'id': '14.9.4',
+    'code': '14.9.4',
+    'dbCode': 'INSARAG-14.9.4',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Acélbeton áttörés alulról („tiszta” technika)',
+    'specsByLevel': {'light': 'N/A', 'medium': '200 mm', 'heavy': '200 mm'},
+    'elementHint': 'Betonfödém (alatta/felette sérült)',
+    'sortOrder': 104,
+  },
+  {
+    'id': '14.9.5',
+    'code': '14.9.5',
+    'dbCode': 'INSARAG-14.9.5',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Acélbeton oszlop / gerenda átvágása',
+    'specsByLevel': {
+      'light': 'N/A',
+      'medium': '300 mm (Ø12 mm vas)',
+      'heavy': '450 mm (Ø18 mm vas)',
+    },
+    'elementHint': 'Betonoszlop / gerenda (elszigetelt bemutató)',
+    'sortOrder': 105,
+  },
+  {
+    'id': '14.9.6',
+    'code': '14.9.6',
+    'dbCode': 'INSARAG-14.9.6',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Tömör fa átvágása',
+    'specsByLevel': {'light': '200 mm', 'medium': '300 mm', 'heavy': '300 mm'},
+    'elementHint': 'Fagerenda (Keret-snap, forgatókönyv)',
+    'sortOrder': 106,
+  },
+  {
+    'id': '14.9.7',
+    'code': '14.9.7',
+    'dbCode': 'INSARAG-14.9.7',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Fémlemez átvágása',
+    'specsByLevel': {'light': '3 mm', 'medium': '10 mm', 'heavy': '20 mm'},
+    'elementHint': 'Vaslap / konténerfal (forgatókönyv)',
+    'sortOrder': 107,
+  },
+  {
+    'id': '14.9.8',
+    'code': '14.9.8',
+    'dbCode': 'INSARAG-14.9.8',
+    'group': '14.9 Vágás, törés, áttörés',
+    'category': 'BREACHING',
+    'titleHu': 'Szerkezeti acélgerenda (I/H) átvágása',
+    'specsByLevel': {
+      'light': 'N/A',
+      'medium': '127×76 mm (4 / 7,6 mm)',
+      'heavy': '260×102 mm (6,5 / 10 mm)',
+    },
+    'elementHint': '2× vágás (>45° átlós + vízszintes, min. 1× forró vágás)',
+    'sortOrder': 108,
+  },
+  // 14.10 (Ki)emelés és mozgatás
+  {
+    'id': '14.10.1',
+    'code': '14.10.1',
+    'dbCode': 'INSARAG-14.10.1',
+    'group': '14.10 (Ki)emelés és mozgatás',
+    'category': 'LIFTING',
+    'titleHu': 'Pneumatikus emelés (fokozatos alápakolással)',
+    'specsByLevel': {'light': 'N/A', 'medium': '1,0 MT', 'heavy': '2,5 MT'},
+    'elementHint': 'Emelendő betonelem + Sérült',
+    'sortOrder': 201,
+  },
+  {
+    'id': '14.10.2',
+    'code': '14.10.2',
+    'dbCode': 'INSARAG-14.10.2',
+    'group': '14.10 (Ki)emelés és mozgatás',
+    'category': 'LIFTING',
+    'titleHu': 'Hidraulikus emelés (fokozatos alápakolással)',
+    'specsByLevel': {
+      'light': '1,0 MT (hidr./mech.)',
+      'medium': '1,0 MT',
+      'heavy': '2,5 MT',
+    },
+    'elementHint': 'Emelendő betonelem + Sérült',
+    'sortOrder': 202,
+  },
+  {
+    'id': '14.10.3',
+    'code': '14.10.3',
+    'dbCode': 'INSARAG-14.10.3',
+    'group': '14.10 (Ki)emelés és mozgatás',
+    'category': 'LIFTING',
+    'titleHu': 'Csörlős mozgatás (pántolás/lánc)',
+    'specsByLevel': {'light': '1,0 MT', 'medium': '1,0 MT', 'heavy': '2,5 MT'},
+    'elementHint': 'Előre gyártott emelőpont tilos',
+    'sortOrder': 203,
+  },
+  {
+    'id': '14.10.4',
+    'code': '14.10.4',
+    'dbCode': 'INSARAG-14.10.4',
+    'group': '14.10 (Ki)emelés és mozgatás',
+    'category': 'LIFTING',
+    'titleHu': 'Darus műveletek (előre rögzített pont tilos)',
+    'specsByLevel': {'light': '5,0 MT', 'medium': '5,0 MT', 'heavy': '5,0 MT'},
+    'elementHint': '5,0 MT betonelem / szerkezet',
+    'sortOrder': 204,
+  },
+  // 14.11 Alátámasztás és stabilizálás
+  {
+    'id': '14.11.1',
+    'code': '14.11.1',
+    'dbCode': 'INSARAG-14.11.5',
+    'group': '14.11 Alátámasztás és stabilizálás',
+    'category': 'SHORING',
+    'titleHu': 'Ablakkeret megtámasztása (Window/Door Shore)',
+    'specsByLevel': {
+      'light': '5 INSARAG alapelv',
+      'medium': '5 INSARAG alapelv',
+      'heavy': '5 INSARAG alapelv',
+    },
+    'elementHint': 'Ablaknyílás / Megtámasztási zóna',
+    'sortOrder': 301,
+  },
+  {
+    'id': '14.11.2',
+    'code': '14.11.2',
+    'dbCode': 'INSARAG-14.11.6',
+    'group': '14.11 Alátámasztás és stabilizálás',
+    'category': 'SHORING',
+    'titleHu': '3D-s alátámasztás (Laced Post / 3D Crib)',
+    'specsByLevel': {
+      'light': '5 INSARAG alapelv',
+      'medium': '5 INSARAG alapelv',
+      'heavy': '5 INSARAG alapelv',
+    },
+    'elementHint': 'Megtámasztási zóna (Shoring)',
+    'sortOrder': 302,
+  },
+  {
+    'id': '14.11.3',
+    'code': '14.11.3',
+    'dbCode': 'INSARAG-14.11.8',
+    'group': '14.11 Alátámasztás és stabilizálás',
+    'category': 'SHORING',
+    'titleHu': 'Oldaltámasz (Lateral / Horizontal Shore)',
+    'specsByLevel': {
+      'light': '5 INSARAG alapelv',
+      'medium': '5 INSARAG alapelv',
+      'heavy': '5 INSARAG alapelv',
+    },
+    'elementHint': 'Konténer belső tér / Megtámasztási zóna',
+    'sortOrder': 303,
+  },
+  {
+    'id': '14.11.4',
+    'code': '14.11.4',
+    'dbCode': 'INSARAG-14.11.7',
+    'group': '14.11 Alátámasztás és stabilizálás',
+    'category': 'SHORING',
+    'titleHu': 'Ferde támasz (Raker Shore)',
+    'specsByLevel': {
+      'light': '5 INSARAG alapelv',
+      'medium': '5 INSARAG alapelv',
+      'heavy': '5 INSARAG alapelv',
+    },
+    'elementHint': 'Konténer fal / Megtámasztási zóna',
+    'sortOrder': 304,
+  },
+  // 14.12 Kötéltechnika (Alpin mentés)
+  {
+    'id': '14.12.2',
+    'code': '14.12.2',
+    'dbCode': 'INSARAG-14.12.2',
+    'group': '14.12 Kötéltechnika (Alpin mentés)',
+    'category': 'ROPE',
+    'titleHu': 'Függőleges kiemelés és süllyesztés',
+    'specsByLevel': {
+      'light': 'min. 10 m (élő áldozat)',
+      'medium': 'min. 10 m (élő áldozat)',
+      'heavy': 'min. 10 m (élő áldozat)',
+    },
+    'elementHint': 'Alpin függőleges mentési pont / akna + Sérült',
+    'sortOrder': 401,
+  },
+  {
+    'id': '14.12.3',
+    'code': '14.12.3',
+    'dbCode': 'INSARAG-14.12.3',
+    'group': '14.12 Kötéltechnika (Alpin mentés)',
+    'category': 'ROPE',
+    'titleHu': 'Vízszintes / átlós mozgatás (Highline)',
+    'specsByLevel': {
+      'light': 'Δh ≥ 10 m (élő áldozat)',
+      'medium': 'Δh ≥ 10 m (élő áldozat)',
+      'heavy': 'Δh ≥ 10 m (élő áldozat)',
+    },
+    'elementHint': 'Kétpontos kötélpálya (Magas → Mély pont) + Sérült',
+    'sortOrder': 402,
+  },
 ];
 
 class Container3DPlannerTabImpl extends StatefulWidget {
@@ -119,7 +339,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
 
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
       final iframe = _createElement('iframe')
-        ..src = '3d_container_planner.html?v=5'
+        ..src = '3d_container_planner.html?v=6'
         ..setAttribute('allow', 'accelerometer; gyroscope')
         ..setAttribute('title', '3D Konténerváz tervező');
       iframe.style
@@ -297,7 +517,9 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
     }) {
       if (rawKey.isEmpty) return;
       final canonical = codeById[rawKey] ?? rawKey;
-      for (final key in {rawKey, canonical}) {
+      final bare = _stripInsaragPrefix(canonical);
+      final prefixed = 'INSARAG-$bare';
+      for (final key in {rawKey, canonical, bare, prefixed}) {
         final prev = statusMap[key];
         final prevRank =
             prev == null ? 0 : severityRank(prev['state']?.toString() ?? 'planned');
@@ -399,7 +621,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         'hasExercise': false,
         'exerciseId': null,
         'exerciseTitle': null,
-        'catalog21': _fallback21Catalog,
+        'catalog21': _official18Catalog,
         'sectors': const [],
         'casualties': const [],
         'timelineEvents': const [],
@@ -427,36 +649,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       final timeline = results[3] as List<ExerciseTimelineBlock>;
       final exconEvals = results[4] as List<Map<String, dynamic>>;
 
-      final hunor21 = allCp
-          .where((c) => (c.code ?? '').startsWith('HUNOR-'))
-          .toList()
-        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-
-      final extra14 = allCp
-          .where((c) =>
-              (c.code ?? '').startsWith('INSARAG-14.8') ||
-              (c.code ?? '').startsWith('INSARAG-14.9') ||
-              (c.code ?? '').startsWith('INSARAG-14.10') ||
-              (c.code ?? '').startsWith('INSARAG-14.11') ||
-              (c.code ?? '').startsWith('INSARAG-14.12') ||
-              (c.code ?? '').startsWith('INSARAG-14.13'))
-          .toList()
-        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-
-      final List<Map<String, dynamic>> catalogList = hunor21.isNotEmpty
-          ? [
-              for (final c in hunor21)
-                {
-                  ...c.toJson(),
-                  'group': '21 tételes INSARAG alap-katalógus',
-                },
-              for (final c in extra14)
-                {
-                  ...c.toJson(),
-                  'group': '14. fejezet – Részletes műszaki cikkek',
-                },
-            ]
-          : _fallback21Catalog;
+      final catalogList = _official18Catalog;
 
       final bubbleById = {for (final b in details.bubbles) b.id: b};
       final sectorById = {for (final s in details.sectors) s.id: s};
@@ -486,6 +679,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           'patientCount': (b.specs['patient_count'] as num?)?.toInt() ?? 1,
           'triage': _triageFromVictim(b),
           'assignedTeam': (b.specs['assigned_team'] ?? '').toString(),
+          'liveSimulated': b.specs['live_simulated'] == true,
           'checkpointIds': _extractBubbleCheckpointIds(b),
           'sectorId': b.sectorId,
           'plannedTimeLabel':
@@ -576,12 +770,63 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
     }
   }
 
-  InsaragCheckpoint? _findCatalogItem(String? idOrCode) {
+  Map<String, dynamic>? _findOfficial18Item(String? idOrCode) {
     if (idOrCode == null || idOrCode.isEmpty) return null;
-    for (final c in _allCatalog) {
-      if (c.id == idOrCode || c.code == idOrCode) return c;
+    final bare = _stripInsaragPrefix(idOrCode);
+    for (final item in _official18Catalog) {
+      if (item['code'] == bare ||
+          item['id'] == idOrCode ||
+          item['dbCode'] == idOrCode) {
+        return item;
+      }
     }
     return null;
+  }
+
+  InsaragCheckpoint? _findCatalogItem(String? idOrCode) {
+    if (idOrCode == null || idOrCode.isEmpty) return null;
+    final bare = _stripInsaragPrefix(idOrCode);
+    for (final c in _allCatalog) {
+      if (c.id == idOrCode ||
+          c.code == idOrCode ||
+          (c.code != null && _stripInsaragPrefix(c.code!) == bare)) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  String _higherClassificationLevel(String a, String b) {
+    int rank(String l) => l == 'heavy' ? 3 : (l == 'medium' ? 2 : 1);
+    return rank(b) > rank(a) ? b : a;
+  }
+
+  String _levelLabelHu(String level) => switch (level) {
+        'light' => 'Light',
+        'medium' => 'Medium',
+        _ => 'Heavy',
+      };
+
+  String _formatCpTitleWithLevel(String rawId, String level) {
+    final off = _findOfficial18Item(rawId);
+    if (off != null) {
+      final code = off['code'].toString();
+      final title = off['titleHu'].toString();
+      final specsMap = off['specsByLevel'] as Map<String, dynamic>?;
+      final param = specsMap?[level]?.toString() ?? '';
+      if (param == 'N/A') {
+        return '$code – $title (⚠️ N/A ${_levelLabelHu(level)} szinten!)';
+      }
+      if (param.isNotEmpty) {
+        return '$code – $title (${_levelLabelHu(level)}: $param)';
+      }
+      return '$code – $title';
+    }
+    final cp = _findCatalogItem(rawId);
+    if (cp != null) {
+      return '${_stripInsaragPrefix(cp.code ?? '')} ${cp.titleHu}'.trim();
+    }
+    return rawId;
   }
 
   String _obstacleTitleHu(Obstacle3D obs, String containerLabel) {
@@ -589,11 +834,17 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       return '$containerLabel – ${obs.label!.trim()}';
     }
     final base = switch (obs.type) {
-      'shoring_zone' => 'Dúcolási / megtámasztási zóna',
+      'shoring_zone' => 'Megtámasztási zóna (Shoring)',
       'lifting_concrete' => 'Emelendő betonelem (Lifting & Moving)',
-      'wood_beam_30x30x100' => '30×30×100cm fagerenda áthatolás',
-      'breach_wall' => '4-szekciós beton áttörőfal',
-      'deployment_point' => 'Bevetési / belépési pont',
+      'wood_beam_30x30x100' => 'Fagerenda áthatolás (14.9.6)',
+      'breach_wall' => '4-szekciós beton áttörőfal (14.9.2)',
+      'concrete_column' => 'Betonoszlop / Gerenda (14.9.5)',
+      'rope_vertical' => 'Függőleges alpin pont ≥10 m (14.12.2)',
+      'rope_highline' => 'Átlós kötélpálya – Highline Δh ≥10 m (14.12.3)',
+      'i_beam' => 'Szerkezeti I-vasgerenda (14.9.8)',
+      'steel_plate' => 'Fémlemez / Vaslap (14.9.7)',
+      'concrete_block' => 'Betontömb',
+      'deployment_point' => 'Bevetési / belépési pont (Entry)',
       'marking_point' => 'INSARAG Jelölőpont (Marking Point)',
       _ => '3D Pályaelem (${obs.type})',
     };
@@ -604,10 +855,8 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
     return switch (type) {
       'shoring_zone' => 'shoring',
       'lifting_concrete' => 'lifting',
-      'wood_beam_30x30x100' => 'breaching',
-      'breach_wall' => 'breaching',
-      'deployment_point' => 'confined_search',
-      'marking_point' => 'confined_search',
+      'rope_vertical' || 'rope_highline' => 'rope',
+      'deployment_point' || 'marking_point' => 'confined_search',
       _ => 'breaching',
     };
   }
@@ -629,13 +878,16 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       // 1. Save full structured 3D scene JSONB to Supabase
       await repo.saveExerciseScene3D(exerciseId: exerciseId, scene: scene);
 
-      // 2. Two-way sync with /planning exercise_bubbles (casualty placements + 3D obstacles/windows/marking)
+      // 2. Two-way sync with /planning exercise_bubbles
       final details = await repo.fetchExerciseDetails(exerciseId);
+      final containerById = {
+        for (final c in scene.containers) c.id: c,
+      };
       final containerLabels = {
         for (final c in scene.containers) c.id: c.label,
       };
 
-      // 2a. Sync CasualtyPlacement3D -> medical ExerciseBubble specs (including multi-checkpoint_ids)
+      // 2a. Sync CasualtyPlacement3D -> medical ExerciseBubble specs
       final placementByCasualtyId = {
         for (final p in scene.casualtyPlacements) p.casualtyId: p,
       };
@@ -655,17 +907,20 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         final nextInjury = placement?.injuryType?.trim();
         final nextTriage = placement?.triage?.trim();
         final nextTeam = placement?.assignedTeam?.trim();
+        final nextLiveSim = placement?.liveSimulated == true;
         final nextCpIds = placement?.checkpointIds ?? const <String>[];
 
         final prevCode = b.specs['casualty_code']?.toString();
         final prevInjury = b.specs['injury_type']?.toString();
         final prevTriage = b.specs['triage']?.toString();
         final prevTeam = b.specs['assigned_team']?.toString();
+        final prevLiveSim = b.specs['live_simulated'] == true;
         final prevCpJson = jsonEncode(b.specs['checkpoint_ids'] ?? const []);
 
         if (prevPlaced != nextPlaced ||
             prevCont != nextCont ||
             b.title != nextTitle ||
+            prevLiveSim != nextLiveSim ||
             (nextCode != null && nextCode != prevCode) ||
             (nextInjury != null && nextInjury != prevInjury) ||
             (nextTriage != null && nextTriage != prevTriage) ||
@@ -680,6 +935,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
                 nextCont != null ? containerLabels[nextCont] : null,
             'local_pos_3d': nextPos,
             'pose_3d': placement?.pose ?? 'lying',
+            'live_simulated': nextLiveSim,
             'checkpoint_ids': nextCpIds,
             if (nextCpIds.isNotEmpty) 'insarag_code': nextCpIds.join(', '),
             if (nextCode != null && nextCode.isNotEmpty)
@@ -699,7 +955,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         }
       }
 
-      // 2b. Sync 3D obstacles + marking points + concrete windows -> /planning obstacle bubbles
+      // 2b. Sync 3D obstacles + rope elements + marking points + concrete windows -> /planning obstacle bubbles
       final existing3dBubbles = <String, ExerciseBubble>{};
       for (final b in details.bubbles) {
         final sid = b.specs['source_3d_id']?.toString();
@@ -713,6 +969,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         String categoryKey,
         List<String> cpCodes,
         String specText,
+        String classificationLevel,
       })>{};
 
       for (final obs in scene.obstacles) {
@@ -722,27 +979,69 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           'lifting_concrete',
           'wood_beam_30x30x100',
           'breach_wall',
+          'concrete_column',
+          'rope_vertical',
+          'rope_highline',
+          'i_beam',
+          'steel_plate',
           'deployment_point',
           'marking_point',
         }.contains(obs.type);
         if (!isTacticalType && effCps.isEmpty) {
           continue;
         }
+        final primaryCont = containerById[obs.containerId];
+        final secondaryCont = obs.secondaryContainerId != null
+            ? containerById[obs.secondaryContainerId!]
+            : null;
+        final inheritedLevel = secondaryCont != null
+            ? _higherClassificationLevel(
+                primaryCont?.classificationLevel ?? 'heavy',
+                secondaryCont.classificationLevel,
+              )
+            : (primaryCont?.classificationLevel ?? 'heavy');
+        final effLevel = obs.levelOverride ?? inheritedLevel;
+
         final cLabel = containerLabels[obs.containerId] ?? '3D Konténer';
         final resolvedCodes = <String>[];
         final resolvedTitles = <String>[];
         for (final rawId in effCps) {
+          final off = _findOfficial18Item(rawId);
           final cp = _findCatalogItem(rawId);
-          final code = cp?.code ?? rawId;
+          final code = off != null
+              ? off['code'].toString()
+              : _stripInsaragPrefix(cp?.code ?? rawId);
           if (!resolvedCodes.contains(code)) resolvedCodes.add(code);
-          if (cp != null) resolvedTitles.add('${cp.code ?? ''} ${cp.titleHu}'.trim());
+          resolvedTitles.add(_formatCpTitleWithLevel(rawId, effLevel));
         }
 
         String specSummary = resolvedTitles.isNotEmpty
             ? resolvedTitles.join(' · ')
             : (obs.type == 'deployment_point'
-                ? 'Manuális INSARAG CP kijelölésre vár'
-                : '3D konténer pályaelem');
+                ? 'Bevetési pont (${_levelLabelHu(effLevel)} szektor)'
+                : '3D konténer pályaelem (${_levelLabelHu(effLevel)})');
+
+        if (obs.technicalOptions != null) {
+          final to = obs.technicalOptions!;
+          final extraParts = <String>[];
+          if (obs.type == 'i_beam') {
+            final cutDir = to['cutDirection']?.toString() ?? 'both';
+            final dirHu = cutDir == 'diagonal'
+                ? 'Átlós >45°'
+                : (cutDir == 'horizontal'
+                    ? 'Vízszintes'
+                    : '2× (>45° + vízszintes)');
+            extraParts.add(dirHu);
+            if (to['hotCut'] != false) extraParts.add('Forró vágás');
+          }
+          if (obs.type == 'rope_vertical' || obs.type == 'rope_highline') {
+            final h = (to['heightM'] as num?)?.toDouble() ?? 10.0;
+            extraParts.add('h=${h.toStringAsFixed(1)} m');
+          }
+          if (extraParts.isNotEmpty) {
+            specSummary = '$specSummary | ${extraParts.join(", ")}';
+          }
+        }
 
         if (obs.type == 'marking_point' && obs.markingData != null) {
           final md = obs.markingData!;
@@ -759,6 +1058,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           categoryKey: _obstacleCategoryKey(obs.type),
           cpCodes: resolvedCodes,
           specText: specSummary,
+          classificationLevel: effLevel,
         );
       }
 
@@ -766,15 +1066,17 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
         for (final win in cont.windows) {
           final effCps = win.effectiveCheckpointIds;
           if (win.fillType == 'concrete_panel' || effCps.isNotEmpty) {
+            final effLevel = win.levelOverride ?? cont.classificationLevel;
             final resolvedCodes = <String>[];
             final resolvedTitles = <String>[];
             for (final rawId in effCps) {
+              final off = _findOfficial18Item(rawId);
               final cp = _findCatalogItem(rawId);
-              final code = cp?.code ?? rawId;
+              final code = off != null
+                  ? off['code'].toString()
+                  : _stripInsaragPrefix(cp?.code ?? rawId);
               if (!resolvedCodes.contains(code)) resolvedCodes.add(code);
-              if (cp != null) {
-                resolvedTitles.add('${cp.code ?? ''} ${cp.titleHu}'.trim());
-              }
+              resolvedTitles.add(_formatCpTitleWithLevel(rawId, effLevel));
             }
             final isConcrete = win.fillType == 'concrete_panel';
             desired3dItems['win_${win.id}'] = (
@@ -785,7 +1087,8 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
               cpCodes: resolvedCodes,
               specText: resolvedTitles.isNotEmpty
                   ? resolvedTitles.join(' · ')
-                  : 'Oldalfali nyílás (${win.side})',
+                  : 'Oldalfali nyílás (${win.side}, ${_levelLabelHu(effLevel)})',
+              classificationLevel: effLevel,
             );
           }
         }
@@ -803,6 +1106,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           'from_3d_planner': true,
           'source_3d_id': key,
           'obstacle_category': item.categoryKey,
+          'classification_level': item.classificationLevel,
           'insarag_code': joinedCodes,
           'checkpoint_ids': item.cpCodes,
           'technical_spec': item.specText,
@@ -816,6 +1120,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           );
         } else if (existing.title != item.title ||
             existing.specs['insarag_code'] != joinedCodes ||
+            existing.specs['classification_level'] != item.classificationLevel ||
             jsonEncode(existing.specs['checkpoint_ids'] ?? const []) !=
                 jsonEncode(item.cpCodes) ||
             existing.specs['technical_spec'] != item.specText) {

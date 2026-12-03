@@ -272,6 +272,14 @@
                     </div>
                 </div>
 
+                <!-- Aktív konténer és öröklődő csapat-szint sáv -->
+                <div id="palette-active-container-bar" class="px-2.5 py-1.5 border-b border-white/10 bg-slate-800/80 flex items-center justify-between gap-2 shrink-0">
+                    <div class="text-[10.5px] text-slate-300 truncate">
+                        Aktív: <strong id="palette-active-cont-name" class="text-white">WS-1 Konténer</strong>
+                    </div>
+                    <span id="palette-active-cont-level" class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">Heavy</span>
+                </div>
+
                 <!-- Görgethető Harmonika (Accordion) szekciók -->
                 <div class="flex-1 overflow-y-auto p-2 flex flex-col gap-2">
 
@@ -282,19 +290,19 @@
                             <span id="chevron-acc-portals" class="text-xs text-slate-400 transition-transform">▾</span>
                         </button>
                         <div id="acc-portals" class="p-2 flex flex-col gap-1.5">
-                            <button data-placetype="win:open_window" data-search="ablak nyílás portál átjárható keret open window" onclick="startPlacementMode('window', 'open_window', 'ABLAK nyílás')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700/90 text-sky-200 border border-sky-500/30 flex items-center justify-between text-left">
+                            <button data-placetype="win:open_window" data-search="ablak nyílás portál átjárható keret open window 14.11.1" onclick="startPlacementMode('window', 'open_window', 'ABLAK nyílás')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700/90 text-sky-200 border border-sky-500/30 flex items-center justify-between text-left">
                                 <div>
                                     <div class="font-bold">🪟 + ABLAK nyílás</div>
-                                    <div class="text-[10px] text-slate-400">Átjárható oldalfali portál</div>
+                                    <div class="text-[10px] text-slate-400">Átjárható portál (14.11.1)</div>
                                 </div>
                                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/30">Portál</span>
                             </button>
-                            <button data-placetype="win:concrete_panel" data-search="beton ablak panel áttörés breaching concrete" onclick="startPlacementMode('window', 'concrete_panel', 'BETON ablak')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700/90 text-amber-200 border border-amber-500/30 flex items-center justify-between text-left">
+                            <button data-placetype="win:concrete_panel" data-search="beton ablak panel áttörés breaching concrete 14.9.2 200mm" onclick="startPlacementMode('window', 'concrete_panel', 'BETON ablak')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700/90 text-amber-200 border border-amber-500/30 flex items-center justify-between text-left">
                                 <div>
                                     <div class="font-bold">🧱 + BETON ablak</div>
-                                    <div class="text-[10px] text-slate-400">Vasbeton áttörési feladat</div>
+                                    <div class="text-[10px] text-slate-400">Oldalsó áttörés (14.9.2 • 200 mm)</div>
                                 </div>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30">CP</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30">14.9.2</span>
                             </button>
                         </div>
                     </div>
@@ -306,24 +314,28 @@
                             <span id="chevron-acc-insarag" class="text-xs text-slate-400 transition-transform">▾</span>
                         </button>
                         <div id="acc-insarag" class="p-2 flex flex-col gap-1.5">
-                            <button data-placetype="obs:shoring_zone" data-search="megtámasztási zóna shoring dúcolás stabilizálás sraffozott" onclick="startPlacementMode('obstacle', 'shoring_zone', 'Megtámasztási zóna (Shoring)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-100 border border-white/10 flex items-center justify-between text-left">
+                            <button data-placetype="obs:shoring_zone" data-search="megtámasztási zóna shoring dúcolás stabilizálás 14.11.1 14.11.2 14.11.3 14.11.4" onclick="startPlacementMode('obstacle', 'shoring_zone', 'Megtámasztási zóna (Shoring)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-100 border border-white/10 flex items-center justify-between text-left">
                                 <span class="truncate pr-1">🚧 Megtámasztási zóna (Shoring)</span>
-                                <span class="text-[9.5px] text-amber-300 font-mono shrink-0">Dúcolás</span>
+                                <span class="text-[9.5px] text-amber-300 font-mono shrink-0">14.11</span>
                             </button>
-                            <button data-placetype="obs:lifting_concrete" data-search="emelendő betonelem lifting moving teher emelés" onclick="startPlacementMode('obstacle', 'lifting_concrete', 'Emelendő betonelem')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-orange-100 border border-white/10 flex items-center justify-between text-left">
+                            <button data-placetype="obs:lifting_concrete" data-search="emelendő betonelem lifting moving teher emelés 14.10.1 14.10.2 14.10.3 14.10.4" onclick="startPlacementMode('obstacle', 'lifting_concrete', 'Emelendő betonelem')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-orange-100 border border-white/10 flex items-center justify-between text-left">
                                 <span class="truncate pr-1">🏗️ Emelendő betonelem</span>
-                                <span class="text-[9.5px] text-orange-300 font-mono shrink-0">Lifting</span>
+                                <span class="text-[9.5px] text-orange-300 font-mono shrink-0">14.10</span>
                             </button>
-                            <button data-placetype="obs:wood_beam_30x30x100" data-search="fagerenda keret snap 30x30x100 fa gerenda vágás" onclick="startPlacementMode('obstacle', 'wood_beam_30x30x100', 'Fagerenda (Keret-snap 30×30×100)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-yellow-100 border border-white/10 flex items-center justify-between text-left">
+                            <button data-placetype="obs:wood_beam_30x30x100" data-search="fagerenda keret snap 30x30x100 fa gerenda vágás 14.9.6" onclick="startPlacementMode('obstacle', 'wood_beam_30x30x100', 'Fagerenda (Keret-snap)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-yellow-100 border border-white/10 flex items-center justify-between text-left">
                                 <span class="truncate pr-1">🪵 Fagerenda (Keret-snap)</span>
-                                <span class="text-[9.5px] text-yellow-300 font-mono shrink-0">30×30×100</span>
+                                <span class="text-[9.5px] text-yellow-300 font-mono shrink-0">14.9.6</span>
                             </button>
-                            <button data-placetype="obs:breach_wall" data-search="4-szekciós beton áttörőfal fal breaching no go" onclick="startPlacementMode('obstacle', 'breach_wall', '4-szekciós beton áttörőfal')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/10 flex items-center justify-between text-left">
+                            <button data-placetype="obs:breach_wall" data-search="4-szekciós beton áttörőfal fal breaching no go 14.9.2" onclick="startPlacementMode('obstacle', 'breach_wall', '4-szekciós beton áttörőfal')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/10 flex items-center justify-between text-left">
                                 <span class="truncate pr-1">🧱 4-szekciós beton áttörőfal</span>
-                                <span class="text-[9.5px] text-slate-400 font-mono shrink-0">4 szekció</span>
+                                <span class="text-[9.5px] text-slate-400 font-mono shrink-0">14.9.2</span>
                             </button>
-                            <button data-placetype="obs:deployment_point" data-search="bevetési pont entry belépési pont zászló manuális cp" onclick="startPlacementMode('obstacle', 'deployment_point', 'Bevetési pont (Entry)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-rose-950/60 hover:bg-rose-900/70 text-rose-100 border border-rose-500/40 flex items-center justify-between text-left">
-                                <span class="truncate pr-1">🚩 Bevetési pont (Entry)</span>
+                            <button data-placetype="obs:concrete_column" data-na-light="true" data-search="betonoszlop gerenda 14.9.5 vasbeton oszlop átvágása 300mm 450mm" onclick="startPlacementMode('obstacle', 'concrete_column', 'Betonoszlop / Gerenda (14.9.5)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-stone-100 border border-white/10 flex items-center justify-between text-left">
+                                <span class="truncate pr-1">🏛️ Betonoszlop / Gerenda (14.9.5)</span>
+                                <span data-na-badge="14.9.5" class="text-[9.5px] text-stone-300 font-mono shrink-0">14.9.5</span>
+                            </button>
+                            <button data-placetype="obs:deployment_point" data-search="bevetési pont entry 1-4 belépési pont zászló bejárat" onclick="startPlacementMode('obstacle', 'deployment_point', 'Bevetési pont (Entry 1–4)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-rose-950/60 hover:bg-rose-900/70 text-rose-100 border border-rose-500/40 flex items-center justify-between text-left">
+                                <span class="truncate pr-1">🚩 Bevetési pont (Entry 1–4)</span>
                                 <span class="text-[9.5px] text-rose-300 font-mono shrink-0">Entry</span>
                             </button>
                             <button data-placetype="obs:marking_point" data-search="insarag jelölőpont marking point épületjelölő tábla szektor veszély sérültszám" onclick="startPlacementMode('obstacle', 'marking_point', 'INSARAG Jelölőpont (Marking Point)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-amber-950/60 hover:bg-amber-900/70 text-amber-100 border border-amber-400/50 flex items-center justify-between text-left">
@@ -333,33 +345,58 @@
                         </div>
                     </div>
 
-                    <!-- 3. Kiegészítő tereptárgyak -->
+                    <!-- 3. Alpin / Kötéltechnikai elemek (14.12) -->
+                    <div class="accordion-sec rounded-xl border border-cyan-500/30 bg-slate-800/40 overflow-hidden" data-section="rope">
+                        <button onclick="toggleAccordion('acc-rope')" class="w-full px-2.5 py-2 flex items-center justify-between text-left bg-cyan-950/35 hover:bg-cyan-950/55 transition">
+                            <span class="text-[11px] font-bold text-cyan-300 uppercase tracking-wider">3. Alpin / Kötéltechnika (14.12)</span>
+                            <span id="chevron-acc-rope" class="text-xs text-slate-400 transition-transform">▾</span>
+                        </button>
+                        <div id="acc-rope" class="p-2 flex flex-col gap-1.5">
+                            <button data-placetype="obs:rope_vertical" data-search="függőleges alpin pont 10m kötéltechnika kiemelés süllyesztés akna 14.12.2" onclick="startPlacementMode('obstacle', 'rope_vertical', 'Függőleges alpin pont (≥10 m)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-100 border border-cyan-500/30 flex items-center justify-between text-left">
+                                <div class="min-w-0 pr-1">
+                                    <div class="truncate font-bold">🧗 Függőleges alpin pont (≥10 m)</div>
+                                    <div class="text-[9.5px] text-slate-400 truncate">Függőleges kiemelés / eresztés</div>
+                                </div>
+                                <span class="text-[9.5px] text-cyan-300 font-mono shrink-0">14.12.2</span>
+                            </button>
+                            <button data-placetype="obs:rope_highline" data-search="átlós kötélpálya highline traverz 10m szintkülönbség kötéltechnika 14.12.3" onclick="startPlacementMode('obstacle', 'rope_highline', 'Átlós kötélpálya – Highline (Δh ≥10 m)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-100 border border-cyan-500/30 flex items-center justify-between text-left">
+                                <div class="min-w-0 pr-1">
+                                    <div class="truncate font-bold">🚡 Átlós kötélpálya – Highline</div>
+                                    <div class="text-[9.5px] text-slate-400 truncate">Magas → Mély pont (Δh ≥10 m)</div>
+                                </div>
+                                <span class="text-[9.5px] text-cyan-300 font-mono shrink-0">14.12.3</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Kiegészítő tereptárgyak -->
                     <div class="accordion-sec rounded-xl border border-white/10 bg-slate-800/40 overflow-hidden" data-section="props">
                         <button onclick="toggleAccordion('acc-props')" class="w-full px-2.5 py-2 flex items-center justify-between text-left bg-slate-800/70 hover:bg-slate-800 transition">
-                            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">3. Kiegészítő tereptárgyak</span>
+                            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">4. Kiegészítő tereptárgyak</span>
                             <span id="chevron-acc-props" class="text-xs text-slate-400 transition-transform">▾</span>
                         </button>
                         <div id="acc-props" class="p-2 grid grid-cols-2 gap-1.5">
                             <button data-placetype="obs:car" data-search="személyautó autó jármű roncs car" onclick="startPlacementMode('obstacle', 'car', 'Személyautó')" class="catalog-item-btn px-2 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-white/10 text-left">
                                 🚗 Személyautó
                             </button>
-                            <button data-placetype="obs:i_beam" data-search="i-vasgerenda acélgerenda vasgerenda ibeam" onclick="startPlacementMode('obstacle', 'i_beam', 'I-vasgerenda')" class="catalog-item-btn px-2 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-left">
-                                🔩 I-vasgerenda
+                            <button data-placetype="obs:i_beam" data-na-light="true" data-search="i-vasgerenda acélgerenda vasgerenda ibeam 14.9.8 forró vágás" onclick="startPlacementMode('obstacle', 'i_beam', 'I-vasgerenda')" class="catalog-item-btn px-2 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-left flex items-center justify-between gap-1">
+                                <span class="truncate">🔩 I-vasgerenda</span>
+                                <span data-na-badge="14.9.8" class="hidden text-[8.5px] px-1 rounded bg-amber-500/20 text-amber-300 font-extrabold shrink-0">N/A</span>
                             </button>
-                            <button data-placetype="obs:steel_plate" data-search="vaslap 50x50 acéllap lemez" onclick="startPlacementMode('obstacle', 'steel_plate', 'Vaslap 50×50')" class="catalog-item-btn px-2 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-left">
-                                ⬛ Vaslap 50×50
+                            <button data-placetype="obs:steel_plate" data-search="vaslap fémlemez acéllap lemez 14.9.7" onclick="startPlacementMode('obstacle', 'steel_plate', 'Vaslap')" class="catalog-item-btn px-2 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-left">
+                                ⬛ Vaslap
                             </button>
-                            <button data-placetype="obs:concrete_block" data-search="tömb 50x50x200 betontömb hasáb" onclick="startPlacementMode('obstacle', 'concrete_block', 'Tömb 50×50×200')" class="catalog-item-btn px-2 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-left">
-                                🧱 Tömb 50×50×200
+                            <button data-placetype="obs:concrete_block" data-search="betontömb tömb 50x50x200 hasáb födém 14.9.1 14.9.3 14.9.4" onclick="startPlacementMode('obstacle', 'concrete_block', 'Betontömb')" class="catalog-item-btn px-2 py-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-left">
+                                🧱 Betontömb
                             </button>
                         </div>
                     </div>
 
-                    <!-- 4. Sérültek / Bábuk (Dokkoló) -->
+                    <!-- 5. Sérültek / Bábuk (Dokkoló) -->
                     <div class="accordion-sec rounded-xl border border-rose-500/30 bg-slate-800/40 overflow-hidden" data-section="casualties">
                         <button onclick="toggleAccordion('acc-casualties')" class="w-full px-2.5 py-2 flex items-center justify-between text-left bg-rose-950/35 hover:bg-rose-950/55 transition">
                             <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="text-[11px] font-bold text-rose-300 uppercase tracking-wider truncate">4. Sérültek / Bábuk</span>
+                                <span class="text-[11px] font-bold text-rose-300 uppercase tracking-wider truncate">5. Sérültek / Bábuk</span>
                                 <span id="casualty-dock-badge" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">0/0</span>
                             </div>
                             <span id="chevron-acc-casualties" class="text-xs text-slate-400 transition-transform">▾</span>
@@ -458,8 +495,8 @@
                             <button id="lbl-mode-all" onclick="setInsaragLabelMode('all')" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white transition whitespace-nowrap">
                                 Mind látszik
                             </button>
-                            <button id="lbl-mode-titles" onclick="setInsaragLabelMode('titles')" class="px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
-                                Csak címek
+                            <button id="lbl-mode-codes" onclick="setInsaragLabelMode('codes')" class="px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
+                                Csak kódok
                             </button>
                             <button id="lbl-mode-hidden" onclick="setInsaragLabelMode('hidden')" class="px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">
                                 Rejtve
@@ -535,10 +572,21 @@
                     </div>
                 </div>
 
-                <!-- Kontextus sáv (gyors visszalépés az aktív konténerre, ha gyerek-elem van kijelölve) -->
-                <div id="inspector-parent-bar" class="hidden px-3 py-1.5 bg-slate-800/70 border-b border-white/10 items-center justify-between text-[11px]">
-                    <span id="inspector-parent-label" class="text-slate-400 truncate">Konténer: WS-1</span>
-                    <button onclick="selectActiveContainerContext()" class="text-sky-400 hover:text-sky-300 font-semibold shrink-0">Konténer váz →</button>
+                <!-- Kontextus sáv: Szülő konténer, Örökölt szint és Egyedi szint-felülbírálás -->
+                <div id="inspector-parent-bar" class="hidden px-3 py-2 bg-slate-800/75 border-b border-white/10 flex-col gap-1.5 text-[11px]">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="inspector-parent-label" class="text-slate-300 font-semibold truncate">Helyszín: WS-1 • Szint: Heavy</span>
+                        <button onclick="selectActiveContainerContext()" class="text-sky-400 hover:text-sky-300 font-semibold shrink-0">Konténer váz →</button>
+                    </div>
+                    <div id="element-level-override-row" class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] text-slate-400 shrink-0">Szint öröklés:</span>
+                        <select id="element-level-override-select" onchange="setActiveElementLevelOverride(this.value)" class="flex-1 bg-slate-900 border border-white/10 rounded-md px-2 py-0.5 text-[10.5px] font-semibold text-white focus:outline-none focus:border-sky-400">
+                            <option value="">Örökölt a konténertől</option>
+                            <option value="light">Egyedi felülbírálás: Light</option>
+                            <option value="medium">Egyedi felülbírálás: Medium</option>
+                            <option value="heavy">Egyedi felülbírálás: Heavy</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Görgethető kontextusérzékeny űrlap -->
@@ -553,11 +601,31 @@
 
                         <div>
                             <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">Konténer munkaterület neve (label)</label>
-                            <input id="container-label-input" type="text" oninput="renameSelectedContainer(this.value)" class="w-full bg-slate-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" placeholder="pl. WS-1 Konténer">
+                            <input id="container-label-input" type="text" oninput="renameSelectedContainer(this.value)" class="w-full bg-slate-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" placeholder="pl. WS-1 Konténer / 1. Szektor">
+                        </div>
+
+                        <!-- Konténerenkénti INSARAG Csapat-szint (Light / Medium / Heavy Segmented Control) -->
+                        <div class="bg-slate-800/70 border border-white/10 rounded-xl p-2.5 flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-[10.5px] font-bold text-slate-200">Csapat minősítési szintje</label>
+                                <span class="text-[9.5px] text-slate-400">Paraméter-öröklés</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 bg-slate-950/80 p-1 rounded-lg border border-white/10">
+                                <button id="cont-lvl-light" type="button" onclick="setContainerClassificationLevel('light')" class="py-1.5 px-2 rounded-md text-[11px] font-bold transition">
+                                    Light
+                                </button>
+                                <button id="cont-lvl-medium" type="button" onclick="setContainerClassificationLevel('medium')" class="py-1.5 px-2 rounded-md text-[11px] font-bold transition">
+                                    Medium
+                                </button>
+                                <button id="cont-lvl-heavy" type="button" onclick="setContainerClassificationLevel('heavy')" class="py-1.5 px-2 rounded-md text-[11px] font-bold transition">
+                                    Heavy
+                                </button>
+                            </div>
+                            <div id="cont-level-na-alert" class="hidden text-[10px] font-semibold rounded-lg px-2 py-1 bg-amber-950/80 border border-amber-400/50 text-amber-200"></div>
                         </div>
 
                         <div>
-                            <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">Gyors összeépítés</label>
+                            <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">Gyors összeépítés (max. 8+ konténerig szabadon)</label>
                             <div class="grid grid-cols-3 gap-1.5">
                                 <button onclick="addRelativeContainer('side')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition">+ Mellé</button>
                                 <button onclick="addRelativeContainer('top')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition">+ Fölé</button>
@@ -612,7 +680,7 @@
                         </div>
                     </div>
 
-                    <!-- C) AKADÁLY / ZÓNA KONTEXTUS -->
+                    <!-- C) AKADÁLY / ZÓNA / ALPIN / JELÖLŐPONT KONTEXTUS -->
                     <div id="section-obstacle" class="hidden flex-col gap-3">
                         <div>
                             <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">Elem neve</label>
@@ -621,7 +689,7 @@
 
                         <!-- Keret-snap figyelmeztetés fagerendához -->
                         <div id="wood-snap-banner" class="hidden rounded-lg px-2.5 py-2 text-[11px] font-medium bg-emerald-950/70 border border-emerald-500/40 text-emerald-200">
-                            🪵 Szigorú keret-snap: a 30×30×100 cm gerenda automatikusan a konténer acélkeretébe vagy ablaknyílásaiba illeszkedik.
+                            🪵 Szigorú keret-snap: a fagerenda automatikusan a konténer acélkeretébe vagy ablaknyílásaiba illeszkedik (14.9.6).
                         </div>
 
                         <!-- 4-szekciós beton áttörőfal betétei -->
@@ -632,6 +700,53 @@
                                 <button id="bw-slot-1" onclick="cycleBreachSlot(1)" class="py-1.5 px-2 rounded-md text-[10.5px] font-bold border transition"></button>
                                 <button id="bw-slot-2" onclick="cycleBreachSlot(2)" class="py-1.5 px-2 rounded-md text-[10.5px] font-bold border transition"></button>
                                 <button id="bw-slot-3" onclick="cycleBreachSlot(3)" class="py-1.5 px-2 rounded-md text-[10.5px] font-bold border transition"></button>
+                            </div>
+                        </div>
+
+                        <!-- I-VASGERENDA (14.9.8) SPECIFIKUS VÁGÁSI BEÁLLÍTÁSOK -->
+                        <div id="ibeam-options-box" class="hidden bg-slate-800/80 border border-sky-500/35 rounded-xl p-2.5 flex-col gap-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold text-sky-300">🔩 I/H-acélgerenda vágás (14.9.8)</span>
+                                <span class="text-[9.5px] font-mono text-slate-400">2× vágás</span>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-0.5">Vágási geometria</label>
+                                <select id="ibeam-cut-dir-select" onchange="updateSelectedTechnicalOptions()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-semibold text-white">
+                                    <option value="both">2× vágás: Átlós &gt;45° + Vízszintes</option>
+                                    <option value="diagonal">Átlós &gt;45° vágás</option>
+                                    <option value="horizontal">Vízszintes vágás</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-0.5">
+                                <label class="flex items-center gap-1.5 text-[10.5px] text-amber-200 font-semibold cursor-pointer">
+                                    <input id="ibeam-hotcut-checkbox" type="checkbox" checked onchange="updateSelectedTechnicalOptions()" class="rounded border-white/20 bg-slate-900 text-amber-500">
+                                    <span>🔥 Forró vágás (min. 1×)</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 text-[10.5px] text-slate-300 cursor-pointer">
+                                    <input id="ibeam-confined-checkbox" type="checkbox" checked onchange="updateSelectedTechnicalOptions()" class="rounded border-white/20 bg-slate-900 text-sky-500">
+                                    <span>Szűk tér</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- ALPIN / KÖTÉLTECHNIKA (14.12.2 – 14.12.3) OPCIÓK -->
+                        <div id="rope-options-box" class="hidden bg-cyan-950/35 border border-cyan-400/45 rounded-xl p-2.5 flex-col gap-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold text-cyan-300">🧗 Alpin / Kötéltechnika (14.12)</span>
+                                <span class="text-[9.5px] font-mono text-cyan-200/80">min. 10 m</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] text-slate-300 mb-0.5">Magasság / Δh (m)</label>
+                                    <input id="rope-height-input" type="number" min="10" max="30" step="0.5" value="10" oninput="updateSelectedTechnicalOptions()" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs font-bold text-cyan-200">
+                                </div>
+                                <div id="rope-secondary-cont-wrap">
+                                    <label class="block text-[10px] text-slate-300 mb-0.5">Mélypont konténer</label>
+                                    <select id="rope-secondary-cont-select" onchange="updateSelectedSecondaryContainer(this.value)" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs text-white"></select>
+                                </div>
+                            </div>
+                            <div class="text-[9.5px] text-cyan-200/90 leading-snug">
+                                Követelmény: szimulált „élő” áldozat mentése ≥ 10 m magasságból / szintkülönbséggel. Két konténer között a magasabb szint öröklődik.
                             </div>
                         </div>
 
@@ -717,28 +832,37 @@
                         </div>
                     </div>
 
-                    <!-- KÖZÖS TÖBBES INSARAG CHECKPOINT RENDELŐ (AKADÁLYOKHOZ, JELÖLŐPONTHOZ, PORTÁLOKHOZ ÉS SÉRÜLTEKHEZ) -->
+                    <!-- KÖZÖS INSARAG CHECKPOINT (14.9–14.12) & SZINTFÜGGŐ MŰSZAKI PARAMÉTER PANEL -->
                     <div id="insarag-cp-box" class="hidden bg-slate-800/75 border border-sky-500/30 rounded-xl p-2.5 flex-col gap-2">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] font-bold text-sky-300">INSARAG Checkpointok (21)</span>
-                            <span id="cp-warning-pill" class="hidden text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-rose-600 text-white">KÖTELEZŐ!</span>
+                        <div class="flex items-center justify-between gap-1 flex-wrap">
+                            <span class="text-[11px] font-bold text-sky-300">INSARAG Checkpoint (14.9–14.12)</span>
+                            <div class="flex items-center gap-1">
+                                <span id="cp-na-warning-pill" class="hidden text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">⚠️ N/A Light szinten!</span>
+                                <span id="cp-warning-pill" class="hidden text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-rose-600 text-white">VÁLASSZ CP-T!</span>
+                            </div>
                         </div>
-                        <!-- Csatolt checkpoint chipek (Több-az-egyhez lista + Idővonal ugrógomb + EXCON státusz) -->
+
+                        <!-- Örökölt szint szerinti kötelező műszaki paraméterek -->
+                        <div id="level-tech-spec-box" class="hidden rounded-lg px-2 py-1.5 border text-[10px] leading-snug"></div>
+
+                        <!-- Csatolt checkpoint chipek -->
                         <div id="attached-cp-chips" class="flex flex-col gap-1"></div>
 
-                        <!-- Új checkpoint csatolása a 21 elemű listából -->
+                        <!-- Új checkpoint csatolása a 18 elemű hivatalos listából -->
                         <div class="flex items-center gap-1.5">
                             <select id="insarag-cp-select" onchange="addInsaragCheckpointToActive(this.value); this.value='';" class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-sky-400"></select>
                         </div>
 
-                        <!-- EXCON élő státusz visszajelző és gyors idővonal gomb -->
+                        <!-- EXCON élő státusz visszajelző -->
                         <div id="excon-status-summary" class="hidden text-[10px] rounded-lg px-2 py-1.5 border bg-slate-900/90"></div>
 
-                        <div id="timeline-link-row" class="flex items-center gap-2 pt-0.5 border-t border-white/10">
-                            <label class="text-[10.5px] text-slate-400 shrink-0">Idővonal:</label>
-                            <select id="timeline-event-select" onchange="assignTimelineEvent(this.value)" class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-slate-200"></select>
-                            <button type="button" onclick="jumpActiveSelectionToTimeline()" class="px-2 py-1 rounded-md bg-sky-600/80 hover:bg-sky-500 text-[10px] font-bold text-white shrink-0 transition" title="Megnyitás az 5. Idővonal tervezőben">
-                                ⏱ Ugrás
+                        <div id="timeline-link-row" class="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+                            <div id="timeline-select-wrap" class="flex items-center gap-2">
+                                <label class="text-[10px] text-slate-400 shrink-0">Időpont:</label>
+                                <select id="timeline-event-select" onchange="assignTimelineEvent(this.value)" class="flex-1 bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-[10.5px] text-slate-200"></select>
+                            </div>
+                            <button type="button" onclick="jumpActiveSelectionToTimeline()" class="w-full py-1.5 px-2.5 rounded-lg bg-sky-600/85 hover:bg-sky-500 text-[10.5px] font-bold text-white transition flex items-center justify-center gap-1.5" title="Megnyitás az 5. Idővonal tervezőben">
+                                <span>⏱ Ugrás az idővonalra</span>
                             </button>
                         </div>
                     </div>
@@ -770,6 +894,15 @@
                                 <option value="black">⚫ T4 – Elhunyt (BLACK)</option>
                             </select>
                         </div>
+
+                        <!-- Szimulált „élő” áldozat opció az alpin (14.12) feladatokhoz -->
+                        <label class="flex items-center justify-between gap-2 bg-cyan-950/35 border border-cyan-500/35 rounded-lg px-2.5 py-2 cursor-pointer">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold text-cyan-200">🧑 Szimulált „élő” áldozat</div>
+                                <div class="text-[9.5px] text-slate-400">Kötelező az alpin (14.12.2 / 14.12.3) pontokhoz</div>
+                            </div>
+                            <input id="casualty-live-sim-checkbox" type="checkbox" onchange="updateSelectedCasualtyMeta()" class="w-4 h-4 rounded border-white/20 bg-slate-900 text-cyan-500 shrink-0">
+                        </label>
 
                         <div>
                             <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">Hozzárendelt mentőcsapat</label>
@@ -837,30 +970,28 @@
         <!-- 5. ALSÓ STÁTUSZSÁV (FOOTER HUD, HEIGHT: 28PX)                             -->
         <!-- ========================================================================= -->
         <footer id="footer-hud" class="h-[28px] shrink-0 bg-slate-900/95 border-t border-white/10 px-3 flex items-center justify-between gap-4 text-[11px] text-slate-400 z-30">
-            <!-- Bal oldal: Egér- és billentyűparancsok súgója -->
+            <!-- Bal oldal: Billentyű- és egérparancsok -->
             <div class="truncate">
-                <span class="text-slate-300 font-medium">Bal klikk:</span> Kijelölés
+                <span><span class="text-sky-400 font-semibold">W:</span> Mozgatás</span>
                 <span class="mx-1.5 text-slate-600">|</span>
-                <span class="text-slate-300 font-medium">Jobb klikk:</span> Forgatás
+                <span><span class="text-sky-400 font-semibold">E:</span> Forgatás</span>
                 <span class="mx-1.5 text-slate-600">|</span>
-                <span class="text-slate-300 font-medium">Görgő:</span> Zoom
-                <span class="mx-1.5 text-slate-600 hidden md:inline">|</span>
-                <span class="hidden md:inline"><span class="text-sky-400 font-semibold">W:</span> Mozgatás</span>
-                <span class="mx-1.5 text-slate-600 hidden md:inline">|</span>
-                <span class="hidden md:inline"><span class="text-sky-400 font-semibold">E:</span> Forgatás</span>
+                <span><span class="text-amber-400 font-semibold">F:</span> Fókusz</span>
                 <span class="mx-1.5 text-slate-600 hidden lg:inline">|</span>
-                <span class="hidden lg:inline"><span class="text-amber-400 font-semibold">F:</span> Fókusz</span>
+                <span class="hidden lg:inline"><span class="text-slate-300 font-medium">Bal klikk:</span> Kijelölés • <span class="text-slate-300 font-medium">Jobb klikk:</span> Kamera</span>
             </div>
 
-            <!-- Jobb oldal: Élő gyakorlat-összesítő számlálók -->
+            <!-- Jobb oldal: Élő számlálók (Konténerek: X/8 | Bejáratok: Y/4 | Akadályok: Z | Sérültek: A/B | INSARAG pontok: C/18) -->
             <div class="flex items-center gap-2 shrink-0 font-medium text-slate-300 whitespace-nowrap">
-                <span>Konténerek: <strong id="stat-containers" class="text-white">1</strong> db</span>
+                <span>Konténerek: <strong id="stat-containers" class="text-white">1/8</strong></span>
                 <span class="text-slate-600">|</span>
-                <span>Akadályok: <strong id="stat-obstacles" class="text-amber-300">0</strong> db</span>
+                <span>Bejáratok: <strong id="stat-entries" class="text-rose-300">0/4</strong></span>
+                <span class="text-slate-600">|</span>
+                <span>Akadályok: <strong id="stat-obstacles" class="text-amber-300">0</strong></span>
                 <span class="text-slate-600">|</span>
                 <span>Sérültek: <strong id="stat-casualties" class="text-rose-300">0/0</strong></span>
                 <span class="text-slate-600">|</span>
-                <span>INSARAG pontok: <strong id="stat-insarag" class="text-emerald-400">0/21</strong></span>
+                <span>INSARAG pontok: <strong id="stat-insarag" class="text-emerald-400">0/18</strong></span>
             </div>
         </footer>
 
@@ -909,43 +1040,60 @@
 
     <script>
         // ============================================================================
-        // 1. MÉRETEK ÉS ALAPÉRTELMEZETT 21-TÉTELES INSARAG KATALÓGUS
+        // 1. MÉRETEK ÉS HIVATALOS 18-TÉTELES INSARAG KATALÓGUS (14.9 – 14.12)
         // ============================================================================
         const ISO_40 = { W: 2.438, H: 2.591, L: 12.192 };
         const SOLID_FLOOR_TOP_Y = 0.14;
         const DEFAULT_COLORS = ['#8b261d', '#1e3a8a', '#14532d', '#d97706', '#475569', '#cbd5e1'];
         const BREACH_SLOT_LABELS = ['Bal felső', 'Jobb felső', 'Bal alsó', 'Jobb alsó'];
 
-        let insaragCatalog = [
-            { id: 'HUNOR-ASR-1', code: 'HUNOR-ASR-1', category: 'ASR', titleHu: 'ASR 1 – Nagy területű felmérés' },
-            { id: 'HUNOR-ASR-2', code: 'HUNOR-ASR-2', category: 'ASR', titleHu: 'ASR 2 – Kárhelyek felmérése és rangsorolása' },
-            { id: 'HUNOR-ASR-3', code: 'HUNOR-ASR-3', category: 'ASR', titleHu: 'ASR 3 – Gyors kutatás-mentés' },
-            { id: 'HUNOR-ASR-4', code: 'HUNOR-ASR-4', category: 'ASR', titleHu: 'ASR 4 – Teljes körű kutatás-mentés' },
-            { id: 'HUNOR-ASR-5', code: 'HUNOR-ASR-5', category: 'ASR', titleHu: 'ASR 5 – Teljes lefedettségű kutatás és kiemelés' },
-            { id: 'HUNOR-SEARCH-01', code: 'HUNOR-SEARCH-01', category: 'SEARCH', titleHu: 'Személyes kutatás és visszajelzés' },
-            { id: 'HUNOR-SEARCH-02', code: 'HUNOR-SEARCH-02', category: 'SEARCH', titleHu: 'Mentőkutyás kutatás' },
-            { id: 'HUNOR-SEARCH-03', code: 'HUNOR-SEARCH-03', category: 'SEARCH', titleHu: 'Műszeres vizuális kutatás' },
-            { id: 'HUNOR-SEARCH-04', code: 'HUNOR-SEARCH-04', category: 'SEARCH', titleHu: 'Műszeres akusztikus kutatás' },
-            { id: 'HUNOR-RESCUE-01', code: 'HUNOR-RESCUE-01', category: 'RESCUE', titleHu: 'Szerkezeti stabilizálás és dúcolás (Shoring)' },
-            { id: 'HUNOR-RESCUE-02', code: 'HUNOR-RESCUE-02', category: 'RESCUE', titleHu: 'Hozzáférési nyílás kialakítása vasbetonban (Breaching)' },
-            { id: 'HUNOR-RESCUE-03', code: 'HUNOR-RESCUE-03', category: 'RESCUE', titleHu: 'Teher emelése és mozgatása (Lifting & Moving)' },
-            { id: 'HUNOR-RESCUE-04', code: 'HUNOR-RESCUE-04', category: 'RESCUE', titleHu: 'Sérült kimentése kötéltechnikával' },
-            { id: 'HUNOR-MEDICAL-01', code: 'HUNOR-MEDICAL-01', category: 'MEDICAL', titleHu: 'Sérültvizsgálat és triázs' },
-            { id: 'HUNOR-MEDICAL-02', code: 'HUNOR-MEDICAL-02', category: 'MEDICAL', titleHu: 'Egészségügyi ellátás szűk térben' },
-            { id: 'HUNOR-MEDICAL-03', code: 'HUNOR-MEDICAL-03', category: 'MEDICAL', titleHu: 'Sérült kiürítése és átadása' },
-            { id: 'HUNOR-MEDICAL-04', code: 'HUNOR-MEDICAL-04', category: 'MEDICAL', titleHu: 'Csapattag egészségügyi kiürítésének gyakorlása' },
-            { id: 'HUNOR-COORD-01', code: 'HUNOR-COORD-01', category: 'COORDINATION', titleHu: 'Fogadási és indulási központ (RDC)' },
-            { id: 'HUNOR-COORD-02', code: 'HUNOR-COORD-02', category: 'COORDINATION', titleHu: 'UCC-koordináció és feladatkiosztás' },
-            { id: 'HUNOR-COORD-03', code: 'HUNOR-COORD-03', category: 'COORDINATION', titleHu: 'Kárhelyjelölés és műveleti jelentés' },
-            { id: 'HUNOR-COORD-04', code: 'HUNOR-COORD-04', category: 'COORDINATION', titleHu: 'Egyeztetés a helyi hatósággal (LEMA)' }
+        const OFFICIAL_18_CATALOG = [
+            // 14.9 Vágás, törés, áttörés (8 db)
+            { id: '14.9.1', code: '14.9.1', dbCode: 'INSARAG-14.9.1', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Acélbeton áttörés felülről (üregbe)', specsByLevel: { light: '200 mm', medium: '200 mm', heavy: '200 mm' }, elementHint: 'Konténertető / födém betonelem' },
+            { id: '14.9.2', code: '14.9.2', dbCode: 'INSARAG-14.9.2', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Acélbeton áttörés oldalról (üregbe)', specsByLevel: { light: '200 mm', medium: '200 mm', heavy: '200 mm' }, elementHint: '4-szekciós beton áttörőfal / beton ablak' },
+            { id: '14.9.3', code: '14.9.3', dbCode: 'INSARAG-14.9.3', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Acélbeton áttörés alulról („piszkos” technika)', specsByLevel: { light: '200 mm', medium: '200 mm', heavy: '200 mm' }, elementHint: 'Konténer közti betonfödém' },
+            { id: '14.9.4', code: '14.9.4', dbCode: 'INSARAG-14.9.4', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Acélbeton áttörés alulról („tiszta” technika)', specsByLevel: { light: 'N/A', medium: '200 mm', heavy: '200 mm' }, elementHint: 'Betonfödém (alatta/felette sérült)' },
+            { id: '14.9.5', code: '14.9.5', dbCode: 'INSARAG-14.9.5', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Acélbeton oszlop / gerenda átvágása', specsByLevel: { light: 'N/A', medium: '300 mm (Ø12 mm vas)', heavy: '450 mm (Ø18 mm vas)' }, elementHint: 'Betonoszlop / tömb (elszigetelt bemutató)' },
+            { id: '14.9.6', code: '14.9.6', dbCode: 'INSARAG-14.9.6', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Tömör fa átvágása', specsByLevel: { light: '200 mm', medium: '300 mm', heavy: '300 mm' }, elementHint: 'Fagerenda (Keret-snap, forgatókönyv)' },
+            { id: '14.9.7', code: '14.9.7', dbCode: 'INSARAG-14.9.7', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Fémlemez átvágása', specsByLevel: { light: '3 mm', medium: '10 mm', heavy: '20 mm' }, elementHint: 'Vaslap / konténerfal (forgatókönyv)' },
+            { id: '14.9.8', code: '14.9.8', dbCode: 'INSARAG-14.9.8', group: '14.9 Vágás, törés, áttörés', category: 'BREACHING', titleHu: 'Szerkezeti acélgerenda (I/H) átvágása', specsByLevel: { light: 'N/A', medium: '127×76 mm (4 / 7,6 mm)', heavy: '260×102 mm (6,5 / 10 mm)' }, elementHint: '2× vágás (>45° átlós + vízszintes, min. 1× forró vágás)' },
+
+            // 14.10 (Ki)emelés és mozgatás (4 db)
+            { id: '14.10.1', code: '14.10.1', dbCode: 'INSARAG-14.10.1', group: '14.10 (Ki)emelés és mozgatás', category: 'LIFTING', titleHu: 'Pneumatikus emelés (fokozatos alápakolással)', specsByLevel: { light: 'N/A', medium: '1,0 MT', heavy: '2,5 MT' }, elementHint: 'Emelendő betonelem + Sérült' },
+            { id: '14.10.2', code: '14.10.2', dbCode: 'INSARAG-14.10.2', group: '14.10 (Ki)emelés és mozgatás', category: 'LIFTING', titleHu: 'Hidraulikus emelés (fokozatos alápakolással)', specsByLevel: { light: '1,0 MT (hidr./mech.)', medium: '1,0 MT', heavy: '2,5 MT' }, elementHint: 'Emelendő betonelem + Sérült' },
+            { id: '14.10.3', code: '14.10.3', dbCode: 'INSARAG-14.10.3', group: '14.10 (Ki)emelés és mozgatás', category: 'LIFTING', titleHu: 'Csörlős mozgatás (pántolás/lánc)', specsByLevel: { light: '1,0 MT', medium: '1,0 MT', heavy: '2,5 MT' }, elementHint: 'Előre gyártott emelőpont tilos' },
+            { id: '14.10.4', code: '14.10.4', dbCode: 'INSARAG-14.10.4', group: '14.10 (Ki)emelés és mozgatás', category: 'LIFTING', titleHu: 'Darus műveletek (előre rögzített pont tilos)', specsByLevel: { light: '5,0 MT', medium: '5,0 MT', heavy: '5,0 MT' }, elementHint: '5,0 MT betonelem / szerkezet' },
+
+            // 14.11 Alátámasztás és stabilizálás (4 db)
+            { id: '14.11.1', code: '14.11.1', dbCode: 'INSARAG-14.11.5', group: '14.11 Alátámasztás és stabilizálás', category: 'SHORING', titleHu: 'Ablakkeret megtámasztása (Window/Door Shore)', specsByLevel: { light: '5 INSARAG alapelv', medium: '5 INSARAG alapelv', heavy: '5 INSARAG alapelv' }, elementHint: '5 alapelv: felfogás, átadás, elosztás, kapcsok, 2D/3D merevítés' },
+            { id: '14.11.2', code: '14.11.2', dbCode: 'INSARAG-14.11.6', group: '14.11 Alátámasztás és stabilizálás', category: 'SHORING', titleHu: '3D-s alátámasztás (Laced Post / 3D Crib)', specsByLevel: { light: '5 INSARAG alapelv', medium: '5 INSARAG alapelv', heavy: '5 INSARAG alapelv' }, elementHint: '5 alapelv: felfogás, átadás, elosztás, kapcsok, 2D/3D merevítés' },
+            { id: '14.11.3', code: '14.11.3', dbCode: 'INSARAG-14.11.8', group: '14.11 Alátámasztás és stabilizálás', category: 'SHORING', titleHu: 'Oldaltámasz (Lateral / Horizontal Shore)', specsByLevel: { light: '5 INSARAG alapelv', medium: '5 INSARAG alapelv', heavy: '5 INSARAG alapelv' }, elementHint: '5 alapelv: felfogás, átadás, elosztás, kapcsok, 2D/3D merevítés' },
+            { id: '14.11.4', code: '14.11.4', dbCode: 'INSARAG-14.11.7', group: '14.11 Alátámasztás és stabilizálás', category: 'SHORING', titleHu: 'Ferde támasz (Raker Shore)', specsByLevel: { light: '5 INSARAG alapelv', medium: '5 INSARAG alapelv', heavy: '5 INSARAG alapelv' }, elementHint: '5 alapelv: felfogás, átadás, elosztás, kapcsok, 2D/3D merevítés' },
+
+            // 14.12 Kötéltechnika – Alpin mentés (2 db)
+            { id: '14.12.2', code: '14.12.2', dbCode: 'INSARAG-14.12.2', group: '14.12 Kötéltechnika (Alpin mentés)', category: 'ROPE', titleHu: 'Függőleges kiemelés és süllyesztés', specsByLevel: { light: 'min. 10 m', medium: 'min. 10 m', heavy: 'min. 10 m' }, elementHint: 'Min. 10 m magasság + szimulált „élő” áldozat' },
+            { id: '14.12.3', code: '14.12.3', dbCode: 'INSARAG-14.12.3', group: '14.12 Kötéltechnika (Alpin mentés)', category: 'ROPE', titleHu: 'Vízszintes / átlós mozgatás (Highline)', specsByLevel: { light: 'Δh ≥ 10 m', medium: 'Δh ≥ 10 m', heavy: 'Δh ≥ 10 m' }, elementHint: 'Min. 10 m szintkülönbség + szimulált „élő” áldozat' }
         ];
+
+        const LEGACY_CP_ALIASES = {
+            'HUNOR-RESCUE-01': '14.11.2',
+            'HUNOR-RESCUE-02': '14.9.2',
+            'HUNOR-RESCUE-03': '14.10.2',
+            'HUNOR-RESCUE-04': '14.12.2',
+            'INSARAG-14.11.5': '14.11.1',
+            'INSARAG-14.11.6': '14.11.2',
+            'INSARAG-14.11.8': '14.11.3',
+            'INSARAG-14.11.7': '14.11.4'
+        };
+
+        let insaragCatalog = OFFICIAL_18_CATALOG.slice();
 
         // Gyakorlat kontextus (/planning szinkronból)
         let planningContext = {
             hasExercise: false,
             exerciseId: null,
             exerciseTitle: null,
-            casualties: [],     // { casualtyId, code, title, injuryType, triage, assignedTeam, checkpointIds, plannedTimeLabel }
+            casualties: [],     // { casualtyId, code, title, injuryType, triage, assignedTeam, liveSimulated, checkpointIds, plannedTimeLabel }
             timelineEvents: [], // { id, bubbleId, title, timeLabel, status, notes, responsible, checkpointIds, source3dId }
             checkpointStatuses: {} // { [cpCodeOrId]: { state: 'planned'|'in_progress'|'completed'|'critical', note, responsible, timeLabel, timelineBlockId, bubbleId } }
         };
@@ -958,7 +1106,7 @@
         let containersState = [];
         let obstaclesState = [];
         let casualtyPlacements = [];
-        let insaragLabelMode = 'all'; // 'all' | 'titles' | 'hidden'
+        let insaragLabelMode = 'all'; // 'all' | 'codes' | 'hidden'
 
         let selectedContainerId = null;
         let selectedWindowId = null;
@@ -1004,6 +1152,7 @@
         let matShoringWire, matOrangeLug, matWoodBeam, matWindowSteel, matEntryBeacon;
         let matSteelPlate, matCarBody, matCarGlass, matCarTire, matEdgeLine;
         let matVictimRed, matVictimYellow, matVictimGreen, matVictimBlack, matVictimHead, matVictimStripe;
+        let matRebarSteel, matRopeCyan, matRopeAnchorYellow;
 
         let onPointerDownHandler, onPointerMoveHandler, onPointerUpHandler, onKeyDownHandler, onMessageHandler;
 
@@ -1070,7 +1219,7 @@
                 const sectionType = sec.getAttribute('data-section');
                 if (sectionType === 'casualties') {
                     const cards = sec.querySelectorAll('[data-casualty-search]');
-                    let casMatch = q.length === 0 || 'sérültek bábuk dokkoló triage'.includes(q);
+                    let casMatch = q.length === 0 || 'sérültek bábuk dokkoló triage élő áldozat'.includes(q);
                     cards.forEach(card => {
                         const hay = (card.getAttribute('data-casualty-search') || '').toLowerCase();
                         const match = q.length === 0 || hay.includes(q);
@@ -1117,16 +1266,136 @@
         };
 
         // ============================================================================
-        // 2. AUTOMATIKUS (SMART DEFAULT) ÉS TÖBBES INSARAG CHECKPOINT FELOLDÁS + EXCON STÁTUSZ
+        // 2. KONTÉNERENKÉNTI SZINTEZÉS (LIGHT / MEDIUM / HEAVY) ÉS 14.9–14.12 LOGIKA
         // ============================================================================
+        function normalizeLevel(raw, fallback = 'heavy') {
+            const s = String(raw || '').trim().toLowerCase();
+            if (s === 'light' || s === 'medium' || s === 'heavy') return s;
+            return fallback;
+        }
+
+        function parseOptionalLevel(raw) {
+            const s = String(raw || '').trim().toLowerCase();
+            if (s === 'light' || s === 'medium' || s === 'heavy') return s;
+            return null;
+        }
+
+        function levelRank(lvl) {
+            return lvl === 'heavy' ? 3 : (lvl === 'medium' ? 2 : 1);
+        }
+
+        function higherLevel(a, b) {
+            const la = normalizeLevel(a);
+            const lb = normalizeLevel(b);
+            return levelRank(lb) > levelRank(la) ? lb : la;
+        }
+
+        function levelDisplayName(lvl) {
+            const l = normalizeLevel(lvl);
+            return l === 'light' ? 'Light' : (l === 'medium' ? 'Medium' : 'Heavy');
+        }
+
+        function levelBadgeClasses(lvl) {
+            const l = normalizeLevel(lvl);
+            if (l === 'light') return 'bg-sky-500/20 text-sky-300 border-sky-400/50';
+            if (l === 'medium') return 'bg-amber-500/20 text-amber-300 border-amber-400/50';
+            return 'bg-rose-500/20 text-rose-300 border-rose-500/50';
+        }
+
+        function stripInsaragPrefix(raw) {
+            return String(raw || '').trim().replace(/^INSARAG-/i, '');
+        }
+
         function findCheckpointByIdOrCode(idOrCode) {
             if (!idOrCode) return null;
-            return insaragCatalog.find(c => c.id === idOrCode || c.code === idOrCode) || null;
+            const trimmed = String(idOrCode).trim();
+            const aliased = LEGACY_CP_ALIASES[trimmed] || stripInsaragPrefix(trimmed);
+            return insaragCatalog.find(c =>
+                c.id === trimmed ||
+                c.code === trimmed ||
+                c.dbCode === trimmed ||
+                c.id === aliased ||
+                c.code === aliased
+            ) || OFFICIAL_18_CATALOG.find(c =>
+                c.id === aliased || c.code === aliased || c.dbCode === trimmed
+            ) || null;
         }
 
         function canonicalCpId(idOrCode) {
             const cp = findCheckpointByIdOrCode(idOrCode);
-            return cp ? cp.id : (idOrCode || '');
+            return cp ? cp.code : stripInsaragPrefix(idOrCode || '');
+        }
+
+        function getCpSpecForLevel(cpIdOrCode, level) {
+            const cp = findCheckpointByIdOrCode(cpIdOrCode);
+            if (!cp || !cp.specsByLevel) return '';
+            const lvl = normalizeLevel(level);
+            return cp.specsByLevel[lvl] || '';
+        }
+
+        function isCpNotApplicableOnLevel(cpIdOrCode, level) {
+            return getCpSpecForLevel(cpIdOrCode, level) === 'N/A';
+        }
+
+        function hasAnyNaConflictForLevel(cpIds, level) {
+            const lvl = normalizeLevel(level);
+            return (cpIds || []).some(cid => isCpNotApplicableOnLevel(cid, lvl));
+        }
+
+        // Határon lévő vagy két konténert összekötő elemnél megkeresi a szomszédos konténert is
+        function detectBoundaryNeighborContainer(contObj, localPosArr) {
+            if (!contObj || !Array.isArray(localPosArr) || containersState.length < 2) return null;
+            const lx = Number(localPosArr[0]) || 0;
+            const ly = Number(localPosArr[1]) || 0;
+            const lz = Number(localPosArr[2]) || 0;
+            const nearSide = Math.abs(lx) > (ISO_40.W / 2 - 0.36);
+            const nearEnd = Math.abs(lz) > (ISO_40.L / 2 - 0.45);
+            const nearTop = ly > (ISO_40.H - 0.35);
+            if (!nearSide && !nearEnd && !nearTop) return null;
+
+            contObj.group.updateMatrixWorld(true);
+            const worldPt = contObj.group.localToWorld(new THREE.Vector3(lx, ly, lz));
+            let closest = null;
+            let bestDist = 1.65;
+            containersState.forEach(other => {
+                if (other.id === contObj.id) return;
+                other.group.updateMatrixWorld(true);
+                const otherLocal = other.group.worldToLocal(worldPt.clone());
+                const dx = Math.max(0, Math.abs(otherLocal.x) - ISO_40.W / 2);
+                const dy = Math.max(0, otherLocal.y < 0 ? -otherLocal.y : (otherLocal.y - ISO_40.H));
+                const dz = Math.max(0, Math.abs(otherLocal.z) - ISO_40.L / 2);
+                const d = Math.hypot(dx, dy, dz);
+                if (d < bestDist) {
+                    bestDist = d;
+                    closest = other;
+                }
+            });
+            return closest;
+        }
+
+        function resolveElementEffectiveLevel(kind, obj, contObj) {
+            const baseCont = contObj || getSelectedContainer();
+            let inherited = baseCont ? normalizeLevel(baseCont.classification_level) : 'heavy';
+            let secondaryCont = null;
+
+            if (kind === 'obstacle' && obj) {
+                if (obj.secondaryContainerId) {
+                    secondaryCont = containersState.find(c => c.id === obj.secondaryContainerId) || null;
+                } else if (baseCont) {
+                    secondaryCont = detectBoundaryNeighborContainer(baseCont, obj.localPosition);
+                }
+                if (secondaryCont) {
+                    inherited = higherLevel(inherited, secondaryCont.classification_level);
+                }
+            }
+
+            const override = obj ? parseOptionalLevel(obj.level_override) : null;
+            return {
+                inheritedLevel: inherited,
+                effectiveLevel: override || inherited,
+                overrideLevel: override,
+                secondaryCont
+            };
         }
 
         function normalizeCpIdsArray(obj) {
@@ -1151,6 +1420,7 @@
                 if (cp) {
                     used.add(cp.id);
                     if (cp.code) used.add(cp.code);
+                    if (cp.dbCode) used.add(cp.dbCode);
                 } else if (idOrCode) {
                     used.add(idOrCode);
                 }
@@ -1161,75 +1431,73 @@
             return used;
         }
 
-        // Smart Default: kiválasztja a típusnak megfelelő legközelebbi SZABAD checkpointot a 21-es listából;
-        // ha mind foglalt a preferált kategóriában, visszaadja az első szakmailag illeszkedőt (Több-az-egyhez engedélyezett).
-        function resolveSmartDefaultInsaragCp(kind) {
-            if (kind === 'open_window') {
+        // Smart Default a hivatalos 14.9–14.12 katalógusból, figyelembe véve a konténer szintjét is
+        function resolveSmartDefaultInsaragCp(kind, effectiveLevel = 'heavy') {
+            if (kind === 'open_window' || kind === 'deployment_point' || kind === 'marking_point' || kind === 'car' || kind === 'casualty') {
                 return null;
             }
+            const lvl = normalizeLevel(effectiveLevel);
             const preferPools = {
-                shoring_zone: ['HUNOR-RESCUE-01', 'INSARAG-14.11.6', 'INSARAG-14.11.4', 'HUNOR-ASR-4'],
-                lifting_concrete: ['HUNOR-RESCUE-03', 'HUNOR-RESCUE-04', 'INSARAG-14.10.1', 'INSARAG-14.10.2'],
-                wood_beam_30x30x100: ['HUNOR-RESCUE-02', 'INSARAG-14.9.6', 'HUNOR-RESCUE-01'],
-                breach_wall: ['HUNOR-RESCUE-02', 'INSARAG-14.9.2', 'HUNOR-SEARCH-03', 'HUNOR-SEARCH-04'],
-                concrete_panel: ['HUNOR-RESCUE-02', 'INSARAG-14.9.2', 'HUNOR-SEARCH-03'],
-                marking_point: ['HUNOR-COORD-03', 'HUNOR-ASR-2', 'HUNOR-ASR-3', 'HUNOR-COORD-02'],
-                deployment_point: ['HUNOR-SEARCH-01', 'HUNOR-ASR-3', 'HUNOR-SEARCH-02', 'HUNOR-COORD-02'],
-                casualty: ['HUNOR-MEDICAL-01', 'HUNOR-MEDICAL-02', 'HUNOR-MEDICAL-03', 'HUNOR-RESCUE-04'],
-                i_beam: ['INSARAG-14.9.8', 'HUNOR-RESCUE-02'],
-                steel_plate: ['INSARAG-14.9.7', 'HUNOR-RESCUE-02']
+                shoring_zone: ['14.11.2', '14.11.3', '14.11.4', '14.11.1'],
+                lifting_concrete: lvl === 'light'
+                    ? ['14.10.2', '14.10.3', '14.10.4']
+                    : ['14.10.1', '14.10.2', '14.10.3', '14.10.4'],
+                wood_beam_30x30x100: ['14.9.6'],
+                breach_wall: ['14.9.2', '14.9.1', '14.9.3', '14.9.4'],
+                concrete_panel: ['14.9.2', '14.11.1'],
+                concrete_column: ['14.9.5'],
+                i_beam: ['14.9.8'],
+                steel_plate: ['14.9.7'],
+                concrete_block: lvl === 'light' ? ['14.9.1', '14.9.3'] : ['14.9.1', '14.9.3', '14.9.4'],
+                rope_vertical: ['14.12.2'],
+                rope_highline: ['14.12.3']
             }[kind] || [];
 
             if (!preferPools.length) return null;
             const used = collectUsedCheckpointIds();
 
-            // 1. Első szabad checkpoint a preferált sorból
             for (const code of preferPools) {
                 const found = findCheckpointByIdOrCode(code);
-                if (found && !used.has(found.id) && !(found.code && used.has(found.code))) {
-                    return found.id;
+                if (found && !used.has(found.code) && !isCpNotApplicableOnLevel(found.code, lvl)) {
+                    return found.code;
                 }
             }
-            // 2. Ha a szűkebb lista már mind használatban van, nézzük meg az azonos kategóriájú szabad HUNOR-* elemeket
-            const firstMatch = findCheckpointByIdOrCode(preferPools[0]);
-            if (firstMatch && firstMatch.category) {
-                const freeInCat = insaragCatalog.find(c =>
-                    c.category === firstMatch.category &&
-                    !used.has(c.id) &&
-                    !(c.code && used.has(c.code))
-                );
-                if (freeInCat) return freeInCat.id;
-            }
-            // 3. Fallback: első szakmailag pontos elem (egy checkpointhoz több 3D elem is tartozhat)
             for (const code of preferPools) {
                 const found = findCheckpointByIdOrCode(code);
-                if (found) return found.id;
+                if (found && !used.has(found.code)) {
+                    return found.code;
+                }
             }
-            return null;
+            const first = findCheckpointByIdOrCode(preferPools[0]);
+            return first ? first.code : null;
         }
 
-        function resolveDefaultInsaragCp(kind) {
-            return resolveSmartDefaultInsaragCp(kind);
+        function resolveDefaultInsaragCp(kind, effectiveLevel = 'heavy') {
+            return resolveSmartDefaultInsaragCp(kind, effectiveLevel);
         }
 
         function getExconStatusForCp(cpIdOrCode) {
             if (!cpIdOrCode) return null;
             const map = planningContext.checkpointStatuses || {};
             if (map[cpIdOrCode]) return map[cpIdOrCode];
+            const bare = stripInsaragPrefix(cpIdOrCode);
+            if (map[bare]) return map[bare];
+            if (map[`INSARAG-${bare}`]) return map[`INSARAG-${bare}`];
             const cp = findCheckpointByIdOrCode(cpIdOrCode);
             if (cp) {
                 if (cp.code && map[cp.code]) return map[cp.code];
+                if (cp.dbCode && map[cp.dbCode]) return map[cp.dbCode];
                 if (map[cp.id]) return map[cp.id];
             }
             return null;
         }
 
-        // Aggregált EXCON státusz több csatolt checkpointhoz:
-        // critical (piros) > in_progress (pulzáló sárga) > completed (zöld) > planned (szürke)
-        function getCombinedExconVisual(cpIds, localFallbackStatus = '') {
+        // Aggregált EXCON státusz több csatolt checkpointhoz
+        function getCombinedExconVisual(cpIds, localFallbackStatus = '', effectiveLevel = 'heavy') {
             if (localFallbackStatus === 'hazard') {
                 return { state: 'critical', themeClass: 'cp-excon-critical', dotHtml: '🔴', labelHu: 'Kritikus / NO GO' };
             }
+            const naConflict = hasAnyNaConflictForLevel(cpIds, effectiveLevel);
             const ranks = { critical: 4, in_progress: 3, completed: 2, planned: 1 };
             let bestState = localFallbackStatus === 'active'
                 ? 'in_progress'
@@ -1246,32 +1514,59 @@
                 }
             });
 
+            if (naConflict && bestState !== 'critical') {
+                return {
+                    state: 'na_warning',
+                    themeClass: 'cp-excon-critical',
+                    dotHtml: '⚠️',
+                    labelHu: `Nem alkalmazandó (N/A ${levelDisplayName(effectiveLevel)} szinten!)`,
+                    meta: bestMeta,
+                    naConflict: true
+                };
+            }
             if (bestState === 'critical') {
-                return { state: 'critical', themeClass: 'cp-excon-critical', dotHtml: '🔴', labelHu: 'Kritikus EXCON észrevétel', meta: bestMeta };
+                return { state: 'critical', themeClass: 'cp-excon-critical', dotHtml: '🔴', labelHu: 'Kritikus EXCON észrevétel', meta: bestMeta, naConflict };
             }
             if (bestState === 'in_progress') {
-                return { state: 'in_progress', themeClass: 'cp-excon-in-progress', dotHtml: '🟡', labelHu: 'Folyamatban lévő beavatkozás', meta: bestMeta };
+                return { state: 'in_progress', themeClass: 'cp-excon-in-progress', dotHtml: '🟡', labelHu: 'Folyamatban lévő beavatkozás', meta: bestMeta, naConflict };
             }
             if (bestState === 'completed') {
-                return { state: 'completed', themeClass: 'cp-excon-completed', dotHtml: '🟢', labelHu: 'Teljesített checkpoint', meta: bestMeta };
+                return { state: 'completed', themeClass: 'cp-excon-completed', dotHtml: '🟢', labelHu: 'Teljesített checkpoint', meta: bestMeta, naConflict };
             }
-            return { state: 'planned', themeClass: 'cp-excon-planned', dotHtml: '⚪', labelHu: 'Tervezett (nem megkezdett)', meta: bestMeta };
+            return { state: 'planned', themeClass: 'cp-excon-planned', dotHtml: '⚪', labelHu: 'Tervezett (nem megkezdett)', meta: bestMeta, naConflict };
         }
 
-        function formatCheckpointBadgeText(cpId, fallbackPrefix = '') {
+        // Mind látszik módhoz: "14.9.7 – Fémlemez átvágása (Heavy: 20 mm)" vagy N/A jelvény
+        function formatCheckpointWithLevelHtml(cpId, effectiveLevel = 'heavy') {
             const cp = findCheckpointByIdOrCode(cpId);
-            if (!cp) return fallbackPrefix || '[Nincs CP]';
+            if (!cp) return String(cpId || '[Nincs CP]');
             const code = cp.code || cp.id;
-            const shortTitle = (cp.titleHu || '').replace(/^[0-9.]+\s*/, '');
-            const trimmed = shortTitle.length > 28 ? shortTitle.slice(0, 26) + '…' : shortTitle;
-            return `${code} • ${trimmed}`;
+            const lvl = normalizeLevel(effectiveLevel);
+            const lvlName = levelDisplayName(lvl);
+            const spec = getCpSpecForLevel(code, lvl);
+            const shortTitle = (cp.titleHu || '').length > 30 ? cp.titleHu.slice(0, 28) + '…' : (cp.titleHu || '');
+            if (spec === 'N/A') {
+                return `<span class="font-extrabold text-amber-200">${code} – ${shortTitle}</span> <span class="px-1.5 py-0.2 rounded bg-rose-600 text-white font-extrabold text-[9px]">⚠️ N/A ${lvlName} szinten!</span>`;
+            }
+            const specPart = spec ? ` <span class="text-sky-200 font-bold">(${lvlName}: ${spec})</span>` : '';
+            return `<span class="font-extrabold">${code}</span> – ${shortTitle}${specPart}`;
         }
 
-        function formatMultiCheckpointLine(cpIds, fallbackText = '[Nincs CP]', source3dId = '') {
+        // Csak kódok módhoz: kompakt badge pl. "14.9.7" (vagy "14.9.7 +1")
+        function formatCompactCodesBadge(cpIds, fallbackShort = '', effectiveLevel = 'heavy') {
+            if (!cpIds || cpIds.length === 0) return fallbackShort;
+            const firstCp = findCheckpointByIdOrCode(cpIds[0]);
+            const code0 = firstCp ? (firstCp.code || firstCp.id) : stripInsaragPrefix(cpIds[0]);
+            const extra = cpIds.length > 1 ? ` +${cpIds.length - 1}` : '';
+            const naBadge = hasAnyNaConflictForLevel(cpIds, effectiveLevel) ? ' ⚠️N/A' : '';
+            return `${code0}${extra}${naBadge}`;
+        }
+
+        function formatMultiCheckpointLine(cpIds, fallbackText = '', source3dId = '', effectiveLevel = 'heavy') {
             if (!cpIds || cpIds.length === 0) return fallbackText;
-            const first = formatCheckpointBadgeText(cpIds[0]);
+            const first = formatCheckpointWithLevelHtml(cpIds[0], effectiveLevel);
             const extra = cpIds.length > 1 ? ` <span class="px-1 py-0.2 rounded bg-white/15 text-[9px] font-extrabold">+${cpIds.length - 1} CP</span>` : '';
-            const primaryCode = (findCheckpointByIdOrCode(cpIds[0])?.code) || cpIds[0];
+            const primaryCode = (findCheckpointByIdOrCode(cpIds[0])?.code) || stripInsaragPrefix(cpIds[0]);
             const safeCp = String(primaryCode).replace(/'/g, '');
             const safeSrc = String(source3dId || '').replace(/'/g, '');
             const jumpBtn = `<button type="button" class="cp-jump-btn" onpointerdown="event.stopPropagation(); window.requestTimelineJump('${safeCp}', '${safeSrc}')" title="Ugrás az idővonalon ehhez a checkpointhoz">⏱ Idővonal →</button>`;
@@ -1460,6 +1755,16 @@
             matVictimStripe = trackDisp(new THREE.MeshStandardMaterial({
                 color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.28, roughness: 0.35
             }));
+
+            matRebarSteel = trackDisp(new THREE.MeshStandardMaterial({
+                color: 0x9a3412, metalness: 0.78, roughness: 0.42
+            }));
+            matRopeCyan = trackDisp(new THREE.MeshStandardMaterial({
+                color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.35, roughness: 0.4
+            }));
+            matRopeAnchorYellow = trackDisp(new THREE.MeshStandardMaterial({
+                color: 0xfacc15, emissive: 0xa16207, emissiveIntensity: 0.25, metalness: 0.55, roughness: 0.35
+            }));
         }
 
         function disposeGroupGeometries(group) {
@@ -1530,7 +1835,7 @@
             const themeClass = div.dataset.themeClass || 'cp-theme-normal';
             if (insaragLabelMode === 'hidden') {
                 div.style.display = 'none';
-            } else if (insaragLabelMode === 'titles') {
+            } else if (insaragLabelMode === 'codes' || insaragLabelMode === 'titles') {
                 div.style.display = 'block';
                 div.className = `cp-label-3d cp-label-compact ${themeClass}`;
                 div.innerHTML = div.dataset.compactHtml || div.dataset.fullHtml || '';
@@ -1542,10 +1847,11 @@
         }
 
         window.setInsaragLabelMode = function(mode, silent = false) {
-            if (!['all', 'titles', 'hidden'].includes(mode)) mode = 'all';
+            if (mode === 'titles') mode = 'codes';
+            if (!['all', 'codes', 'hidden'].includes(mode)) mode = 'all';
             insaragLabelMode = mode;
 
-            ['all', 'titles', 'hidden'].forEach(m => {
+            ['all', 'codes', 'hidden'].forEach(m => {
                 const btn = document.getElementById(`lbl-mode-${m}`);
                 if (!btn) return;
                 btn.className = (m === mode)
@@ -1703,22 +2009,26 @@
             const g = meshGroup || winData.mesh;
             if (!g) return;
             const cps = normalizeCpIdsArray(winData);
-            const exconVis = getCombinedExconVisual(cps);
+            const lvlInfo = resolveElementEffectiveLevel('window', winData, contObj);
+            const effLvl = lvlInfo.effectiveLevel;
+            const exconVis = getCombinedExconVisual(cps, '', effLvl);
             let fullHtml = '';
             let compactHtml = '';
             let theme = cps.length > 0 ? exconVis.themeClass : 'cp-theme-window';
 
             if (winData.fillType === 'open_window') {
                 const cpPart = cps.length > 0
-                    ? `<div class="text-[9.5px] font-semibold mt-0.5">${exconVis.dotHtml} ${formatMultiCheckpointLine(cps, '', `win_${winData.id}`)}</div>`
+                    ? `<div class="text-[9.5px] font-semibold mt-0.5">${exconVis.dotHtml} ${formatMultiCheckpointLine(cps, '', `win_${winData.id}`, effLvl)}</div>`
                     : '';
-                fullHtml = `<div class="font-extrabold tracking-wide">🪟 ABLAK</div>${cpPart}`;
-                compactHtml = `<span class="font-extrabold">${cps.length > 0 ? exconVis.dotHtml + ' ' : ''}🪟 ABLAK</span>`;
+                fullHtml = `<div class="font-extrabold tracking-wide">🪟 ABLAK (${levelDisplayName(effLvl)})</div>${cpPart}`;
+                const codeBadge = formatCompactCodesBadge(cps, 'ABLAK', effLvl);
+                compactHtml = `<span class="font-extrabold">${cps.length > 0 ? exconVis.dotHtml + ' ' : ''}${codeBadge}</span>`;
             } else {
-                const cpTxt = formatMultiCheckpointLine(cps, 'Vasbeton áttörés', `win_${winData.id}`);
+                const cpTxt = formatMultiCheckpointLine(cps, `Vasbeton áttörés (${levelDisplayName(effLvl)}: 200 mm)`, `win_${winData.id}`, effLvl);
                 theme = cps.length > 0 ? exconVis.themeClass : 'cp-theme-concrete';
-                fullHtml = `<div class="font-extrabold text-amber-200">${exconVis.dotHtml} 🧱 BETON PANEL</div><div class="text-[9.5px] mt-0.5">${cpTxt}</div>`;
-                compactHtml = `<span class="font-extrabold">${exconVis.dotHtml} 🧱 BETON PANEL</span>`;
+                fullHtml = `<div class="font-extrabold text-amber-200">${exconVis.dotHtml} 🧱 BETON ABLAK</div><div class="text-[9.5px] mt-0.5">${cpTxt}</div>`;
+                const codeBadge = formatCompactCodesBadge(cps, '14.9.2', effLvl);
+                compactHtml = `<span class="font-extrabold">${exconVis.dotHtml} ${codeBadge}</span>`;
             }
             attachCss2DLabel(g, 0.72, fullHtml, compactHtml, theme, () => {
                 selectedContainerId = contObj.id;
@@ -1788,14 +2098,17 @@
             return {
                 shoring_zone: 'Megtámasztási zóna (Shoring)',
                 lifting_concrete: 'Emelendő betonelem',
-                wood_beam_30x30x100: 'Fagerenda 30×30×100',
+                wood_beam_30x30x100: 'Fagerenda (Keret-snap)',
                 breach_wall: '4-szekciós beton áttörőfal',
+                concrete_column: 'Betonoszlop / Gerenda (14.9.5)',
+                rope_vertical: 'Függőleges alpin pont (≥10 m)',
+                rope_highline: 'Átlós kötélpálya – Highline (Δh ≥10 m)',
                 deployment_point: 'Bevetési pont (Entry)',
                 marking_point: 'INSARAG Jelölőpont',
                 car: 'Személyautó',
-                i_beam: 'I-vasgerenda',
-                steel_plate: 'Vaslap 50×50',
-                concrete_block: 'Betontömb 50×50×200'
+                i_beam: 'I-vasgerenda (2×)',
+                steel_plate: 'Vaslap',
+                concrete_block: 'Betontömb'
             }[type] || type;
         }
 
@@ -1813,7 +2126,6 @@
             canvas.height = 512;
             const ctx = canvas.getContext('2d');
 
-            // Alap fehértábla / falfelület narancssárga INSARAG festéssel
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, 512, 512);
             ctx.strokeStyle = goMode === 'NOGO' ? '#ef4444' : '#fb923c';
@@ -1822,7 +2134,6 @@
 
             const paintColor = goMode === 'NOGO' ? '#f87171' : '#ff7a00';
 
-            // Felső sáv: Szektor azonosító + Veszélyek (Hazards)
             ctx.fillStyle = '#fde047';
             ctx.font = '800 32px Inter, Arial, sans-serif';
             ctx.textAlign = 'center';
@@ -1832,21 +2143,18 @@
             ctx.font = '700 24px Inter, Arial, sans-serif';
             ctx.fillText(`⚠ ${hazards.slice(0, 26)}`, 256, 88);
 
-            // Középső INSARAG négyzet / doboz (1x1m jelölés)
             const bx = 136, by = 132, bs = 240;
             ctx.strokeStyle = paintColor;
             ctx.lineWidth = 12;
             ctx.strokeRect(bx, by, bs, bs);
 
             if (goMode === 'NOGO') {
-                // Áthúzott X (NO GO)
                 ctx.beginPath();
                 ctx.moveTo(bx - 24, by - 24); ctx.lineTo(bx + bs + 24, by + bs + 24);
                 ctx.moveTo(bx + bs + 24, by - 24); ctx.lineTo(bx - 24, by + bs + 24);
                 ctx.stroke();
             }
 
-            // Belül: Csapatkód + GO/NO GO + dátum
             ctx.fillStyle = '#ffffff';
             ctx.font = '900 44px Inter, Arial, sans-serif';
             ctx.fillText(goMode === 'NOGO' ? 'NO GO' : 'GO', 256, 212);
@@ -1859,17 +2167,14 @@
             ctx.font = '700 24px Inter, Arial, sans-serif';
             ctx.fillText('INSARAG C&M', 256, 326);
 
-            // Bal oldal: Élő sérültek száma
             ctx.fillStyle = '#4ade80';
             ctx.font = '900 54px Inter, Arial, sans-serif';
             ctx.fillText(`L:${live}`, 68, 265);
 
-            // Jobb oldal: Elhunytak száma
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '900 54px Inter, Arial, sans-serif';
             ctx.fillText(`D:${dead}`, 444, 265);
 
-            // Alsó összegző sáv
             ctx.fillStyle = 'rgba(251, 146, 60, 0.18)';
             ctx.fillRect(24, 412, 464, 72);
             ctx.fillStyle = '#fed7aa';
@@ -1915,9 +2220,34 @@
             });
         }
 
+        function addCylinderBetweenPoints(parent, p1, p2, radius, mat) {
+            const dir = new THREE.Vector3().subVectors(p2, p1);
+            const len = dir.length();
+            if (len < 0.01) return null;
+            const geom = new THREE.CylinderGeometry(radius, radius, len, 10);
+            const mesh = new THREE.Mesh(geom, mat);
+            const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+            mesh.position.copy(mid);
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+            mesh.castShadow = true;
+            parent.add(mesh);
+            return mesh;
+        }
+
+        function buildRescueLitterMesh(parent, x, y, z, rotX = 0) {
+            const basket = new THREE.Group();
+            addBoxWithEdges(basket, 0.58, 0.16, 1.92, matOrangeLug, 0, 0, 0);
+            addBoxWithEdges(basket, 0.50, 0.05, 1.82, matDarkSteel, 0, -0.05, 0);
+            basket.position.set(x, y, z);
+            basket.rotation.x = rotX;
+            parent.add(basket);
+            return basket;
+        }
+
         function buildObstacleMesh(contObj, obs, isGhost = false) {
             const g = new THREE.Group();
             const type = obs.type;
+            const effLvl = resolveElementEffectiveLevel('obstacle', obs, contObj).effectiveLevel;
 
             if (type === 'shoring_zone') {
                 const zw = 1.80, zd = 1.60, zh = 2.15;
@@ -1938,7 +2268,10 @@
                 g.add(braceLines);
 
             } else if (type === 'lifting_concrete') {
-                const bw = 1.50, bh = 0.48, bd = 1.90;
+                const isHeavy = effLvl === 'heavy';
+                const bw = isHeavy ? 1.55 : 1.32;
+                const bh = isHeavy ? 0.52 : 0.36;
+                const bd = isHeavy ? 1.95 : 1.65;
                 const underClearance = 0.26;
                 addBoxWithEdges(g, 0.22, underClearance, 0.28, matDarkSteel, -bw / 2 + 0.14, underClearance / 2, -bd / 2 + 0.20);
                 addBoxWithEdges(g, 0.22, underClearance, 0.28, matDarkSteel,  bw / 2 - 0.14, underClearance / 2,  bd / 2 - 0.20);
@@ -1946,7 +2279,7 @@
                 blockMesh.userData.isLiftingSlab = true;
 
                 const topY = underClearance + bh;
-                [[-0.55, -0.70], [0.55, -0.70], [-0.55, 0.70], [0.55, 0.70]].forEach(([lx, lz]) => {
+                [[-0.50, -0.62], [0.50, -0.62], [-0.50, 0.62], [0.50, 0.62]].forEach(([lx, lz]) => {
                     const lug = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 10, 18, Math.PI), matOrangeLug);
                     lug.position.set(lx, topY, lz);
                     g.add(lug);
@@ -1961,7 +2294,9 @@
                 });
 
             } else if (type === 'wood_beam_30x30x100') {
-                addBoxWithEdges(g, 0.30, 0.30, 1.00, matWoodBeam, 0, 0, 0);
+                // Light: 200 mm, Medium/Heavy: 300 mm szelvény
+                const sec = effLvl === 'light' ? 0.20 : 0.30;
+                addBoxWithEdges(g, sec, sec, 1.00, matWoodBeam, 0, 0, 0);
 
             } else if (type === 'breach_wall') {
                 const outerT = 0.08, innerT = 0.06, depth = 0.20;
@@ -1983,6 +2318,76 @@
                     addBoxWithEdges(g, 0.885, 0.885, 0.195, slots[i] === 'nogo' ? nogoMats : matConcrete, coords[i][0], coords[i][1], 0);
                 }
 
+            } else if (type === 'concrete_column') {
+                // 14.9.5 Vasbeton oszlop / gerenda átvágása: Medium 300mm (Ø12mm vas) | Heavy 450mm (Ø18mm vas)
+                const colW = effLvl === 'medium' ? 0.30 : 0.45;
+                const colH = 1.85;
+                const rebarR = effLvl === 'medium' ? 0.010 : 0.015;
+                addBoxWithEdges(g, colW + 0.18, 0.06, colW + 0.18, matDarkSteel, 0, 0.03, 0);
+                addBoxWithEdges(g, colW, colH, colW, matConcrete, 0, 0.06 + colH / 2, 0);
+                // Vágási zóna jelölő sáv középen
+                addBoxWithEdges(g, colW + 0.016, 0.09, colW + 0.016, matEntryBeacon, 0, 0.95, 0);
+                // Kiálló betonacél szálak felül (Ø12mm / Ø18mm vizuális jelzés)
+                const off = colW * 0.32;
+                [[-off, -off], [off, -off], [-off, off], [off, off]].forEach(([rx, rz]) => {
+                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(rebarR, rebarR, 0.28, 8), matRebarSteel);
+                    rod.position.set(rx, 0.06 + colH + 0.14, rz);
+                    g.add(rod);
+                });
+
+            } else if (type === 'rope_vertical') {
+                // 14.12.2 Függőleges alpin kiemelés és süllyesztés (min. 10 m)
+                const hM = Math.max(10, Number(obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                const footSpread = 1.05;
+                const headPt = new THREE.Vector3(0, hM, 0);
+                [
+                    new THREE.Vector3(-footSpread, 0, -footSpread * 0.8),
+                    new THREE.Vector3( footSpread, 0, -footSpread * 0.8),
+                    new THREE.Vector3(0, 0, footSpread)
+                ].forEach(fp => {
+                    addCylinderBetweenPoints(g, fp, headPt, 0.045, matDarkSteel);
+                    addBoxWithEdges(g, 0.24, 0.05, 0.24, matRopeAnchorYellow, fp.x, 0.025, fp.z);
+                });
+                // Felső csigafej + horgonypont (10m+)
+                const headRing = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 16), matRopeAnchorYellow);
+                headRing.position.copy(headPt);
+                g.add(headRing);
+
+                // Fő- és biztosítókötél (kettős kötéltechnika) + mentőhordágy
+                addCylinderBetweenPoints(g, new THREE.Vector3(-0.08, 0.1, 0), new THREE.Vector3(-0.08, hM, 0), 0.014, matRopeCyan);
+                addCylinderBetweenPoints(g, new THREE.Vector3( 0.08, 0.1, 0), new THREE.Vector3( 0.08, hM, 0), 0.014, matRopeAnchorYellow);
+                buildRescueLitterMesh(g, 0, Math.min(4.2, hM * 0.38), 0, 0);
+
+            } else if (type === 'rope_highline') {
+                // 14.12.3 Átlós kötélpálya / Highline (min. 10 m szintkülönbség magas és mély pont között)
+                const hM = Math.max(10, Number(obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                const spanZ = 8.40;
+                const highTop = new THREE.Vector3(0, hM, -spanZ / 2);
+                const lowAnch = new THREE.Vector3(0, 0.75, spanZ / 2);
+
+                // Magasponti toronybak
+                addCylinderBetweenPoints(g, new THREE.Vector3(-0.85, 0, -spanZ / 2 - 0.5), highTop, 0.05, matDarkSteel);
+                addCylinderBetweenPoints(g, new THREE.Vector3( 0.85, 0, -spanZ / 2 - 0.5), highTop, 0.05, matDarkSteel);
+                addCylinderBetweenPoints(g, new THREE.Vector3(0, 0, -spanZ / 2 + 0.7), highTop, 0.045, matDarkSteel);
+                const highCap = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), matRopeAnchorYellow);
+                highCap.position.copy(highTop);
+                g.add(highCap);
+
+                // Mélyponti feszítő A-bak
+                addCylinderBetweenPoints(g, new THREE.Vector3(-0.55, 0, spanZ / 2 + 0.25), lowAnch, 0.045, matDarkSteel);
+                addCylinderBetweenPoints(g, new THREE.Vector3( 0.55, 0, spanZ / 2 + 0.25), lowAnch, 0.045, matDarkSteel);
+                const lowCap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), matRopeAnchorYellow);
+                lowCap.position.copy(lowAnch);
+                g.add(lowCap);
+
+                // Feszített iker-főkötélpálya (Highline) + futómacskán függő mentőhordágy
+                addCylinderBetweenPoints(g, highTop.clone().add(new THREE.Vector3(-0.07, 0, 0)), lowAnch.clone().add(new THREE.Vector3(-0.07, 0, 0)), 0.016, matRopeCyan);
+                addCylinderBetweenPoints(g, highTop.clone().add(new THREE.Vector3( 0.07, 0, 0)), lowAnch.clone().add(new THREE.Vector3( 0.07, 0, 0)), 0.014, matRopeAnchorYellow);
+
+                const midPt = new THREE.Vector3().addVectors(highTop, lowAnch).multiplyScalar(0.5);
+                addCylinderBetweenPoints(g, midPt, midPt.clone().add(new THREE.Vector3(0, -0.55, 0)), 0.015, matRopeAnchorYellow);
+                buildRescueLitterMesh(g, midPt.x, midPt.y - 0.65, midPt.z, 0.12);
+
             } else if (type === 'deployment_point') {
                 const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.05, 24), matEntryBeacon);
                 baseRing.position.set(0, 0.025, 0);
@@ -1996,7 +2401,6 @@
                 g.add(baseRing, pole, flag, arrowCone);
 
             } else if (type === 'marking_point') {
-                // INSARAG Jelölőpont (Marking Point): állványos / fali 1.0×1.0m épületjelölő tábla
                 const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.85, 10), matDarkSteel);
                 postL.position.set(-0.46, 0.925, 0);
                 const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.85, 10), matDarkSteel);
@@ -2030,11 +2434,34 @@
                 });
 
             } else if (type === 'i_beam') {
-                addBoxWithEdges(g, 0.20, 0.018, 1.00, matSteelPlate, 0,  0.091, 0);
-                addBoxWithEdges(g, 0.20, 0.018, 1.00, matSteelPlate, 0, -0.091, 0);
-                addBoxWithEdges(g, 0.014, 0.164, 1.00, matSteelPlate, 0, 0, 0);
+                // 14.9.8 Szerkezeti acélgerenda (2 db I/H-tartó: Medium 127×76 mm, Heavy 260×102 mm)
+                const bH = effLvl === 'medium' ? 0.13 : 0.26;
+                const bW = effLvl === 'medium' ? 0.08 : 0.11;
+                const flT = effLvl === 'medium' ? 0.012 : 0.018;
+                const webT = effLvl === 'medium' ? 0.009 : 0.014;
+                [-0.26, 0.26].forEach((bx, idx) => {
+                    const cy = bH / 2 + 0.08;
+                    addBoxWithEdges(g, bW, flT, 1.35, matSteelPlate, bx, cy + bH / 2 - flT / 2, 0);
+                    addBoxWithEdges(g, bW, flT, 1.35, matSteelPlate, bx, cy - bH / 2 + flT / 2, 0);
+                    addBoxWithEdges(g, webT, bH - 2 * flT, 1.35, matSteelPlate, bx, cy, 0);
+                    // Vágási sík jelölés (>45° átlós az 1. gerendán, vízszintes a 2. gerendán)
+                    const cutMarker = new THREE.Mesh(new THREE.BoxGeometry(bW + 0.03, bH + 0.03, 0.025), matOrangeLug);
+                    cutMarker.position.set(bx, cy, idx === 0 ? -0.15 : 0.15);
+                    if (idx === 0) cutMarker.rotation.x = Math.PI / 3.4;
+                    g.add(cutMarker);
+                });
+                addBoxWithEdges(g, 0.85, 0.08, 0.18, matDarkSteel, 0, 0.04, -0.52);
+                addBoxWithEdges(g, 0.85, 0.08, 0.18, matDarkSteel, 0, 0.04,  0.52);
+
             } else if (type === 'steel_plate') {
-                addBoxWithEdges(g, 0.50, 0.02, 0.50, matSteelPlate, 0, 0.01, 0);
+                // 14.9.7 Fémlemez átvágása: Light 3 mm, Medium 10 mm, Heavy 20 mm
+                const pThick = effLvl === 'light' ? 0.012 : (effLvl === 'medium' ? 0.022 : 0.038);
+                addBoxWithEdges(g, 0.84, 0.05, 0.26, matDarkSteel, 0, 0.025, 0);
+                addBoxWithEdges(g, 0.76, 0.76, pThick, matSteelPlate, 0, 0.43, 0);
+                const cutLine = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, pThick + 0.01), matOrangeLug);
+                cutLine.position.set(0, 0.43, 0);
+                g.add(cutLine);
+
             } else {
                 addBoxWithEdges(g, 0.50, 0.50, 2.00, matConcrete, 0, 0.25, 0);
             }
@@ -2064,15 +2491,26 @@
             return g;
         }
 
-        function obstacleLabelYOffset(type) {
+        function obstacleLabelYOffset(type, obs) {
             if (type === 'shoring_zone') return 2.30;
             if (type === 'lifting_concrete') return 1.38;
             if (type === 'breach_wall') return 1.18;
+            if (type === 'concrete_column') return 2.25;
+            if (type === 'rope_vertical') {
+                const h = Math.max(10, Number(obs && obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                return Math.min(h + 0.55, 10.6);
+            }
+            if (type === 'rope_highline') {
+                const h = Math.max(10, Number(obs && obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                return Math.min(h * 0.58 + 0.6, 6.8);
+            }
             if (type === 'deployment_point') return 1.72;
             if (type === 'marking_point') return 1.95;
-            if (type === 'wood_beam_30x30x100') return 0.32;
+            if (type === 'wood_beam_30x30x100') return 0.34;
+            if (type === 'i_beam') return 0.62;
+            if (type === 'steel_plate') return 0.96;
             if (type === 'car') return 1.62;
-            return 0.65;
+            return 0.68;
         }
 
         function obstacleShortHeader(type, customLabel) {
@@ -2081,6 +2519,9 @@
                 lifting_concrete: '🏗️',
                 wood_beam_30x30x100: '🪵',
                 breach_wall: '🧱',
+                concrete_column: '🏛️',
+                rope_vertical: '🧗',
+                rope_highline: '🚡',
                 deployment_point: '🚩',
                 marking_point: '🔶',
                 car: '🚗',
@@ -2091,13 +2532,6 @@
             if (customLabel && customLabel.trim()) {
                 return `${icon} ${customLabel.trim()}`;
             }
-            if (type === 'shoring_zone') return '🚧 DÚCOLÁSI ZÓNA';
-            if (type === 'lifting_concrete') return '🏗️ EMELENDŐ BETON';
-            if (type === 'wood_beam_30x30x100') return '🪵 FAGERENDA (30×30×100)';
-            if (type === 'breach_wall') return '🧱 ÁTTÖRŐFAL (4 szekció)';
-            if (type === 'deployment_point') return '🚩 BEVETÉSI PONT';
-            if (type === 'marking_point') return '🔶 INSARAG JELÖLŐPONT';
-            if (type === 'car') return '🚗 SZEMÉLYAUTÓ';
             return `${icon} ${defaultObstacleDisplayName(type)}`;
         }
 
@@ -2105,7 +2539,19 @@
             const g = meshGroup || obs.mesh;
             if (!g) return;
             const cps = normalizeCpIdsArray(obs);
-            const isCoreObstacle = ['shoring_zone', 'lifting_concrete', 'wood_beam_30x30x100', 'breach_wall', 'deployment_point', 'marking_point'].includes(obs.type);
+            const isCoreObstacle = [
+                'shoring_zone',
+                'lifting_concrete',
+                'wood_beam_30x30x100',
+                'breach_wall',
+                'concrete_column',
+                'rope_vertical',
+                'rope_highline',
+                'i_beam',
+                'steel_plate',
+                'deployment_point',
+                'marking_point'
+            ].includes(obs.type);
             if (!isCoreObstacle && cps.length === 0 && !(obs.label && obs.label.trim())) {
                 const existing = g.children.filter(c => c.isCSS2DObject);
                 existing.forEach(old => {
@@ -2115,35 +2561,45 @@
                 return;
             }
 
+            const lvlInfo = resolveElementEffectiveLevel('obstacle', obs, contObj);
+            const effLvl = lvlInfo.effectiveLevel;
             const timeSuffix = findTimelineLabel(obs.linkedTimelineEventId);
             const hdr = obstacleShortHeader(obs.type, obs.label);
-            const exconVis = getCombinedExconVisual(cps, obs.status);
+            const exconVis = getCombinedExconVisual(cps, obs.status, effLvl);
 
-            let markingSub = '';
+            let extraSub = '';
             if (obs.type === 'marking_point' && obs.markingData) {
                 const md = obs.markingData;
-                markingSub = `<div class="text-[9.5px] text-amber-200 font-semibold">Szektor: ${md.sectorId || 'C-1'} • Élő:${md.liveVictims ?? 0} / Elhunyt:${md.deadVictims ?? 0} • ${md.hazards || 'OK'}</div>`;
+                extraSub = `<div class="text-[9.5px] text-amber-200 font-semibold">Szektor: ${escHtml(md.sectorId || 'C-1')} • Élő:${md.liveVictims ?? 0} / Elhunyt:${md.deadVictims ?? 0} • ${escHtml(md.hazards || 'OK')}</div>`;
+            } else if (obs.type === 'i_beam') {
+                const to = obs.technicalOptions || {};
+                const dirTxt = to.cutDirection === 'diagonal' ? '>45° átlós' : (to.cutDirection === 'horizontal' ? 'Vízszintes' : '>45° + Vízszintes (2×)');
+                const hotTxt = to.hotCut !== false ? ' • 🔥 Forró vágás' : '';
+                extraSub = `<div class="text-[9px] text-sky-200 font-semibold">${dirTxt}${hotTxt}</div>`;
+            } else if (obs.type === 'rope_vertical' || obs.type === 'rope_highline') {
+                const h = Math.max(10, Number(obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                const secLbl = lvlInfo.secondaryCont ? ` → ${escHtml(lvlInfo.secondaryCont.label)}` : '';
+                extraSub = `<div class="text-[9px] text-cyan-200 font-semibold">${obs.type === 'rope_highline' ? 'Δh' : 'h'} = ${h.toFixed(1)} m${secLbl}</div>`;
             }
 
-            if (obs.type === 'deployment_point' && cps.length === 0) {
-                const warnFull = `<div class="font-extrabold">[!] INSARAG CP kijelölésre vár</div><div class="text-[9.5px] opacity-90">${hdr} – kattints a kiválasztáshoz!</div>`;
-                const warnCompact = `<span class="font-extrabold">[!] ${hdr}</span>`;
-                attachCss2DLabel(g, obstacleLabelYOffset(obs.type), warnFull, warnCompact, 'cp-excon-critical', () => {
-                    selectedContainerId = contObj.id;
-                    selectedObstacleId = obs.id;
-                    setInspectorMode('obstacle');
-                });
-                return;
-            }
+            const cpLine = cps.length > 0
+                ? `<div class="mt-0.5">${formatMultiCheckpointLine(cps, '', obs.id, effLvl)}</div>`
+                : (obs.type === 'deployment_point' || obs.type === 'marking_point'
+                    ? `<div class="text-[9px] opacity-85">Szint: ${levelDisplayName(effLvl)}</div>`
+                    : `<div class="text-[9px] text-amber-200">CP nincs csatolva (${levelDisplayName(effLvl)})</div>`);
 
-            const cpLine = formatMultiCheckpointLine(cps, 'CP kijelölésre vár', obs.id);
             const noteLine = (exconVis.meta && exconVis.meta.note && exconVis.state === 'critical')
-                ? `<div class="text-[9px] text-rose-200 font-bold">⚠ EXCON: ${String(exconVis.meta.note).slice(0, 38)}</div>`
+                ? `<div class="text-[9px] text-rose-200 font-bold">⚠ EXCON: ${escHtml(String(exconVis.meta.note).slice(0, 42))}</div>`
                 : '';
-            const fullHtml = `<div class="text-[9.5px] font-extrabold flex items-center gap-1"><span>${exconVis.dotHtml}</span><span>${hdr}${timeSuffix}</span></div>${markingSub}<div>${cpLine}</div>${noteLine}`;
-            const compactHtml = `<span class="font-extrabold">${exconVis.dotHtml} ${hdr}</span>`;
 
-            attachCss2DLabel(g, obstacleLabelYOffset(obs.type), fullHtml, compactHtml, exconVis.themeClass, () => {
+            const fullHtml = `<div class="text-[9.5px] font-extrabold flex items-center gap-1"><span>${exconVis.dotHtml}</span><span>${escHtml(hdr)}${escHtml(timeSuffix)}</span></div>${extraSub}${cpLine}${noteLine}`;
+            const fallbackShort = obs.type === 'deployment_point'
+                ? (obs.label || 'ENTRY')
+                : (obs.type === 'marking_point' ? (obs.markingData?.sectorId || 'MARK') : hdr);
+            const compactCode = formatCompactCodesBadge(cps, fallbackShort, effLvl);
+            const compactHtml = `<span class="font-extrabold">${exconVis.dotHtml} ${escHtml(compactCode)}</span>`;
+
+            attachCss2DLabel(g, obstacleLabelYOffset(obs.type, obs), fullHtml, compactHtml, exconVis.themeClass, () => {
                 selectedContainerId = contObj.id;
                 selectedObstacleId = obs.id;
                 setInspectorMode('obstacle');
@@ -2483,7 +2939,9 @@
             const title = placement.title || rec.title || 'Sérült bábu';
             const triage = placement.triage || rec.triage || 'red';
             const assignedTeam = placement.assignedTeam ?? rec.assignedTeam ?? '';
+            const liveSim = Boolean(placement.live_simulated ?? placement.liveSimulated ?? rec.liveSimulated);
             const cps = normalizeCpIdsArray(placement);
+            const effLvl = contObj ? normalizeLevel(contObj.classification_level) : 'heavy';
 
             const g = buildCasualtyMannequinMesh(triage, placement.pose || 'lying', false);
             const lp = placement.localPosition || [0, SOLID_FLOOR_TOP_Y, 0];
@@ -2491,15 +2949,17 @@
             g.rotation.set(0, THREE.MathUtils.degToRad(placement.rotationY || 0), 0);
 
             const triageTheme = cps.length > 0
-                ? getCombinedExconVisual(cps).themeClass
+                ? getCombinedExconVisual(cps, '', effLvl).themeClass
                 : `cp-theme-casualty-${triage}`;
             const timePart = rec.plannedTimeLabel ? ` • ${rec.plannedTimeLabel}` : '';
-            const teamPart = assignedTeam ? `<div class="text-[9px] opacity-90">👥 ${assignedTeam}</div>` : '';
+            const liveBadge = liveSim ? ` <span class="px-1 py-0.2 rounded bg-cyan-500/30 text-cyan-200 text-[8.5px] font-extrabold">Élő imitátor</span>` : '';
+            const teamPart = assignedTeam ? `<div class="text-[9px] opacity-90">👥 ${escHtml(assignedTeam)}</div>` : '';
             const cpPart = cps.length > 0
-                ? `<div class="text-[9px] mt-0.5">${formatMultiCheckpointLine(cps, '', '')}</div>`
+                ? `<div class="text-[9px] mt-0.5">${formatMultiCheckpointLine(cps, '', '', effLvl)}</div>`
                 : '';
-            const fullHtml = `<div class="font-extrabold">🚑 ${code} – ${title}${timePart}</div>${teamPart}${cpPart}`;
-            const compactHtml = `<span class="font-extrabold">🚑 ${code}</span>`;
+            const fullHtml = `<div class="font-extrabold">🚑 ${escHtml(code)} – ${escHtml(title)}${escHtml(timePart)}${liveBadge}</div>${teamPart}${cpPart}`;
+            const compactCode = cps.length > 0 ? `${code} • ${formatCompactCodesBadge(cps, '', effLvl)}` : code;
+            const compactHtml = `<span class="font-extrabold">🚑 ${escHtml(compactCode)}</span>`;
 
             attachCss2DLabel(g, placement.pose === 'sitting' ? 0.92 : 0.36, fullHtml, compactHtml, triageTheme, () => {
                 selectedContainerId = contObj.id;
@@ -2653,7 +3113,6 @@
             ];
 
             let placement = casualtyPlacements.find(p => p.casualtyId === rec.casualtyId);
-            const smartCasualtyCp = resolveSmartDefaultInsaragCp('casualty');
             if (placement) {
                 if (placement.mesh && placement.mesh.parent) {
                     placement.mesh.parent.remove(placement.mesh);
@@ -2669,16 +3128,15 @@
                 placement.injuryType = placement.injuryType ?? rec.injuryType ?? '';
                 placement.triage = placement.triage || rec.triage || 'red';
                 placement.assignedTeam = placement.assignedTeam ?? rec.assignedTeam ?? '';
+                placement.live_simulated = Boolean(placement.live_simulated ?? placement.liveSimulated ?? rec.liveSimulated);
                 const existingCps = normalizeCpIdsArray(placement);
                 placement.checkpoint_ids = existingCps.length > 0
                     ? existingCps
-                    : (Array.isArray(rec.checkpointIds) && rec.checkpointIds.length > 0
-                        ? rec.checkpointIds.slice()
-                        : (smartCasualtyCp ? [smartCasualtyCp] : []));
+                    : (Array.isArray(rec.checkpointIds) ? rec.checkpointIds.map(canonicalCpId).filter(Boolean) : []);
             } else {
-                const initCps = (Array.isArray(rec.checkpointIds) && rec.checkpointIds.length > 0)
-                    ? rec.checkpointIds.slice()
-                    : (smartCasualtyCp ? [smartCasualtyCp] : []);
+                const initCps = Array.isArray(rec.checkpointIds)
+                    ? rec.checkpointIds.map(canonicalCpId).filter(Boolean)
+                    : [];
                 placement = {
                     casualtyId: rec.casualtyId,
                     code: rec.code,
@@ -2686,6 +3144,7 @@
                     injuryType: rec.injuryType || '',
                     triage: rec.triage || 'red',
                     assignedTeam: rec.assignedTeam || '',
+                    live_simulated: Boolean(rec.liveSimulated),
                     checkpoint_ids: initCps,
                     placed: true,
                     containerId: contObj.id,
@@ -2832,18 +3291,22 @@
             const title = placement.title || rec.title || 'Sérült bábu';
             const triage = placement.triage || rec.triage || 'red';
             const assignedTeam = placement.assignedTeam ?? rec.assignedTeam ?? '';
+            const liveSim = Boolean(placement.live_simulated ?? placement.liveSimulated ?? rec.liveSimulated);
             const cps = normalizeCpIdsArray(placement);
+            const effLvl = contObj ? normalizeLevel(contObj.classification_level) : 'heavy';
 
             const triageTheme = cps.length > 0
-                ? getCombinedExconVisual(cps).themeClass
+                ? getCombinedExconVisual(cps, '', effLvl).themeClass
                 : `cp-theme-casualty-${triage}`;
             const timePart = rec.plannedTimeLabel ? ` • ${rec.plannedTimeLabel}` : '';
-            const teamPart = assignedTeam ? `<div class="text-[9px] opacity-90">👥 ${assignedTeam}</div>` : '';
+            const liveBadge = liveSim ? ` <span class="px-1 py-0.2 rounded bg-cyan-500/30 text-cyan-200 text-[8.5px] font-extrabold">Élő imitátor</span>` : '';
+            const teamPart = assignedTeam ? `<div class="text-[9px] opacity-90">👥 ${escHtml(assignedTeam)}</div>` : '';
             const cpPart = cps.length > 0
-                ? `<div class="text-[9px] mt-0.5">${formatMultiCheckpointLine(cps, '', '')}</div>`
+                ? `<div class="text-[9px] mt-0.5">${formatMultiCheckpointLine(cps, '', '', effLvl)}</div>`
                 : '';
-            const fullHtml = `<div class="font-extrabold">🚑 ${code} – ${title}${timePart}</div>${teamPart}${cpPart}`;
-            const compactHtml = `<span class="font-extrabold">🚑 ${code}</span>`;
+            const fullHtml = `<div class="font-extrabold">🚑 ${escHtml(code)} – ${escHtml(title)}${escHtml(timePart)}${liveBadge}</div>${teamPart}${cpPart}`;
+            const compactCode = cps.length > 0 ? `${code} • ${formatCompactCodesBadge(cps, '', effLvl)}` : code;
+            const compactHtml = `<span class="font-extrabold">🚑 ${escHtml(compactCode)}</span>`;
 
             attachCss2DLabel(placement.mesh, placement.pose === 'sitting' ? 0.92 : 0.36, fullHtml, compactHtml, triageTheme, () => {
                 selectedContainerId = contObj.id;
@@ -2863,6 +3326,7 @@
             const injVal = (document.getElementById('casualty-injury-input')?.value || '').trim();
             const triageVal = document.getElementById('casualty-triage-select')?.value || 'red';
             const teamVal = (document.getElementById('casualty-team-input')?.value || '').trim();
+            const liveSimVal = Boolean(document.getElementById('casualty-live-sim-checkbox')?.checked);
 
             const prevTriage = p.triage;
             p.code = codeVal || 'S-01';
@@ -2870,6 +3334,7 @@
             p.injuryType = injVal;
             p.triage = triageVal;
             p.assignedTeam = teamVal;
+            p.live_simulated = liveSimVal;
 
             const rec = getCasualtyRecord(p.casualtyId);
             if (rec) {
@@ -2878,6 +3343,7 @@
                 rec.injuryType = p.injuryType;
                 rec.triage = p.triage;
                 rec.assignedTeam = p.assignedTeam;
+                rec.liveSimulated = p.live_simulated;
             }
 
             syncPlacementFromMesh(p);
@@ -2919,7 +3385,7 @@
         };
 
         // ============================================================================
-        // 9. MŰVELETEK: KONTÉNEREK, ABLAKOK, AKADÁLYOK, CP ÉS TRANSZFORMÁCIÓK
+        // 9. MŰVELETEK: KONTÉNEREK, SZINTÖRÖKLÉS, ABLAKOK, AKADÁLYOK ÉS ALPIN PONTOK
         // ============================================================================
         function getSelectedContainer() {
             return containersState.find(c => c.id === selectedContainerId) || containersState[0] || null;
@@ -2929,12 +3395,64 @@
             setInspectorMode('container');
         };
 
+        function rebuildObstacleMeshInPlace(obs) {
+            const cont = containersState.find(c => c.id === obs.containerId);
+            if (!cont) return;
+            syncObstacleModelFromMesh(obs);
+            if (transformControls) transformControls.detach();
+            if (obs.mesh && obs.mesh.parent) {
+                obs.mesh.parent.remove(obs.mesh);
+                disposeGroupGeometries(obs.mesh);
+            }
+            obs.mesh = buildObstacleMesh(cont, obs);
+            cont.obstaclesGroup.add(obs.mesh);
+        }
+
+        window.setContainerClassificationLevel = function(newLevel) {
+            const cont = getSelectedContainer();
+            if (!cont) return;
+            const lvl = normalizeLevel(newLevel);
+            cont.classification_level = lvl;
+
+            // Minden érintett elem 3D modellje és címkéje azonnal örökli az új műszaki paramétereket
+            const levelSensitiveTypes = new Set(['concrete_column', 'wood_beam_30x30x100', 'i_beam', 'steel_plate', 'lifting_concrete']);
+            obstaclesState.forEach(obs => {
+                if (obs.containerId === cont.id || obs.secondaryContainerId === cont.id) {
+                    if (levelSensitiveTypes.has(obs.type)) {
+                        rebuildObstacleMeshInPlace(obs);
+                    } else {
+                        const obsCont = containersState.find(c => c.id === obs.containerId);
+                        if (obsCont) refreshObstacleLabel(obsCont, obs);
+                    }
+                }
+            });
+
+            refreshAll3DLabels();
+            refreshInspectorUI();
+            queueSceneSave(true);
+            showToast(`${cont.label} szintje: ${levelDisplayName(lvl)} (elemek frissítve)`);
+        };
+
+        window.setActiveElementLevelOverride = function(val) {
+            const binding = getActiveCheckpointBindingTarget();
+            if (!binding || (binding.kind !== 'obstacle' && binding.kind !== 'window')) return;
+            binding.obj.level_override = parseOptionalLevel(val);
+            if (binding.kind === 'obstacle') {
+                rebuildObstacleMeshInPlace(binding.obj);
+            } else {
+                refreshWindowLabel(binding.cont, binding.obj);
+            }
+            refreshInspectorUI();
+            queueSceneSave(true);
+        };
+
         window.addContainerFrame = function(customSpec = null, silent = false) {
             const idx = containersState.length + 1;
             const spec = customSpec || {};
             const id = spec.id || uid('cont');
             const label = spec.label || `WS-${idx} Konténer`;
             const color = spec.color || DEFAULT_COLORS[(idx - 1) % DEFAULT_COLORS.length];
+            const classLvl = normalizeLevel(spec.classification_level || spec.classificationLevel || 'heavy');
             const built = build40ftSolidFloorContainer(id, color);
 
             if (Array.isArray(spec.position) && spec.position.length === 3) {
@@ -2953,6 +3471,7 @@
                 id,
                 label,
                 color,
+                classification_level: classLvl,
                 group: built.group,
                 frameMat: built.frameMat,
                 floorPlateMesh: built.floorPlateMesh,
@@ -2965,9 +3484,11 @@
 
             if (Array.isArray(spec.windows)) {
                 spec.windows.forEach(w => {
+                    const wOverride = parseOptionalLevel(w.level_override || w.levelOverride);
+                    const effLvl = wOverride || classLvl;
                     const initCps = normalizeCpIdsArray(w);
                     if (initCps.length === 0 && w.fillType === 'concrete_panel') {
-                        const defCp = resolveSmartDefaultInsaragCp('concrete_panel');
+                        const defCp = resolveSmartDefaultInsaragCp('concrete_panel', effLvl);
                         if (defCp) initCps.push(defCp);
                     }
                     const winObj = {
@@ -2975,6 +3496,7 @@
                         side: w.side || 'right',
                         offsetAlongWall: Number(w.offsetAlongWall) || 0,
                         fillType: w.fillType || 'open_window',
+                        level_override: wOverride,
                         insaragCheckpointId: initCps[0] || null,
                         checkpoint_ids: initCps,
                         mesh: null
@@ -2989,7 +3511,7 @@
             if (!silent) {
                 setInspectorMode('container');
                 queueSceneSave();
-                showToast(`${label} hozzáadva`);
+                showToast(`${label} (${levelDisplayName(classLvl)}) hozzáadva`);
             }
             updateFooterStats();
             return contObj;
@@ -3013,6 +3535,7 @@
                 side: w.side,
                 offsetAlongWall: w.offsetAlongWall,
                 fillType: w.fillType,
+                level_override: w.level_override || undefined,
                 insaragCheckpointId: w.insaragCheckpointId,
                 checkpoint_ids: normalizeCpIdsArray(w)
             }));
@@ -3021,6 +3544,7 @@
                 position: [Number(np.x.toFixed(3)), Number(np.y.toFixed(3)), Number(np.z.toFixed(3))],
                 rotationY: rotY,
                 color: ref.color,
+                classification_level: ref.classification_level || 'heavy',
                 windows: clonedWindows
             }, true);
 
@@ -3031,12 +3555,14 @@
                     label: ro.label,
                     color: ro.color,
                     status: ro.status,
+                    level_override: ro.level_override || undefined,
                     dimensions: ro.dimensions ? ro.dimensions.slice() : undefined,
                     localPosition: ro.localPosition.slice(),
                     rotationY: ro.rotationY,
                     insaragCheckpointId: ro.insaragCheckpointId,
                     checkpoint_ids: normalizeCpIdsArray(ro),
                     markingData: ro.markingData ? JSON.parse(JSON.stringify(ro.markingData)) : undefined,
+                    technicalOptions: ro.technicalOptions ? JSON.parse(JSON.stringify(ro.technicalOptions)) : undefined,
                     slots: ro.slots ? ro.slots.slice() : undefined
                 }, true);
             });
@@ -3044,7 +3570,7 @@
             selectedContainerId = created.id;
             setInspectorMode('container');
             queueSceneSave();
-            showToast(`${created.label} felépítve`);
+            showToast(`${created.label} (${levelDisplayName(created.classification_level)}) felépítve`);
         };
 
         window.duplicateSelectedContainer = function() {
@@ -3069,6 +3595,9 @@
                 }
             });
             obstaclesState = obstaclesState.filter(o => o.containerId !== cont.id);
+            obstaclesState.forEach(o => {
+                if (o.secondaryContainerId === cont.id) o.secondaryContainerId = undefined;
+            });
 
             scene.remove(cont.group);
             disposeGroupGeometries(cont.group);
@@ -3087,6 +3616,7 @@
             if (!cont) return;
             cont.label = val.trim() || 'Konténer';
             refreshContainerSelectorOptions();
+            refreshPaletteActiveContainerBar();
             const hdrTitle = document.getElementById('inspector-context-title');
             if (hdrTitle && inspectorMode === 'container') hdrTitle.textContent = cont.label;
             renderCasualtyDock();
@@ -3113,12 +3643,14 @@
             if (!cont) return;
             const existingOnSide = cont.windows.filter(w => w.side === side).length;
             const offset = explicitOffset !== null ? explicitOffset : ((existingOnSide % 5) - 2) * 1.8;
-            const smartCp = fillType === 'concrete_panel' ? resolveSmartDefaultInsaragCp('concrete_panel') : null;
+            const effLvl = normalizeLevel(cont.classification_level);
+            const smartCp = fillType === 'concrete_panel' ? resolveSmartDefaultInsaragCp('concrete_panel', effLvl) : null;
             const winObj = {
                 id: uid('win'),
                 side,
                 offsetAlongWall: offset,
                 fillType,
+                level_override: null,
                 insaragCheckpointId: smartCp,
                 checkpoint_ids: smartCp ? [smartCp] : [],
                 mesh: null
@@ -3130,7 +3662,7 @@
             selectedWindowId = winObj.id;
             setInspectorMode('window');
             queueSceneSave();
-            showToast(fillType === 'open_window' ? 'Átjárható ABLAK hozzáadva' : 'BETON ablakpanel hozzáadva');
+            showToast(fillType === 'open_window' ? 'Átjárható ABLAK hozzáadva' : 'BETON ablakpanel (14.9.2) hozzáadva');
         };
 
         window.duplicateSelectedWindow = function() {
@@ -3152,9 +3684,10 @@
             const win = cont.windows.find(w => w.id === selectedWindowId);
             if (!win) return;
             win.fillType = fillType;
+            const effLvl = resolveElementEffectiveLevel('window', win, cont).effectiveLevel;
             const curCps = normalizeCpIdsArray(win);
             if (fillType === 'concrete_panel' && curCps.length === 0) {
-                const defCp = resolveSmartDefaultInsaragCp('concrete_panel');
+                const defCp = resolveSmartDefaultInsaragCp('concrete_panel', effLvl);
                 if (defCp) curCps.push(defCp);
             }
             win.checkpoint_ids = curCps;
@@ -3197,7 +3730,7 @@
             showToast('Ablaknyílás törölve');
         };
 
-        // --- AKADÁLYOK / PÁLYAELEMEK / JELÖLŐPONTOK ---
+        // --- AKADÁLYOK / PÁLYAELEMEK / ALPIN PONTOK / JELÖLŐPONTOK ---
         window.addObstacle = function(type, customSpec = null, silent = false) {
             const spec = customSpec || {};
             const cont = containersState.find(c => c.id === spec.containerId) || getSelectedContainer();
@@ -3214,6 +3747,10 @@
             } else if (type === 'marking_point') {
                 defaultPos = [-0.65, SOLID_FLOOR_TOP_Y, -ISO_40.L / 2 + 0.16];
                 defaultRotY = 180;
+            } else if (type === 'rope_vertical') {
+                defaultPos = [0, SOLID_FLOOR_TOP_Y, -2.20];
+            } else if (type === 'rope_highline') {
+                defaultPos = [0, SOLID_FLOOR_TOP_Y, 0];
             } else if (type === 'wood_beam_30x30x100') {
                 const baseLocal = Array.isArray(spec.localPosition)
                     ? new THREE.Vector3(spec.localPosition[0], spec.localPosition[1], spec.localPosition[2])
@@ -3226,10 +3763,33 @@
                 defaultPos = [0, SOLID_FLOOR_TOP_Y, carCount % 2 === 0 ? -2.90 : 2.90];
             }
 
+            let secondaryContainerId = spec.secondaryContainerId || spec.secondary_container_id || undefined;
+            if (!secondaryContainerId && type === 'rope_highline' && containersState.length > 1) {
+                const otherCont = containersState.find(c => c.id !== cont.id);
+                if (otherCont) secondaryContainerId = otherCont.id;
+            }
+
+            const tempSecondary = secondaryContainerId ? containersState.find(c => c.id === secondaryContainerId) : null;
+            const inheritedLvl = tempSecondary
+                ? higherLevel(cont.classification_level, tempSecondary.classification_level)
+                : normalizeLevel(cont.classification_level);
+            const levelOverride = parseOptionalLevel(spec.level_override || spec.levelOverride);
+            const effLvl = levelOverride || inheritedLvl;
+
             let resolvedCps = normalizeCpIdsArray(spec);
             if (!('checkpoint_ids' in spec) && !('checkpointIds' in spec) && !('insaragCheckpointId' in spec)) {
-                const smart = resolveSmartDefaultInsaragCp(type);
+                const smart = resolveSmartDefaultInsaragCp(type, effLvl);
                 if (smart) resolvedCps = [smart];
+            }
+
+            let defaultLabel = spec.label;
+            if (!defaultLabel) {
+                if (type === 'deployment_point') {
+                    const entryIdx = obstaclesState.filter(o => o.type === 'deployment_point').length + 1;
+                    defaultLabel = `Bevetési pont (Entry ${entryIdx})`;
+                } else {
+                    defaultLabel = defaultObstacleDisplayName(type);
+                }
             }
 
             const defaultMarking = type === 'marking_point'
@@ -3247,13 +3807,24 @@
                 }
                 : undefined;
 
+            let defaultTechOpts = spec.technicalOptions ? JSON.parse(JSON.stringify(spec.technicalOptions)) : undefined;
+            if (!defaultTechOpts) {
+                if (type === 'i_beam') {
+                    defaultTechOpts = { cutDirection: 'both', hotCut: true, confinedSpace: true };
+                } else if (type === 'rope_vertical' || type === 'rope_highline') {
+                    defaultTechOpts = { heightM: 10.0 };
+                }
+            }
+
             const obs = {
                 id: spec.id || uid('obs'),
                 containerId: cont.id,
+                secondaryContainerId,
                 type,
-                label: spec.label || defaultObstacleDisplayName(type),
+                label: defaultLabel,
                 color: spec.color || '',
                 status: spec.status || 'planned',
+                level_override: levelOverride,
                 localPosition: (type === 'wood_beam_30x30x100' && !spec.id)
                     ? defaultPos
                     : (Array.isArray(spec.localPosition) ? spec.localPosition.slice() : defaultPos),
@@ -3267,6 +3838,7 @@
                 checkpoint_ids: resolvedCps,
                 linkedTimelineEventId: spec.linkedTimelineEventId || undefined,
                 markingData: defaultMarking,
+                technicalOptions: defaultTechOpts,
                 slots: Array.isArray(spec.slots) ? spec.slots.slice() : (type === 'breach_wall' ? ['concrete', 'concrete', 'nogo', 'concrete'] : undefined),
                 mesh: null
             };
@@ -3280,17 +3852,49 @@
                 selectedObstacleId = obs.id;
                 setInspectorMode('obstacle');
                 queueSceneSave();
-                if (type === 'marking_point') {
+                if (hasAnyNaConflictForLevel(resolvedCps, effLvl)) {
+                    showToast(`⚠️ Figyelem: ${resolvedCps[0]} Light szinten nem alkalmazandó (N/A)!`);
+                } else if (type === 'marking_point') {
                     showToast('🔶 INSARAG Jelölőpont elhelyezve – állítsd be a tábla adatait jobbra!');
                 } else if (type === 'wood_beam_30x30x100') {
-                    showToast('🪵 30×30×100cm fagerenda a keretbe pattintva!');
+                    showToast(`🪵 Fagerenda (${effLvl === 'light' ? '200 mm' : '300 mm'}) keretbe pattintva!`);
                 } else {
-                    const cpHint = resolvedCps[0] ? ` (${(findCheckpointByIdOrCode(resolvedCps[0])?.code) || resolvedCps[0]})` : '';
+                    const cpHint = resolvedCps[0] ? ` (${resolvedCps[0]} • ${levelDisplayName(effLvl)})` : '';
                     showToast(`${obs.label} hozzáadva${cpHint}`);
                 }
             }
             updateFooterStats();
             return obs;
+        };
+
+        window.updateSelectedTechnicalOptions = function() {
+            const obs = obstaclesState.find(o => o.id === selectedObstacleId);
+            if (!obs) return;
+            const cont = containersState.find(c => c.id === obs.containerId);
+            if (!cont) return;
+
+            obs.technicalOptions = obs.technicalOptions || {};
+            if (obs.type === 'i_beam') {
+                obs.technicalOptions.cutDirection = document.getElementById('ibeam-cut-dir-select')?.value || 'both';
+                obs.technicalOptions.hotCut = Boolean(document.getElementById('ibeam-hotcut-checkbox')?.checked);
+                obs.technicalOptions.confinedSpace = Boolean(document.getElementById('ibeam-confined-checkbox')?.checked);
+                refreshObstacleLabel(cont, obs);
+            } else if (obs.type === 'rope_vertical' || obs.type === 'rope_highline') {
+                const rawH = parseFloat(document.getElementById('rope-height-input')?.value || '10');
+                obs.technicalOptions.heightM = Math.max(10.0, Math.min(30.0, isNaN(rawH) ? 10.0 : rawH));
+                rebuildObstacleMeshInPlace(obs);
+                refreshGizmoAttachment();
+            }
+            queueSceneSave();
+        };
+
+        window.updateSelectedSecondaryContainer = function(contId) {
+            const obs = obstaclesState.find(o => o.id === selectedObstacleId);
+            if (!obs) return;
+            obs.secondaryContainerId = contId || undefined;
+            rebuildObstacleMeshInPlace(obs);
+            refreshInspectorUI();
+            queueSceneSave(true);
         };
 
         window.updateSelectedMarkingData = function() {
@@ -3309,11 +3913,7 @@
                 teamCode: (document.getElementById('mp-team-input')?.value || '').trim() || 'HUN-01'
             };
 
-            if (transformControls) transformControls.detach();
-            cont.obstaclesGroup.remove(obs.mesh);
-            disposeGroupGeometries(obs.mesh);
-            obs.mesh = buildObstacleMesh(cont, obs);
-            cont.obstaclesGroup.add(obs.mesh);
+            rebuildObstacleMeshInPlace(obs);
             refreshGizmoAttachment();
             queueSceneSave();
         };
@@ -3362,15 +3962,8 @@
         window.setObstacleTintColor = function(hex) {
             const obs = obstaclesState.find(o => o.id === selectedObstacleId);
             if (!obs) return;
-            const cont = containersState.find(c => c.id === obs.containerId);
-            if (!cont) return;
-            syncObstacleModelFromMesh(obs);
             obs.color = hex;
-            if (transformControls) transformControls.detach();
-            cont.obstaclesGroup.remove(obs.mesh);
-            disposeGroupGeometries(obs.mesh);
-            obs.mesh = buildObstacleMesh(cont, obs);
-            cont.obstaclesGroup.add(obs.mesh);
+            rebuildObstacleMeshInPlace(obs);
             refreshGizmoAttachment();
             queueSceneSave();
         };
@@ -3389,15 +3982,18 @@
             addObstacle(obs.type, {
                 id: uid('obs'),
                 containerId: obs.containerId,
-                label: obs.label,
+                secondaryContainerId: obs.secondaryContainerId,
+                label: obs.type === 'deployment_point' ? undefined : obs.label,
                 color: obs.color,
                 status: obs.status,
+                level_override: obs.level_override || undefined,
                 dimensions: obs.dimensions ? obs.dimensions.slice() : undefined,
                 localPosition: nextPos,
                 rotationY: obs.rotationY,
                 insaragCheckpointId: clonedCps[0] || null,
                 checkpoint_ids: clonedCps,
                 markingData: obs.markingData ? JSON.parse(JSON.stringify(obs.markingData)) : undefined,
+                technicalOptions: obs.technicalOptions ? JSON.parse(JSON.stringify(obs.technicalOptions)) : undefined,
                 slots: obs.slots ? obs.slots.slice() : undefined
             }, false);
         };
@@ -3576,15 +4172,50 @@
             renderCasualtyDock();
         };
 
+        function refreshPaletteActiveContainerBar() {
+            const cont = getSelectedContainer() || containersState[0] || null;
+            const nameEl = document.getElementById('palette-active-cont-name');
+            const lvlEl = document.getElementById('palette-active-cont-level');
+            const activeLvl = cont ? normalizeLevel(cont.classification_level) : 'heavy';
+            if (nameEl) nameEl.textContent = cont ? cont.label : '—';
+            if (lvlEl) {
+                lvlEl.textContent = levelDisplayName(activeLvl);
+                lvlEl.className = `text-[9.5px] font-extrabold px-1.5 py-0.5 rounded border shrink-0 ${levelBadgeClasses(activeLvl)}`;
+            }
+
+            // Katalógus elemeken N/A jelvény dinamikus frissítése Light szintű aktív konténernél
+            document.querySelectorAll('[data-na-badge]').forEach(badge => {
+                const cpCode = badge.getAttribute('data-na-badge') || '';
+                const isNa = activeLvl === 'light' && isCpNotApplicableOnLevel(cpCode, 'light');
+                if (cpCode === '14.9.8') {
+                    badge.classList.toggle('hidden', !isNa);
+                    badge.textContent = 'N/A Light!';
+                } else {
+                    badge.textContent = isNa ? '⚠️ N/A Light!' : cpCode;
+                    badge.className = isNa
+                        ? 'text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold shrink-0'
+                        : 'text-[9.5px] text-stone-300 font-mono shrink-0';
+                }
+            });
+            document.querySelectorAll('[data-na-light="true"]').forEach(btn => {
+                btn.classList.toggle('border-amber-400/60', activeLvl === 'light');
+            });
+        }
+
         function renderMultiCheckpointBox() {
             const binding = getActiveCheckpointBindingTarget();
             const chipsEl = document.getElementById('attached-cp-chips');
             const sel = document.getElementById('insarag-cp-select');
             const exconEl = document.getElementById('excon-status-summary');
+            const techBox = document.getElementById('level-tech-spec-box');
+            const naPill = document.getElementById('cp-na-warning-pill');
             const tlRow = document.getElementById('timeline-link-row');
+            const tlWrap = document.getElementById('timeline-select-wrap');
             const tlSel = document.getElementById('timeline-event-select');
             if (!binding || !chipsEl || !sel) return;
 
+            const lvlInfo = resolveElementEffectiveLevel(binding.kind, binding.obj, binding.cont);
+            const effLvl = lvlInfo.effectiveLevel;
             const attached = normalizeCpIdsArray(binding.obj);
             const attachedCodes = new Set(
                 attached.map(id => {
@@ -3593,6 +4224,33 @@
                 })
             );
             const usedGlobally = collectUsedCheckpointIds();
+
+            const hasNaConflict = hasAnyNaConflictForLevel(attached, effLvl);
+            if (naPill) naPill.classList.toggle('hidden', !hasNaConflict);
+
+            // Kötelező műszaki paraméterek kártya az örökölt / effektív szint alapján
+            if (techBox) {
+                if (attached.length === 0 || binding.kind === 'casualty') {
+                    techBox.classList.add('hidden');
+                } else {
+                    const specRows = attached.map(cpId => {
+                        const cp = findCheckpointByIdOrCode(cpId);
+                        const code = cp ? (cp.code || cp.id) : cpId;
+                        const spec = getCpSpecForLevel(cp || cpId, effLvl);
+                        const isNa = isCpNotApplicableOnLevel(cp || cpId, effLvl);
+                        const hint = cp && cp.elementHint ? `<div class="text-[9px] text-slate-400 mt-0.5">${escHtml(cp.elementHint)}</div>` : '';
+                        if (isNa) {
+                            return `<div class="font-bold text-amber-200">⚠️ ${escHtml(code)} (${levelDisplayName(effLvl)}): Nem alkalmazandó (N/A Light szinten!)</div>${hint}`;
+                        }
+                        return `<div><span class="font-extrabold text-sky-300">${escHtml(code)}</span> <span class="text-slate-300">(${levelDisplayName(effLvl)}):</span> <strong class="text-emerald-300">${escHtml(spec || 'Szabvány szerinti')}</strong></div>${hint}`;
+                    });
+                    techBox.className = hasNaConflict
+                        ? 'rounded-lg px-2.5 py-1.5 border border-amber-400/70 bg-amber-950/60 text-[10px] leading-snug flex flex-col gap-1'
+                        : 'rounded-lg px-2.5 py-1.5 border border-sky-500/35 bg-slate-900/90 text-[10px] leading-snug flex flex-col gap-1';
+                    techBox.innerHTML = `<div class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Kötelező műszaki paraméter (${levelDisplayName(effLvl)} szint)</div>` + specRows.join('');
+                    techBox.classList.remove('hidden');
+                }
+            }
 
             // 1. Csatolt checkpoint chipek megjelenítése
             chipsEl.innerHTML = '';
@@ -3606,18 +4264,24 @@
                     const cp = findCheckpointByIdOrCode(cpId);
                     const code = cp ? (cp.code || cp.id) : cpId;
                     const title = cp ? cp.titleHu : cpId;
-                    const cpVisual = getCombinedExconVisual([cpId]);
+                    const spec = getCpSpecForLevel(cp || cpId, effLvl);
+                    const isNa = isCpNotApplicableOnLevel(cp || cpId, effLvl);
+                    const cpVisual = getCombinedExconVisual([cpId], '', effLvl);
                     const srcId = binding.kind === 'obstacle'
                         ? binding.obj.id
                         : (binding.kind === 'window' ? `win_${binding.obj.id}` : '');
                     const bubbleId = binding.kind === 'casualty' ? binding.obj.casualtyId : '';
                     const tlEvId = binding.kind === 'obstacle' ? (binding.obj.linkedTimelineEventId || '') : '';
 
+                    const specBadgeHtml = isNa
+                        ? `<span class="ml-1 px-1 py-0.2 rounded bg-amber-500 text-slate-950 text-[9px] font-extrabold">N/A Light!</span>`
+                        : (spec ? `<span class="ml-1 text-[9.5px] font-semibold text-emerald-300">(${levelDisplayName(effLvl)}: ${escHtml(spec)})</span>` : '');
+
                     const chip = document.createElement('div');
-                    chip.className = 'flex items-center justify-between gap-1.5 bg-slate-900/95 border border-white/15 rounded-lg px-2 py-1 text-[10.5px]';
+                    chip.className = `flex items-center justify-between gap-1.5 bg-slate-900/95 border ${isNa ? 'border-amber-400/70' : 'border-white/15'} rounded-lg px-2 py-1 text-[10.5px]`;
                     chip.innerHTML = `
                         <div class="min-w-0 flex-1">
-                            <div class="font-bold text-white truncate">${cpVisual.dotHtml} <span class="text-sky-300">${escHtml(code)}</span></div>
+                            <div class="font-bold text-white truncate">${cpVisual.dotHtml} <span class="text-sky-300">${escHtml(code)}</span>${specBadgeHtml}</div>
                             <div class="text-[9.5px] text-slate-300 truncate">${escHtml(title)}</div>
                         </div>
                     `;
@@ -3644,19 +4308,44 @@
                 });
             }
 
-            // 2. + Checkpoint hozzáadása <select> feltöltése (csoportosítva, szabad/foglalt jelzéssel)
+            // 2. + Checkpoint hozzáadása <select> feltöltése (18-as hivatalos katalógus + szintfüggő paraméterrel)
             sel.innerHTML = '';
             const placeholder = document.createElement('option');
             placeholder.value = '';
-            placeholder.textContent = `+ Checkpoint csatolása (${attached.length} aktív)...`;
+            placeholder.textContent = `+ Checkpoint csatolása (${attached.length} aktív • ${levelDisplayName(effLvl)})...`;
             placeholder.selected = true;
             sel.appendChild(placeholder);
 
+            // Biztosítjuk, hogy a 18 hivatalos 14.9–14.12 tétel mindig elérhető legyen csoportosítva
+            const mergedList = [];
+            const seenCodes = new Set();
+            OFFICIAL_18_CATALOG.forEach(off => {
+                const dbMatch = insaragCatalog.find(x =>
+                    String(x.code || '').replace(/^INSARAG-/i, '') === off.code ||
+                    String(x.id || '').replace(/^INSARAG-/i, '') === off.code
+                );
+                const mergedItem = dbMatch ? Object.assign({}, off, dbMatch, {
+                    code: off.code,
+                    group: off.group,
+                    specsByLevel: off.specsByLevel,
+                    elementHint: off.elementHint
+                }) : off;
+                seenCodes.add(off.code);
+                mergedList.push(mergedItem);
+            });
+            insaragCatalog.forEach(extra => {
+                const normCode = String(extra.code || extra.id || '').replace(/^INSARAG-/i, '');
+                if (!seenCodes.has(normCode)) {
+                    seenCodes.add(normCode);
+                    mergedList.push(extra);
+                }
+            });
+
             const groupBuckets = new Map();
-            insaragCatalog.forEach(c => {
+            mergedList.forEach(c => {
                 const cCode = c.code || c.id;
-                if (attached.includes(c.id) || attachedCodes.has(cCode)) return;
-                const grp = c.group || '21 tételes INSARAG katalógus';
+                if (attached.includes(c.id) || attached.includes(cCode) || attachedCodes.has(cCode)) return;
+                const grp = c.group || 'További INSARAG checkpointok';
                 if (!groupBuckets.has(grp)) groupBuckets.set(grp, []);
                 groupBuckets.get(grp).push(c);
             });
@@ -3666,10 +4355,16 @@
                 if (groupBuckets.size > 1) containerEl.label = grpName;
                 items.forEach(c => {
                     const opt = document.createElement('option');
-                    opt.value = c.id;
+                    const cCode = c.code || c.id;
+                    opt.value = c.id || cCode;
                     const codePrefix = c.code ? `${c.code} – ` : '';
                     const isUsedElsewhere = usedGlobally.has(c.id) || (c.code && usedGlobally.has(c.code));
-                    opt.textContent = `${isUsedElsewhere ? '✓ ' : '○ '}${codePrefix}${c.titleHu}`;
+                    const spec = getCpSpecForLevel(c, effLvl);
+                    const isNa = isCpNotApplicableOnLevel(c, effLvl);
+                    const levelSuffix = isNa
+                        ? ' [⚠️ N/A Light!]'
+                        : (spec ? ` (${spec})` : '');
+                    opt.textContent = `${isUsedElsewhere ? '✓ ' : '○ '}${codePrefix}${c.titleHu}${levelSuffix}`;
                     containerEl.appendChild(opt);
                 });
                 if (groupBuckets.size > 1) sel.appendChild(containerEl);
@@ -3681,14 +4376,16 @@
                 if (attached.length === 0 && !localFallback) {
                     exconEl.classList.add('hidden');
                 } else {
-                    const vis = getCombinedExconVisual(attached, localFallback);
-                    const borderTone = vis.state === 'critical'
-                        ? 'border-rose-500/60 text-rose-200'
-                        : (vis.state === 'in_progress'
-                            ? 'border-amber-400/60 text-amber-200'
-                            : (vis.state === 'completed'
-                                ? 'border-emerald-500/60 text-emerald-200'
-                                : 'border-slate-600/60 text-slate-300'));
+                    const vis = getCombinedExconVisual(attached, localFallback, effLvl);
+                    const borderTone = vis.state === 'na_warning'
+                        ? 'border-amber-400/80 text-amber-200'
+                        : (vis.state === 'critical'
+                            ? 'border-rose-500/60 text-rose-200'
+                            : (vis.state === 'in_progress'
+                                ? 'border-amber-400/60 text-amber-200'
+                                : (vis.state === 'completed'
+                                    ? 'border-emerald-500/60 text-emerald-200'
+                                    : 'border-slate-600/60 text-slate-300')));
                     const resp = vis.meta && vis.meta.responsible
                         ? `<div class="text-[9.5px] text-sky-300 mt-0.5">👥 ${escHtml(vis.meta.responsible)}${vis.meta.timeLabel ? ' • ' + escHtml(vis.meta.timeLabel) : ''}</div>`
                         : '';
@@ -3704,7 +4401,7 @@
             // 4. Idővonal sor frissítése
             if (tlRow && tlSel) {
                 if (binding.kind === 'obstacle') {
-                    tlSel.classList.remove('hidden');
+                    if (tlWrap) tlWrap.classList.remove('hidden');
                     tlSel.innerHTML = '<option value="">(Automatikus CP szinkron)</option>';
                     (planningContext.timelineEvents || []).forEach(ev => {
                         const opt = document.createElement('option');
@@ -3714,7 +4411,7 @@
                         tlSel.appendChild(opt);
                     });
                 } else {
-                    tlSel.classList.add('hidden');
+                    if (tlWrap) tlWrap.classList.add('hidden');
                 }
             }
         }
@@ -3726,18 +4423,23 @@
             containersState.forEach(c => {
                 const opt = document.createElement('option');
                 opt.value = c.id;
-                opt.textContent = c.label;
+                const lvl = levelDisplayName(c.classification_level);
+                opt.textContent = `${c.label} (${lvl})`;
                 if (c.id === selectedContainerId) opt.selected = true;
                 sel.appendChild(opt);
             });
         }
 
         function refreshInspectorUI() {
+            refreshPaletteActiveContainerBar();
+
             const cont = getSelectedContainer();
             const hdrDot = document.getElementById('inspector-context-dot');
             const hdrTitle = document.getElementById('inspector-context-title');
             const parentBar = document.getElementById('inspector-parent-bar');
             const parentLbl = document.getElementById('inspector-parent-label');
+            const overrideRow = document.getElementById('element-level-override-row');
+            const overrideSel = document.getElementById('element-level-override-select');
             const dupBtn = document.getElementById('btn-header-duplicate');
 
             ['container', 'window', 'obstacle', 'casualty'].forEach(m => {
@@ -3753,7 +4455,29 @@
                 const showParent = inspectorMode !== 'container' && Boolean(cont);
                 parentBar.classList.toggle('hidden', !showParent);
                 parentBar.classList.toggle('flex', showParent);
-                if (parentLbl && cont) parentLbl.textContent = `Konténer: ${cont.label}`;
+                if (showParent && cont) {
+                    const binding = getActiveCheckpointBindingTarget();
+                    if (binding && (binding.kind === 'obstacle' || binding.kind === 'window')) {
+                        const lvlInfo = resolveElementEffectiveLevel(binding.kind, binding.obj, cont);
+                        if (parentLbl) {
+                            const secSuffix = lvlInfo.secondaryCont ? ` ↔ ${lvlInfo.secondaryCont.label}` : '';
+                            parentLbl.textContent = `Helyszín: ${cont.label}${secSuffix} • ${levelDisplayName(lvlInfo.effectiveLevel)}`;
+                        }
+                        if (overrideRow) overrideRow.classList.remove('hidden');
+                        if (overrideSel) {
+                            const firstOpt = overrideSel.options[0];
+                            if (firstOpt) {
+                                firstOpt.textContent = lvlInfo.secondaryCont
+                                    ? `Örökölt (${levelDisplayName(lvlInfo.inheritedLevel)} – magasabb szint)`
+                                    : `Örökölt a konténertől (${levelDisplayName(lvlInfo.inheritedLevel)})`;
+                            }
+                            overrideSel.value = binding.obj.level_override || '';
+                        }
+                    } else {
+                        if (parentLbl) parentLbl.textContent = `Helyszín: ${cont.label} (${levelDisplayName(cont.classification_level)})`;
+                        if (overrideRow) overrideRow.classList.add('hidden');
+                    }
+                }
             }
 
             if (dupBtn) {
@@ -3764,6 +4488,60 @@
             if (cont) {
                 const lblInput = document.getElementById('container-label-input');
                 if (lblInput && document.activeElement !== lblInput) lblInput.value = cont.label;
+
+                const contLvl = normalizeLevel(cont.classification_level);
+                const levelBtnStyles = {
+                    light: contLvl === 'light'
+                        ? 'py-1.5 px-2 rounded-md text-[11px] font-extrabold bg-emerald-600 text-white border border-emerald-300 shadow-sm transition'
+                        : 'py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-300 hover:text-white hover:bg-slate-800 border border-transparent transition',
+                    medium: contLvl === 'medium'
+                        ? 'py-1.5 px-2 rounded-md text-[11px] font-extrabold bg-amber-500 text-slate-950 border border-amber-200 shadow-sm transition'
+                        : 'py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-300 hover:text-white hover:bg-slate-800 border border-transparent transition',
+                    heavy: contLvl === 'heavy'
+                        ? 'py-1.5 px-2 rounded-md text-[11px] font-extrabold bg-rose-600 text-white border border-rose-300 shadow-sm transition'
+                        : 'py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-300 hover:text-white hover:bg-slate-800 border border-transparent transition'
+                };
+                ['light', 'medium', 'heavy'].forEach(lv => {
+                    const b = document.getElementById(`cont-lvl-${lv}`);
+                    if (b) b.className = levelBtnStyles[lv];
+                });
+
+                const contNaAlert = document.getElementById('cont-level-na-alert');
+                if (contNaAlert) {
+                    const naConflicts = [];
+                    if (contLvl === 'light') {
+                        obstaclesState.filter(o => o.containerId === cont.id).forEach(o => {
+                            const info = resolveElementEffectiveLevel('obstacle', o, cont);
+                            if (info.effectiveLevel === 'light') {
+                                normalizeCpIdsArray(o).forEach(cpId => {
+                                    if (isCpNotApplicableOnLevel(cpId, 'light')) {
+                                        const cp = findCheckpointByIdOrCode(cpId);
+                                        naConflicts.push(cp ? cp.code : cpId);
+                                    }
+                                });
+                            }
+                        });
+                        (cont.windows || []).forEach(w => {
+                            const info = resolveElementEffectiveLevel('window', w, cont);
+                            if (info.effectiveLevel === 'light') {
+                                normalizeCpIdsArray(w).forEach(cpId => {
+                                    if (isCpNotApplicableOnLevel(cpId, 'light')) {
+                                        const cp = findCheckpointByIdOrCode(cpId);
+                                        naConflicts.push(cp ? cp.code : cpId);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                    if (naConflicts.length > 0) {
+                        const uniq = Array.from(new Set(naConflicts));
+                        contNaAlert.textContent = `⚠️ N/A Light szinten: ${uniq.join(', ')} ezen a szinten nem alkalmazandó!`;
+                        contNaAlert.classList.remove('hidden');
+                    } else {
+                        contNaAlert.classList.add('hidden');
+                    }
+                }
+
                 document.querySelectorAll('.cont-color-dot').forEach(dot => {
                     const activeCol = (dot.getAttribute('data-col') || '').toLowerCase() === (cont.color || '').toLowerCase();
                     dot.style.borderColor = activeCol ? '#ffffff' : 'rgba(255,255,255,0.22)';
@@ -3811,6 +4589,8 @@
                 const obs = obstaclesState.find(o => o.id === selectedObstacleId);
                 const woodBanner = document.getElementById('wood-snap-banner');
                 const bwSlots = document.getElementById('breach-wall-slots');
+                const ibeamBox = document.getElementById('ibeam-options-box');
+                const ropeBox = document.getElementById('rope-options-box');
                 const mpBox = document.getElementById('marking-point-box');
                 const scaleBox = document.getElementById('obstacle-scale-box');
 
@@ -3848,6 +4628,48 @@
                                     ? 'py-1.5 px-2 rounded-md text-[10.5px] font-bold bg-slate-700 text-white border border-slate-400'
                                     : 'py-1.5 px-2 rounded-md text-[10.5px] font-bold bg-slate-950 text-slate-400 border border-dashed border-slate-700');
                             b.textContent = `${BREACH_SLOT_LABELS[i]}: ${st === 'nogo' ? 'NO GO' : (st === 'concrete' ? 'Beton' : 'Üres')}`;
+                        }
+                    }
+
+                    if (ibeamBox) {
+                        const isIb = obs.type === 'i_beam';
+                        ibeamBox.classList.toggle('hidden', !isIb);
+                        ibeamBox.classList.toggle('flex', isIb);
+                        if (isIb) {
+                            const topts = obs.technicalOptions || {};
+                            const dirEl = document.getElementById('ibeam-cut-dir-select');
+                            const hotEl = document.getElementById('ibeam-hotcut-checkbox');
+                            const confEl = document.getElementById('ibeam-confined-checkbox');
+                            if (dirEl && document.activeElement !== dirEl) dirEl.value = topts.cutDirection || 'both';
+                            if (hotEl) hotEl.checked = topts.hotCut !== false;
+                            if (confEl) confEl.checked = topts.confinedSpace !== false;
+                        }
+                    }
+
+                    if (ropeBox) {
+                        const isRope = obs.type === 'rope_vertical' || obs.type === 'rope_highline';
+                        ropeBox.classList.toggle('hidden', !isRope);
+                        ropeBox.classList.toggle('flex', isRope);
+                        if (isRope) {
+                            const topts = obs.technicalOptions || {};
+                            const hInp = document.getElementById('rope-height-input');
+                            const secWrap = document.getElementById('rope-secondary-cont-wrap');
+                            const secSel = document.getElementById('rope-secondary-cont-select');
+                            if (hInp && document.activeElement !== hInp) {
+                                hInp.value = Math.max(10, Number(topts.heightMeters) || 10);
+                            }
+                            if (secWrap) secWrap.classList.toggle('hidden', obs.type !== 'rope_highline');
+                            if (secSel && obs.type === 'rope_highline') {
+                                secSel.innerHTML = '<option value="">(Automatikus határ-érzékelés)</option>';
+                                containersState.forEach(other => {
+                                    if (other.id === cont.id) return;
+                                    const opt = document.createElement('option');
+                                    opt.value = other.id;
+                                    opt.textContent = `${other.label} (${levelDisplayName(other.classification_level)})`;
+                                    if (obs.secondaryContainerId === other.id) opt.selected = true;
+                                    secSel.appendChild(opt);
+                                });
+                            }
                         }
                     }
 
@@ -3892,6 +4714,7 @@
                     const injury = curP.injuryType ?? rec.injuryType ?? '';
                     const triage = curP.triage || rec.triage || 'red';
                     const team = curP.assignedTeam ?? rec.assignedTeam ?? '';
+                    const liveSim = Boolean(curP.live_simulated ?? curP.liveSimulated ?? rec.liveSimulated);
 
                     if (hdrTitle) hdrTitle.textContent = `Sérült: ${code}`;
 
@@ -3900,12 +4723,14 @@
                     const iInp = document.getElementById('casualty-injury-input');
                     const trSel = document.getElementById('casualty-triage-select');
                     const tmInp = document.getElementById('casualty-team-input');
+                    const liveChk = document.getElementById('casualty-live-sim-checkbox');
 
                     if (cInp && document.activeElement !== cInp) cInp.value = code;
                     if (tInp && document.activeElement !== tInp) tInp.value = title;
                     if (iInp && document.activeElement !== iInp) iInp.value = injury;
                     if (trSel && document.activeElement !== trSel) trSel.value = triage;
                     if (tmInp && document.activeElement !== tmInp) tmInp.value = team;
+                    if (liveChk) liveChk.checked = liveSim;
 
                     ['lying', 'sitting', 'curled'].forEach(pose => {
                         const b = document.getElementById(`cas-pose-${pose}`);
@@ -3925,7 +4750,7 @@
 
             } else {
                 if (hdrDot) hdrDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-                if (hdrTitle) hdrTitle.textContent = cont ? cont.label : 'Konténer tulajdonságok';
+                if (hdrTitle) hdrTitle.textContent = cont ? `${cont.label} (${levelDisplayName(cont.classification_level)})` : 'Konténer tulajdonságok';
                 cpBox.classList.add('hidden'); cpBox.classList.remove('flex');
                 transformBox.classList.remove('hidden');
                 document.getElementById('pos-coords-title').textContent = 'Világ-pozíció (m)';
@@ -3980,12 +4805,18 @@
                         snapSlotIndicator.material.color.setHex(snap.isNearValidFrame ? 0x22c55e : 0xef4444);
                         snapSlotIndicator.visible = isDraggingGizmo;
                     }
+                } else if (obs.type === 'rope_vertical' || obs.type === 'rope_highline' || obs.type === 'deployment_point' || obs.type === 'marking_point' || obs.type === 'car') {
+                    // Külső / konténerek közötti elhelyezés engedélyezése (Highline, Alpin, Entry, Autó)
+                    obs.mesh.position.x = Math.max(-10.0, Math.min(10.0, obs.mesh.position.x));
+                    obs.mesh.position.z = Math.max(-ISO_40.L, Math.min(ISO_40.L, obs.mesh.position.z));
+                    if (obs.mesh.position.y < 0) obs.mesh.position.y = 0;
                 } else {
                     obs.mesh.position.x = Math.max(-ISO_40.W / 2 + 0.15, Math.min(ISO_40.W / 2 - 0.15, obs.mesh.position.x));
                     obs.mesh.position.z = Math.max(-ISO_40.L / 2 + 0.10, Math.min(ISO_40.L / 2 - 0.10, obs.mesh.position.z));
                     if (obs.mesh.position.y < SOLID_FLOOR_TOP_Y) obs.mesh.position.y = SOLID_FLOOR_TOP_Y;
                 }
                 syncObstacleModelFromMesh(obs);
+                refreshObstacleLabel(cont, obs);
 
             } else if (inspectorMode === 'casualty') {
                 const p = casualtyPlacements.find(x => x.casualtyId === selectedCasualtyId && x.placed);
@@ -4207,29 +5038,33 @@
         // ============================================================================
         function updateFooterStats() {
             const elCont = document.getElementById('stat-containers');
+            const elEnt = document.getElementById('stat-entries');
             const elObs = document.getElementById('stat-obstacles');
             const elCas = document.getElementById('stat-casualties');
             const elCp = document.getElementById('stat-insarag');
 
-            if (elCont) elCont.textContent = String(containersState.length);
-            if (elObs) elObs.textContent = String(obstaclesState.length);
+            if (elCont) elCont.textContent = `${containersState.length}/8`;
+
+            const entryCount = obstaclesState.filter(o => o.type === 'deployment_point').length;
+            const nonEntryObsCount = obstaclesState.filter(o => o.type !== 'deployment_point').length;
+            if (elEnt) elEnt.textContent = `${entryCount}/4`;
+            if (elObs) elObs.textContent = String(nonEntryObsCount);
 
             const allCasualties = planningContext.casualties || [];
             const placedCount = casualtyPlacements.filter(p => p.placed).length;
             const totalCas = Math.max(allCasualties.length, placedCount);
             if (elCas) elCas.textContent = `${placedCount}/${totalCas}`;
 
-            // Egyedi lefedett INSARAG checkpointok száma (a 21-es törzslistából)
-            const covered21 = new Set();
-            const coveredAny = new Set();
+            // Egyedi lefedett INSARAG checkpointok száma a hivatalos 18-as (14.9–14.12) listából
+            const officialCodesSet = new Set(OFFICIAL_18_CATALOG.map(c => c.code));
+            const covered18 = new Set();
             const registerCps = (entity) => {
                 normalizeCpIdsArray(entity).forEach(rawId => {
                     const cp = findCheckpointByIdOrCode(rawId);
-                    const code = cp ? (cp.code || cp.id) : rawId;
-                    if (!code) return;
-                    coveredAny.add(code);
-                    if (String(code).startsWith('HUNOR-')) {
-                        covered21.add(code);
+                    const rawNorm = String(cp ? (cp.code || cp.id) : rawId).replace(/^INSARAG-/i, '');
+                    const mapped = LEGACY_CP_ALIASES[rawNorm] || rawNorm;
+                    if (officialCodesSet.has(mapped)) {
+                        covered18.add(mapped);
                     }
                 });
             };
@@ -4237,8 +5072,7 @@
             containersState.forEach(c => (c.windows || []).forEach(registerCps));
             casualtyPlacements.filter(p => p.placed).forEach(registerCps);
 
-            const countVal = covered21.size > 0 ? covered21.size : Math.min(21, coveredAny.size);
-            if (elCp) elCp.textContent = `${countVal}/21`;
+            if (elCp) elCp.textContent = `${covered18.size}/18`;
         }
 
         function refreshAll3DLabels() {
@@ -4322,7 +5156,7 @@
         // ============================================================================
         // 11. SZERIALIZÁCIÓ ÉS KÉTIRÁNYÚ /PLANNING SZINKRON
         // ============================================================================
-        const AUTOSAVE_KEY = 'hunor_3d_usar_scene_v3';
+        const AUTOSAVE_KEY = 'hunor_3d_usar_scene_v5';
         const PROJECTS_KEY = 'hunor_3d_usar_templates_v3';
         let saveTimer = null;
 
@@ -4350,6 +5184,7 @@
                         injuryType: found.injuryType ?? rec.injuryType,
                         triage: found.triage || rec.triage,
                         assignedTeam: found.assignedTeam ?? rec.assignedTeam,
+                        live_simulated: Boolean(found.live_simulated ?? found.liveSimulated ?? rec.liveSimulated),
                         insaragCheckpointId: cps[0] || null,
                         checkpoint_ids: cps
                     });
@@ -4363,6 +5198,7 @@
                         injuryType: rec.injuryType,
                         triage: rec.triage,
                         assignedTeam: rec.assignedTeam,
+                        live_simulated: Boolean(rec.liveSimulated),
                         insaragCheckpointId: recCps[0] || null,
                         checkpoint_ids: recCps
                     });
@@ -4383,6 +5219,7 @@
                         injuryType: p.injuryType,
                         triage: p.triage,
                         assignedTeam: p.assignedTeam,
+                        live_simulated: Boolean(p.live_simulated ?? p.liveSimulated),
                         insaragCheckpointId: cps[0] || null,
                         checkpoint_ids: cps
                     });
@@ -4390,7 +5227,7 @@
             });
 
             return {
-                version: 4,
+                version: 5,
                 labelsVisible: insaragLabelMode !== 'hidden',
                 labelMode: insaragLabelMode,
                 savedAt: new Date().toISOString(),
@@ -4398,6 +5235,7 @@
                     id: c.id,
                     label: c.label,
                     color: c.color,
+                    classification_level: normalizeLevel(c.classification_level),
                     position: c.position || [0, 0, 0],
                     rotationY: c.rotationY || 0,
                     windows: c.windows.map(w => {
@@ -4407,6 +5245,7 @@
                             side: w.side,
                             offsetAlongWall: w.offsetAlongWall,
                             fillType: w.fillType,
+                            level_override: parseOptionalLevel(w.level_override),
                             insaragCheckpointId: wCps[0] || null,
                             checkpoint_ids: wCps
                         };
@@ -4417,10 +5256,12 @@
                     return {
                         id: o.id,
                         containerId: o.containerId,
+                        secondaryContainerId: o.secondaryContainerId || undefined,
                         type: o.type,
                         label: o.label,
                         color: o.color || undefined,
                         status: o.status || undefined,
+                        level_override: parseOptionalLevel(o.level_override),
                         localPosition: o.localPosition,
                         rotationY: o.rotationY || 0,
                         dimensions: o.dimensions,
@@ -4428,6 +5269,7 @@
                         checkpoint_ids: oCps,
                         linkedTimelineEventId: o.linkedTimelineEventId,
                         markingData: o.markingData || undefined,
+                        technicalOptions: o.technicalOptions || undefined,
                         slots: o.slots
                     };
                 }),
@@ -4493,7 +5335,8 @@
             if (!data || !Array.isArray(data.containers) || data.containers.length === 0) return false;
             clearEntire3DScene();
 
-            const targetLabelMode = data.labelMode || (data.labelsVisible === false ? 'hidden' : 'all');
+            const rawLabelMode = data.labelMode || (data.labelsVisible === false ? 'hidden' : 'all');
+            const targetLabelMode = rawLabelMode === 'titles' ? 'codes' : rawLabelMode;
             setInsaragLabelMode(targetLabelMode, true);
 
             data.containers.forEach(cSpec => {
@@ -4523,6 +5366,7 @@
                         injuryType: pSpec.injuryType ?? (rec ? rec.injuryType : ''),
                         triage: pSpec.triage || (rec ? rec.triage : 'red'),
                         assignedTeam: pSpec.assignedTeam ?? (rec ? rec.assignedTeam : ''),
+                        live_simulated: Boolean(pSpec.live_simulated ?? pSpec.liveSimulated ?? (rec && rec.liveSimulated)),
                         insaragCheckpointId: mergedCps[0] || null,
                         checkpoint_ids: mergedCps,
                         placed: true,
@@ -4539,6 +5383,7 @@
             }
 
             selectedContainerId = containersState[0].id;
+            refreshAll3DLabels();
             renderCasualtyDock();
             setInspectorMode('container');
             return true;
@@ -4573,7 +5418,7 @@
                 setSyncIndicator('Mentve', 'bg-emerald-400');
             } else if (planningContext.hasExercise) {
                 clearEntire3DScene();
-                const first = addContainerFrame({ label: 'WS-1 Konténer', position: [0, 0, 0], rotationY: 0 }, true);
+                const first = addContainerFrame({ label: 'WS-1 Konténer', classification_level: 'heavy', position: [0, 0, 0], rotationY: 0 }, true);
                 planningContext.casualties.forEach(rec => {
                     if (rec.placed3d && Array.isArray(rec.localPos3d)) {
                         const cCps = Array.isArray(rec.checkpointIds) ? rec.checkpointIds.slice() : [];
@@ -4584,6 +5429,7 @@
                             injuryType: rec.injuryType,
                             triage: rec.triage,
                             assignedTeam: rec.assignedTeam,
+                            live_simulated: Boolean(rec.liveSimulated),
                             insaragCheckpointId: cCps[0] || null,
                             checkpoint_ids: cCps,
                             placed: true,
@@ -4625,6 +5471,9 @@
                     p.code = p.code || rec.code;
                     p.title = p.title || rec.title;
                     p.triage = p.triage || rec.triage;
+                    if (p.live_simulated === undefined && rec.liveSimulated !== undefined) {
+                        p.live_simulated = Boolean(rec.liveSimulated);
+                    }
                     if (normalizeCpIdsArray(p).length === 0 && Array.isArray(rec.checkpointIds) && rec.checkpointIds.length > 0) {
                         p.checkpoint_ids = rec.checkpointIds.slice();
                         p.insaragCheckpointId = p.checkpoint_ids[0] || null;
