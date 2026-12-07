@@ -8,11 +8,11 @@ import '../theme/hunor_theme.dart';
 class NewsFeedPage extends StatelessWidget {
   const NewsFeedPage({super.key});
 
-  String _formatDate(DateTime dt) {
+  static String formatDate(DateTime dt) {
     return '${dt.year}.${dt.month.toString().padLeft(2, '0')}.${dt.day.toString().padLeft(2, '0')}';
   }
 
-  String _categoryLabel(String? cat) {
+  static String categoryLabel(String? cat) {
     switch (cat) {
       case 'earthquake':
         return 'Földrengés';
@@ -28,7 +28,7 @@ class NewsFeedPage extends StatelessWidget {
     }
   }
 
-  IconData _categoryIcon(String? cat) {
+  static IconData categoryIcon(String? cat) {
     switch (cat) {
       case 'earthquake':
         return Icons.warning_amber_rounded;
@@ -112,7 +112,7 @@ class NewsFeedPage extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.7),
+                                color: Colors.black.withValues(alpha: 0.7),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Row(
@@ -148,10 +148,10 @@ class NewsFeedPage extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(_categoryIcon(item.category), size: 12, color: HunorColors.orange),
+                                    Icon(categoryIcon(item.category), size: 12, color: HunorColors.orange),
                                     const SizedBox(width: 4),
                                     Text(
-                                      _categoryLabel(item.category),
+                                      categoryLabel(item.category),
                                       style: const TextStyle(fontSize: 11, color: HunorColors.orange, fontWeight: FontWeight.bold),
                                     ),
                                   ],
@@ -169,7 +169,7 @@ class NewsFeedPage extends StatelessWidget {
                             ],
                             const Spacer(),
                             Text(
-                              _formatDate(item.publishedAt),
+                              formatDate(item.publishedAt),
                               style: const TextStyle(fontSize: 12, color: HunorColors.muted),
                             ),
                           ],
@@ -193,17 +193,21 @@ class NewsFeedPage extends StatelessWidget {
                           Wrap(
                             spacing: 6,
                             runSpacing: 4,
-                            children: item.tags.map((tag) => Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: HunorColors.surface2,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                '#$tag',
-                                style: const TextStyle(fontSize: 11, color: HunorColors.muted),
-                              ),
-                            )).toList(),
+                            children: item.tags
+                                .map(
+                                  (tag) => Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: HunorColors.surface2,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      '#$tag',
+                                      style: const TextStyle(fontSize: 11, color: HunorColors.muted),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
                           ),
                         ],
                       ],
@@ -219,37 +223,173 @@ class NewsFeedPage extends StatelessWidget {
   }
 
   void _openNewsDetails(BuildContext context, RescueNewsItem item) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: HunorColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => DraggableScrollableSheet(
-        initialChildSize: 0.85,
-        minChildSize: 0.5,
-        maxChildSize: 0.95,
-        expand: false,
-        builder: (_, scrollController) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      builder: (_) => _PinchZoomableNewsSheet(item: item),
+    );
+  }
+}
+
+/// 1. variáció: Természetes kétujjas csippentéses nagyítás (pinch-to-zoom, 85% – 250%)
+/// közvetlenül a megnyitott cikken:
+/// - Két ujjal széthúzva / összecsippentve a cím, a törzsszöveg és a csatolt elemek
+///   fokozatmentesen nagyítódnak és újratördelődnek (nem lógnak ki oldalra a képernyőből).
+/// - Egy ujjal a függőleges görgetés teljesen zavartalanul működik.
+class _PinchZoomableNewsSheet extends StatefulWidget {
+  const _PinchZoomableNewsSheet({required this.item});
+
+  final RescueNewsItem item;
+
+  @override
+  State<_PinchZoomableNewsSheet> createState() =>
+      _PinchZoomableNewsSheetState();
+}
+
+class _PinchZoomableNewsSheetState extends State<_PinchZoomableNewsSheet> {
+  static const double _minZoom = 0.85;
+  static const double _maxZoom = 2.50;
+
+  double _zoomScale = 1.0;
+  double? _pinchBaseScale;
+  double? _pinchBaseDistance;
+  final Map<int, Offset> _activePointers = <int, Offset>{};
+
+  void _setZoom(double next) {
+    final clamped = next.clamp(_minZoom, _maxZoom);
+    if ((clamped - _zoomScale).abs() > 0.005) {
+      setState(() => _zoomScale = clamped);
+    }
+  }
+
+  double? _currentPairDistance() {
+    if (_activePointers.length < 2) return null;
+    final pts = _activePointers.values.take(2).toList();
+    return (pts[0] - pts[1]).distance;
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    _activePointers[event.pointer] = event.position;
+    if (_activePointers.length == 2) {
+      _pinchBaseDistance = _currentPairDistance();
+      _pinchBaseScale = _zoomScale;
+      setState(() {});
+    }
+  }
+
+  void _onPointerMove(PointerMoveEvent event) {
+    if (!_activePointers.containsKey(event.pointer)) return;
+    _activePointers[event.pointer] = event.position;
+    if (_activePointers.length >= 2 &&
+        _pinchBaseDistance != null &&
+        _pinchBaseDistance! > 12 &&
+        _pinchBaseScale != null) {
+      final dist = _currentPairDistance();
+      if (dist != null) {
+        _setZoom(_pinchBaseScale! * (dist / _pinchBaseDistance!));
+      }
+    }
+  }
+
+  void _onPointerUpOrCancel(PointerEvent event) {
+    final wasMultiTouch = _activePointers.length >= 2;
+    _activePointers.remove(event.pointer);
+    if (_activePointers.length < 2) {
+      _pinchBaseDistance = null;
+      _pinchBaseScale = null;
+      if ((_zoomScale - 1.0).abs() < 0.04) {
+        _zoomScale = 1.0;
+      }
+      if (wasMultiTouch && mounted) {
+        setState(() {});
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final zoomPct = (_zoomScale * 100).round();
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.88,
+      minChildSize: 0.5,
+      maxChildSize: 0.96,
+      expand: false,
+      builder: (_, scrollController) => Listener(
+        onPointerDown: _onPointerDown,
+        onPointerMove: _onPointerMove,
+        onPointerUp: _onPointerUpOrCancel,
+        onPointerCancel: _onPointerUpOrCancel,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
           child: ListView(
             controller: scrollController,
+            physics: _activePointers.length >= 2
+                ? const NeverScrollableScrollPhysics()
+                : const AlwaysScrollableScrollPhysics(),
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
               Row(
                 children: [
-                  if (item.category != null && item.category!.isNotEmpty) ...[
+                  const SizedBox(width: 48),
+                  Expanded(
+                    child: Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 48,
+                    child: zoomPct != 100
+                        ? Align(
+                            alignment: Alignment.centerRight,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(6),
+                              onTap: () => setState(() => _zoomScale = 1.0),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: HunorColors.gold.withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: HunorColors.gold.withValues(alpha: 0.6),
+                                  ),
+                                ),
+                                child: Text(
+                                  '$zoomPct%',
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: HunorColors.gold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (item.category != null && item.category!.isNotEmpty)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
@@ -257,44 +397,64 @@ class NewsFeedPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        _categoryLabel(item.category),
-                        style: const TextStyle(fontSize: 11, color: HunorColors.orange, fontWeight: FontWeight.bold),
+                        NewsFeedPage.categoryLabel(item.category),
+                        style: TextStyle(
+                          fontSize: 11 * _zoomScale,
+                          color: HunorColors.orange,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                  ],
-                  if (item.authorName != null) ...[
-                    const Icon(Icons.account_circle_outlined, size: 16, color: HunorColors.muted),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        item.authorName!,
-                        style: const TextStyle(fontSize: 13, color: HunorColors.muted),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  if (item.authorName != null && item.authorName!.isNotEmpty)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.account_circle_outlined,
+                          size: 16 * _zoomScale,
+                          color: HunorColors.muted,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          item.authorName!,
+                          style: TextStyle(
+                            fontSize: 13 * _zoomScale,
+                            color: HunorColors.muted,
+                          ),
+                        ),
+                      ],
                     ),
-                  ] else
-                    const Spacer(),
-                  Text(_formatDate(item.publishedAt), style: const TextStyle(fontSize: 13, color: HunorColors.muted)),
+                  Text(
+                    NewsFeedPage.formatDate(item.publishedAt),
+                    style: TextStyle(
+                      fontSize: 13 * _zoomScale,
+                      color: HunorColors.muted,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
+              SelectableText(
                 item.title,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                style: TextStyle(
+                  fontSize: 22 * _zoomScale,
+                  height: 1.28,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
               ),
               const Divider(color: Colors.white12, height: 24),
 
-              // Képek és csatolmányok megjelenítése
+              // Képek és csatolmányok megjelenítése (levágás nélkül)
               if (item.media.isNotEmpty) ...[
-                for (final m in item.media) ...[
+                for (final m in item.media)
                   if (m.url.isNotEmpty && m.kind != 'video') ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
                         m.url,
                         width: double.infinity,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                       ),
                     ),
@@ -304,13 +464,16 @@ class NewsFeedPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: Text(
                           m.caption,
-                          style: const TextStyle(fontSize: 12, color: HunorColors.muted, fontStyle: FontStyle.italic),
+                          style: TextStyle(
+                            fontSize: 12 * _zoomScale,
+                            color: HunorColors.muted,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
                     ],
                     const SizedBox(height: 16),
                   ],
-                ],
               ] else if (item.imageUrls.isNotEmpty) ...[
                 for (final url in item.imageUrls) ...[
                   ClipRRect(
@@ -318,7 +481,7 @@ class NewsFeedPage extends StatelessWidget {
                     child: Image.network(
                       url,
                       width: double.infinity,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                     ),
                   ),
@@ -326,16 +489,24 @@ class NewsFeedPage extends StatelessWidget {
                 ],
               ],
 
-              // Teljes szöveges tartalom / leírás
+              // Teljes szöveges tartalom / leírás (kétujjas nagyítással és újratördeléssel)
               if (item.content.isNotEmpty)
-                Text(
+                SelectableText(
                   item.content,
-                  style: const TextStyle(fontSize: 15, height: 1.6, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 15 * _zoomScale,
+                    height: 1.6,
+                    color: Colors.white,
+                  ),
                 )
               else if (item.summary.isNotEmpty)
-                Text(
+                SelectableText(
                   item.summary,
-                  style: const TextStyle(fontSize: 15, height: 1.6, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 15 * _zoomScale,
+                    height: 1.6,
+                    color: Colors.white,
+                  ),
                 ),
 
               // Helyszín / Térkép
@@ -358,18 +529,28 @@ class NewsFeedPage extends StatelessWidget {
                           children: [
                             const Text(
                               'ESEMÉNY HELYSZÍNE',
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: HunorColors.muted),
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: HunorColors.muted,
+                              ),
                             ),
                             Text(
                               item.mapQuery!,
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                              style: TextStyle(
+                                fontSize: 13 * _zoomScale,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       TextButton.icon(
                         onPressed: () async {
-                          final uri = Uri.tryParse('https://maps.google.com/maps?q=${Uri.encodeComponent(item.mapQuery!)}');
+                          final uri = Uri.tryParse(
+                            'https://maps.google.com/maps?q=${Uri.encodeComponent(item.mapQuery!)}',
+                          );
                           if (uri != null && await canLaunchUrl(uri)) {
                             await launchUrl(uri, mode: LaunchMode.externalApplication);
                           }
@@ -385,29 +566,38 @@ class NewsFeedPage extends StatelessWidget {
               // Kapcsolódó források és hivatkozások
               if (item.links.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                const Text('Hivatkozások és források', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
+                Text(
+                  'Hivatkozások és források',
+                  style: TextStyle(
+                    fontSize: 14 * _zoomScale,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                ...item.links.map((l) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    ),
-                    onPressed: () async {
-                      final uri = Uri.tryParse(l.url);
-                      if (uri != null && await canLaunchUrl(uri)) {
-                        await launchUrl(uri, mode: LaunchMode.externalApplication);
-                      }
-                    },
-                    icon: const Icon(Icons.open_in_new, size: 16),
-                    label: Text(
-                      l.label.isNotEmpty ? l.label : l.url,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13),
+                ...item.links.map(
+                  (l) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        alignment: Alignment.centerLeft,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      ),
+                      onPressed: () async {
+                        final uri = Uri.tryParse(l.url);
+                        if (uri != null && await canLaunchUrl(uri)) {
+                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      icon: const Icon(Icons.open_in_new, size: 16),
+                      label: Text(
+                        l.label.isNotEmpty ? l.label : l.url,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13 * _zoomScale.clamp(1.0, 1.35)),
+                      ),
                     ),
                   ),
-                )),
+                ),
               ],
 
               if (item.externalUrl != null && item.externalUrl!.isNotEmpty) ...[

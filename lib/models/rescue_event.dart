@@ -25,6 +25,13 @@ class RescueEvent {
   DateTime get date => startsAt;
   String get details => description;
 
+  /// Igaz, ha az esemény dátuma / befejezési ideje már elmúlt.
+  bool isExpired([DateTime? reference]) {
+    final now = reference ?? DateTime.now();
+    final cutoff = endsAt ?? startsAt;
+    return cutoff.isBefore(now);
+  }
+
   factory RescueEvent.fromJson(Map<String, dynamic> json) {
     return RescueEvent(
       id: json['id']?.toString() ?? '',

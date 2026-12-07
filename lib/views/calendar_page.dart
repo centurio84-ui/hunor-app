@@ -42,6 +42,7 @@ class CalendarPage extends StatefulWidget {
 class _CalendarPageState extends State<CalendarPage> {
   late DateTime _currentMonth;
   late DateTime _selectedDate;
+  bool _showArchivedTab = false;
 
   @override
   void initState() {
@@ -84,12 +85,42 @@ class _CalendarPageState extends State<CalendarPage> {
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
+  bool _isArchivedEvent(AppStore store, RescueEvent e, DateTime now) {
+    final reg = store.eventRegistrations[e.id];
+    if (reg != null && !reg.isPublished) {
+      return true;
+    }
+    return e.isExpired(now);
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = context.watch<AppStore>();
+    final now = DateTime.now();
 
-    // Események szűrése a kiválasztott napra
-    final selectedDayEvents = store.events.where((e) => _isSameDay(e.date, _selectedDate)).toList();
+    // Események szűrése a kiválasztott napra (fenti naptárrácsból bármely múltbeli/jövőbeli nap visszanézhető)
+    final selectedDayEvents = store.events
+        .where((e) => _isSameDay(e.date, _selectedDate))
+        .toList()
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+
+    // Közelgő események: legközelebbi (soron következő) legelöl!
+    final upcomingEvents = store.events
+        .where((e) => !_isArchivedEvent(store, e, now))
+        .toList()
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+
+    // Archív események: legutóbb lejárt esemény legelöl, hogy könnyű legyen visszanézni!
+    final archivedEvents = store.events
+        .where((e) => _isArchivedEvent(store, e, now))
+        .toList()
+      ..sort((a, b) => b.startsAt.compareTo(a.startsAt));
+
+    final nextEventId = upcomingEvents.firstOrNull?.id;
+    final activeTabEvents = _showArchivedTab ? archivedEvents : upcomingEvents;
+    final visibleTabEvents = activeTabEvents
+        .where((e) => !selectedDayEvents.contains(e))
+        .toList();
 
     return RefreshIndicator(
       onRefresh: store.loadData,
@@ -232,50 +263,121 @@ class _CalendarPageState extends State<CalendarPage> {
 
           const SizedBox(height: 20),
 
-          // 5. Szervezet összes eseménye és gyakorlata (Mindig látható az azonnali áttekintéshez)
+          // 5. Közelgő vs. Archív szervezeti események (lejárt események automatikusan az Archív fülre kerülnek)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Row(
               children: [
-                const Icon(Icons.event_available, color: HunorColors.gold, size: 18),
-                const SizedBox(width: 8),
-                const Text(
-                  'SZERVEZETI ESEMÉNYEK ÉS GYAKORLATOK',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.8,
-                    color: HunorColors.muted,
-                  ),
+                Icon(
+                  _showArchivedTab ? Icons.inventory_2_outlined : Icons.event_available,
+                  color: HunorColors.gold,
+                  size: 18,
                 ),
-                const Spacer(),
-                Text(
-                  '${store.events.length} esemény',
-                  style: const TextStyle(color: HunorColors.muted, fontSize: 11),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'SZERVEZETI ESEMÉNYEK ÉS GYAKORLATOK',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.8,
+                      color: HunorColors.muted,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 6),
 
-          if (store.events.isEmpty)
+          // Fülválasztó: Közelgő (alapértelmezett) | Archív
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: HunorColors.navyCard,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: HunorColors.line),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildEventsTabButton(
+                    selected: !_showArchivedTab,
+                    icon: Icons.upcoming_rounded,
+                    label: 'Közelgő (${upcomingEvents.length})',
+                    onTap: () => setState(() => _showArchivedTab = false),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: _buildEventsTabButton(
+                    selected: _showArchivedTab,
+                    icon: Icons.archive_outlined,
+                    label: 'Archív (${archivedEvents.length})',
+                    onTap: () => setState(() => _showArchivedTab = true),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          if (activeTabEvents.isEmpty)
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 color: HunorColors.navyCard,
                 borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: HunorColors.line),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'Nincs rögzített esemény ebben a szervezetben.',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: HunorColors.muted),
+                  _showArchivedTab
+                      ? 'Még nincs lejárt (archivált) esemény.'
+                      : 'Jelenleg nincs soron következő meghirdetett esemény.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: HunorColors.muted,
+                  ),
                 ),
               ),
             )
+          else if (visibleTabEvents.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: HunorColors.navyCard,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: HunorColors.line),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.arrow_upward_rounded, color: HunorColors.gold, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _showArchivedTab
+                          ? 'A kiválasztott napon lévő archív esemény fent látható.'
+                          : 'A soron következő esemény fent, a kiválasztott napnál látható.',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: HunorColors.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
           else
-            for (final e in store.events)
-              if (!selectedDayEvents.contains(e))
-                _buildEventCard(context, store, e),
+            for (final e in visibleTabEvents)
+              _buildEventCard(
+                context,
+                store,
+                e,
+                isNextUpcoming: !_showArchivedTab && e.id == nextEventId,
+              ),
         ],
       ),
     );
@@ -493,19 +595,72 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  Widget _buildEventCard(BuildContext context, AppStore s, RescueEvent e) {
+  Widget _buildEventsTabButton({
+    required bool selected,
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: selected ? HunorColors.gold : Colors.transparent,
+      borderRadius: BorderRadius.circular(9),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(9),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? HunorColors.navy : HunorColors.muted,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
+                    color: selected ? HunorColors.navy : Colors.white70,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEventCard(
+    BuildContext context,
+    AppStore s,
+    RescueEvent e, {
+    bool isNextUpcoming = false,
+  }) {
     final r = s.eventResponses[e.id];
     final reg = s.eventRegistrations[e.id];
     final part = s.eventParticipations[e.id];
-    final past = e.date.isBefore(DateTime.now());
+    final past = _isArchivedEvent(s, e, DateTime.now());
     final shift = FirefighterShift.forDate(e.date);
+    final canStillRegister =
+        !past && (reg == null || (reg.isPublished && reg.isRegistrationOpen && !reg.isFull));
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       color: HunorColors.navyCard,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: HunorColors.line),
+        side: BorderSide(
+          color: isNextUpcoming
+              ? HunorColors.gold.withOpacity(0.75)
+              : HunorColors.line,
+          width: isNextUpcoming ? 1.5 : 1.0,
+        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -553,6 +708,65 @@ class _CalendarPageState extends State<CalendarPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (isNextUpcoming || past || canStillRegister) ...[
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          if (isNextUpcoming)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: HunorColors.gold.withOpacity(0.18),
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(color: HunorColors.gold.withOpacity(0.5)),
+                              ),
+                              child: const Text(
+                                'SORON KÖVETKEZŐ',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.5,
+                                  color: HunorColors.gold,
+                                ),
+                              ),
+                            ),
+                          if (canStillRegister && r != 'going')
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: HunorColors.success.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: const Text(
+                                'Jelentkezhető',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: HunorColors.success,
+                                ),
+                              ),
+                            ),
+                          if (past)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: HunorColors.surface2,
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: const Text(
+                                'Lezárult / Archív',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: HunorColors.muted,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                    ],
                     Text(e.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white)),
                     const SizedBox(height: 4),
                     Text(_date(e.date), style: const TextStyle(color: HunorColors.muted, fontSize: 12)),

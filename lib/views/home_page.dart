@@ -17,7 +17,9 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppStore>();
     final now = DateTime.now();
-    final next = s.events.where((e) => e.date.isAfter(now)).firstOrNull;
+    final upcomingEvents = s.events.where((e) => !e.isExpired(now)).toList()
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    final next = upcomingEvents.firstOrNull;
     final activeAlerts = s.alerts.where((a) => a.isActive).length;
     final u = s.currentUser;
     final org = s.currentOrganization;
@@ -308,8 +310,8 @@ class HomePage extends StatelessWidget {
               Expanded(
                 child: _StatCard(
                   icon: Icons.calendar_month_outlined,
-                  value: '${s.events.length}',
-                  label: 'Szervezeti esemény',
+                  value: '${upcomingEvents.length}',
+                  label: 'Közelgő esemény',
                 ),
               ),
             ],
