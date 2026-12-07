@@ -13,14 +13,13 @@ class _VictimTemplate {
     required this.injuryType,
     required this.defaultCareNotes,
     required this.color,
-    this.defaultCount = 1,
   });
 
   final String title;
   final String injuryType;
   final String defaultCareNotes;
   final Color color;
-  final int defaultCount;
+  final int defaultCount = 1;
 }
 
 const List<_VictimTemplate> _victimTemplates = [
