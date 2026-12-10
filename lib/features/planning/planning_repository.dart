@@ -27,6 +27,22 @@ class PlanningRepository {
     return fetchCheckpointCatalog(includeInactive: true);
   }
 
+  /// Fetches recent EXCON evaluations from Supabase (if available) for live 3D status coloring.
+  Future<List<Map<String, dynamic>>> fetchExconEvaluationsFor3D() async {
+    try {
+      final rows = await _client
+          .from('excon_evaluations')
+          .select('checkpoint_code, score, comment, evaluator_name, created_at')
+          .order('created_at', ascending: false)
+          .limit(300);
+      return [
+        for (final r in rows) Map<String, dynamic>.from(r),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<ExerciseScene3D> fetchExerciseScene3D(String exerciseId) async {
     try {
       final row = await _client

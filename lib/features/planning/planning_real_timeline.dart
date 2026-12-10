@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/hunor_theme.dart';
+import 'container_3d_planner_tab.dart';
 import 'planning_catalog_panel.dart' show planningHours;
 import 'planning_models.dart';
 import 'planning_repository.dart';
@@ -69,11 +70,13 @@ class PlanningRealTimeline extends StatefulWidget {
     required this.exerciseId,
     required this.repository,
     this.onSavingChanged,
+    this.onFocusIn3D,
   });
 
   final String exerciseId;
   final PlanningRepository repository;
   final ValueChanged<bool>? onSavingChanged;
+  final ValueChanged<Planner3DFocusTarget>? onFocusIn3D;
 
   @override
   State<PlanningRealTimeline> createState() => _PlanningRealTimelineState();
@@ -336,15 +339,51 @@ class _PlanningRealTimelineState extends State<PlanningRealTimeline> {
     });
   }
 
+  String? _primaryCpOfBubble(ExerciseBubble b) {
+    if (b.checkpointId != null && b.checkpointId!.isNotEmpty) {
+      return b.checkpointId;
+    }
+    final list = b.specs['checkpoint_ids'];
+    if (list is List && list.isNotEmpty) {
+      final first = list.first?.toString().trim() ?? '';
+      if (first.isNotEmpty) return first;
+    }
+    final rawCode = b.specs['insarag_code']?.toString().trim() ?? '';
+    if (rawCode.isNotEmpty) {
+      return rawCode.split(RegExp(r'[,;\s]+')).first;
+    }
+    return null;
+  }
+
   Future<void> _openRealBlockDialog(
     ExerciseTimelineBlock block,
     ExerciseBubble bubble,
   ) async {
+    final canFocus = widget.onFocusIn3D != null &&
+        (_primaryCpOfBubble(bubble) != null ||
+            bubble.specs['source_3d_id'] != null ||
+            bubble.discipline == BubbleDiscipline.medical);
     final result = await showDialog<_RealBlockEdit>(
       context: context,
-      builder: (_) => _RealBlockDialog(bubble: bubble, block: block),
+      builder: (_) => _RealBlockDialog(
+        bubble: bubble,
+        block: block,
+        canFocus3D: canFocus,
+      ),
     );
     if (!mounted || result == null) return;
+    if (result.focus3D) {
+      widget.onFocusIn3D?.call(
+        Planner3DFocusTarget(
+          checkpointId: _primaryCpOfBubble(bubble),
+          source3dId: bubble.specs['source_3d_id']?.toString(),
+          casualtyId:
+              bubble.discipline == BubbleDiscipline.medical ? bubble.id : null,
+          nonce: DateTime.now().microsecondsSinceEpoch,
+        ),
+      );
+      return;
+    }
     await _commitRealUpdate(
       block,
       timing: TimelineTiming(result.start, result.duration),
@@ -1274,18 +1313,25 @@ class _RealBlockEdit {
     required this.start,
     required this.duration,
     required this.status,
+    this.focus3D = false,
   });
 
   final double start;
   final double duration;
   final TimelineStatus status;
+  final bool focus3D;
 }
 
 class _RealBlockDialog extends StatefulWidget {
-  const _RealBlockDialog({required this.bubble, required this.block});
+  const _RealBlockDialog({
+    required this.bubble,
+    required this.block,
+    this.canFocus3D = false,
+  });
 
   final ExerciseBubble bubble;
   final ExerciseTimelineBlock block;
+  final bool canFocus3D;
 
   @override
   State<_RealBlockDialog> createState() => _RealBlockDialogState();
@@ -1431,6 +1477,29 @@ class _RealBlockDialogState extends State<_RealBlockDialog> {
                   ),
                 ],
               ),
+              if (widget.canFocus3D) ...[
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(
+                      context,
+                      _RealBlockEdit(
+                        start: 0,
+                        duration: 1,
+                        status: _status,
+                        focus3D: true,
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.view_in_ar_rounded,
+                      size: 18,
+                      color: Color(0xFF38BDF8),
+                    ),
+                    label: const Text('Ugrás és fókuszálás a 3D modellben'),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/hunor_theme.dart';
+import 'container_3d_planner_tab.dart';
 import 'planning_catalog_panel.dart' show planningDragFeedback, planningHours;
 import 'planning_models.dart';
 import 'planning_repository.dart';
@@ -50,11 +51,15 @@ class PlanningTimelinePlanner extends StatefulWidget {
     required this.exerciseId,
     required this.repository,
     this.onSavingChanged,
+    this.jumpRequest,
+    this.onFocusIn3D,
   });
 
   final String exerciseId;
   final PlanningRepository repository;
   final ValueChanged<bool>? onSavingChanged;
+  final PlannerTimelineJumpRequest? jumpRequest;
+  final ValueChanged<Planner3DFocusTarget>? onFocusIn3D;
 
   @override
   State<PlanningTimelinePlanner> createState() =>
@@ -90,6 +95,8 @@ class _PlanningTimelinePlannerState extends State<PlanningTimelinePlanner> {
   // Élő DAW ejtési vonal (melyik sor felett és hányadik óránál tart az egér)
   String? _hoverTrackKey;
   double? _hoverHour;
+  String? _highlightedBlockId;
+  PlannerTimelineJumpRequest? _handledJump;
 
   static DateTime _defaultStartex() {
     final now = DateTime.now();
@@ -178,6 +185,154 @@ class _PlanningTimelinePlannerState extends State<PlanningTimelinePlanner> {
   }
 
   @override
+  void didUpdateWidget(covariant PlanningTimelinePlanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.jumpRequest != null && widget.jumpRequest != _handledJump && !_loading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _applyTimelineJumpRequest();
+      });
+    }
+  }
+
+  String _normCpKey(String raw) => raw
+      .trim()
+      .replaceFirst(RegExp(r'^INSARAG-', caseSensitive: false), '');
+
+  bool _bubbleMatchesCp(ExerciseBubble b, String cpIdOrCode) {
+    if (cpIdOrCode.isEmpty) return false;
+    final target = _normCpKey(cpIdOrCode);
+    if (b.checkpointId != null && _normCpKey(b.checkpointId!) == target) {
+      return true;
+    }
+    final list = b.specs['checkpoint_ids'];
+    if (list is List &&
+        list.any((x) => x != null && _normCpKey(x.toString()) == target)) {
+      return true;
+    }
+    final rawCode = b.specs['insarag_code']?.toString() ?? '';
+    for (final part in rawCode.split(RegExp(r'[,;\s]+'))) {
+      if (part.isNotEmpty && _normCpKey(part) == target) return true;
+    }
+    return rawCode.contains(target);
+  }
+
+  String? _primaryCpOfBubble(ExerciseBubble b) {
+    if (b.checkpointId != null && b.checkpointId!.isNotEmpty) {
+      return b.checkpointId;
+    }
+    final list = b.specs['checkpoint_ids'];
+    if (list is List && list.isNotEmpty) {
+      final first = list.first?.toString().trim() ?? '';
+      if (first.isNotEmpty) return first;
+    }
+    final rawCode = b.specs['insarag_code']?.toString().trim() ?? '';
+    if (rawCode.isNotEmpty) {
+      return rawCode.split(RegExp(r'[,;\s]+')).first;
+    }
+    return null;
+  }
+
+  void _triggerFocus3DForBubble(ExerciseBubble b) {
+    final cb = widget.onFocusIn3D;
+    if (cb == null) return;
+    cb(
+      Planner3DFocusTarget(
+        checkpointId: _primaryCpOfBubble(b),
+        source3dId: b.specs['source_3d_id']?.toString(),
+        casualtyId: b.discipline == BubbleDiscipline.medical ? b.id : null,
+        nonce: DateTime.now().microsecondsSinceEpoch,
+      ),
+    );
+  }
+
+  void _applyTimelineJumpRequest() {
+    final req = widget.jumpRequest;
+    final ex = _exercise;
+    if (!mounted || req == null || ex == null || req == _handledJump) return;
+    _handledJump = req;
+
+    final bubbleById = {for (final b in ex.bubbles) b.id: b};
+
+    // 1. Find matching scheduled block first
+    ExerciseTimelineBlock? targetBlk;
+    if (req.timelineEventId != null && req.timelineEventId!.isNotEmpty) {
+      targetBlk = _blocks.where((b) => b.id == req.timelineEventId).firstOrNull;
+    }
+    if (targetBlk == null && req.source3dId != null && req.source3dId!.isNotEmpty) {
+      targetBlk = _blocks.where((blk) {
+        final b = bubbleById[blk.bubbleId];
+        return b != null && b.specs['source_3d_id']?.toString() == req.source3dId;
+      }).firstOrNull;
+    }
+    if (targetBlk == null && req.bubbleId != null && req.bubbleId!.isNotEmpty) {
+      targetBlk = _blocks.where((blk) => blk.bubbleId == req.bubbleId).firstOrNull;
+    }
+    if (targetBlk == null && req.checkpointId != null && req.checkpointId!.isNotEmpty) {
+      targetBlk = _blocks.where((blk) {
+        final b = bubbleById[blk.bubbleId];
+        return b != null && _bubbleMatchesCp(b, req.checkpointId!);
+      }).firstOrNull;
+    }
+
+    if (targetBlk != null) {
+      final b = bubbleById[targetBlk.bubbleId];
+      setState(() {
+        _sectorFilter = _allSectors;
+        _highlightedBlockId = targetBlk!.id;
+      });
+      if (_hScroll.hasClients) {
+        final targetOffset = math.max(0.0, targetBlk.planned.start * _pixelsPerHour - 120);
+        _hScroll.animateTo(
+          targetOffset.clamp(0.0, _hScroll.position.maxScrollExtent),
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+        );
+      }
+      if (b != null) {
+        _editBlockDialog(targetBlk, b);
+      }
+      return;
+    }
+
+    // 2. If unscheduled bubble exists for that checkpoint / 3D item, highlight in left palette & notify
+    final unscheduledMatch = ex.bubbles.where((b) {
+      if (req.source3dId != null &&
+          req.source3dId!.isNotEmpty &&
+          b.specs['source_3d_id']?.toString() == req.source3dId) {
+        return true;
+      }
+      if (req.checkpointId != null &&
+          req.checkpointId!.isNotEmpty &&
+          _bubbleMatchesCp(b, req.checkpointId!)) {
+        return true;
+      }
+      return false;
+    }).firstOrNull;
+
+    if (unscheduledMatch != null) {
+      setState(() {
+        _sectorFilter = _allSectors;
+        _paletteKindFilter = _trackKindOf(unscheduledMatch);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '„${unscheduledMatch.title}” még nincs időpontra ütemezve – húzd be a bal oldali sávból az idővonalra!',
+          ),
+        ),
+      );
+    } else if (req.checkpointId != null && req.checkpointId!.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'A(z) ${req.checkpointId} checkpoint még nincs felhelyezve az idővonalra.',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _hScroll.dispose();
     _vScroll.dispose();
@@ -216,6 +371,11 @@ class _PlanningTimelinePlannerState extends State<PlanningTimelinePlanner> {
           _sectorFilter = _allSectors;
         }
       });
+      if (widget.jumpRequest != null && widget.jumpRequest != _handledJump) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _applyTimelineJumpRequest();
+        });
+      }
     } on PlanningTimelineUnavailable {
       if (mounted) {
         setState(() => _loadError =
@@ -328,14 +488,52 @@ class _PlanningTimelinePlannerState extends State<PlanningTimelinePlanner> {
   ) async {
     final result = await showDialog<_PlannedBlockEdit>(
       context: context,
-      builder: (_) => _PlannedBlockDialog(bubble: bubble, block: block),
+      builder: (_) => _PlannedBlockDialog(
+        bubble: bubble,
+        block: block,
+        canFocus3D: widget.onFocusIn3D != null &&
+            (_primaryCpOfBubble(bubble) != null ||
+                bubble.specs['source_3d_id'] != null ||
+                bubble.discipline == BubbleDiscipline.medical),
+      ),
     );
     if (!mounted || result == null) return;
+    if (result.focus3D) {
+      _triggerFocus3DForBubble(bubble);
+      return;
+    }
     if (result.delete) {
       await _removeBlock(block);
       return;
     }
     await _write(() async {
+      ExerciseBubble currentBubble = bubble;
+      final prevResp =
+          (bubble.specs['responsible'] ?? bubble.specs['assigned_team'] ?? '')
+              .toString();
+      if (result.responsible != prevResp) {
+        final nextSpecs = <String, dynamic>{
+          ...bubble.specs,
+          'responsible': result.responsible,
+          if (bubble.discipline == BubbleDiscipline.medical)
+            'assigned_team': result.responsible,
+        };
+        currentBubble = await widget.repository.updateBubbleDetails(
+          bubble: bubble,
+          estimatedHours: bubble.estimatedHours,
+          title: bubble.title,
+          specs: nextSpecs,
+        );
+        if (_exercise != null) {
+          _exercise = (
+            sectors: _exercise!.sectors,
+            bubbles: [
+              for (final b in _exercise!.bubbles)
+                if (b.id == currentBubble.id) currentBubble else b,
+            ],
+          );
+        }
+      }
       final updated = await widget.repository.updatePlannedTimeline(
         block: block,
         sectorId: block.sectorId,
@@ -1311,19 +1509,30 @@ class _PlanningTimelinePlannerState extends State<PlanningTimelinePlanner> {
     final dispEnd = _snapQuarterHour(timing.end);
     final dispDur = math.max(0.25, _snapQuarterHour(timing.duration));
 
+    final isHighlighted = _highlightedBlockId == block.id;
+    final has3DLink = widget.onFocusIn3D != null &&
+        (_primaryCpOfBubble(bubble) != null ||
+            bubble.specs['source_3d_id'] != null ||
+            bubble.discipline == BubbleDiscipline.medical);
+
     return Positioned(
       left: leftPx,
       top: 5.0 + lane * _laneHeight,
       width: widthPx,
       height: _laneHeight - 6,
       child: Material(
-        color: accent.withValues(alpha: 0.28),
+        color: isHighlighted
+            ? HunorColors.gold.withValues(alpha: 0.36)
+            : accent.withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(7),
-        elevation: 2,
+        elevation: isHighlighted ? 6 : 2,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7),
-            border: Border.all(color: accent, width: 1.6),
+            border: Border.all(
+              color: isHighlighted ? HunorColors.gold : accent,
+              width: isHighlighted ? 2.4 : 1.6,
+            ),
           ),
           child: Row(
             children: [
@@ -1438,6 +1647,22 @@ class _PlanningTimelinePlannerState extends State<PlanningTimelinePlanner> {
                 ),
               ),
 
+              if (has3DLink && widthPx >= 110)
+                Tooltip(
+                  message: 'Fókuszálás a 3D Konténerváz tervezőben',
+                  child: InkWell(
+                    onTap: () => _triggerFocus3DForBubble(bubble),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Icon(
+                        Icons.view_in_ar_rounded,
+                        size: 15,
+                        color: Colors.lightBlueAccent.shade100,
+                      ),
+                    ),
+                  ),
+                ),
+
               // Jobb fogantyú (hossz nyújtása / rövidítése)
               MouseRegion(
                 cursor: SystemMouseCursors.resizeLeftRight,
@@ -1496,23 +1721,29 @@ class _PlannedBlockEdit {
     required this.start,
     required this.duration,
     required this.notes,
+    this.responsible = '',
     this.delete = false,
+    this.focus3D = false,
   });
 
   final double start;
   final double duration;
   final String notes;
+  final String responsible;
   final bool delete;
+  final bool focus3D;
 }
 
 class _PlannedBlockDialog extends StatefulWidget {
   const _PlannedBlockDialog({
     required this.bubble,
     required this.block,
+    this.canFocus3D = false,
   });
 
   final ExerciseBubble bubble;
   final ExerciseTimelineBlock block;
+  final bool canFocus3D;
 
   @override
   State<_PlannedBlockDialog> createState() => _PlannedBlockDialogState();
@@ -1522,6 +1753,7 @@ class _PlannedBlockDialogState extends State<_PlannedBlockDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _start;
   late final TextEditingController _duration;
+  late final TextEditingController _responsible;
   late final TextEditingController _notes;
 
   @override
@@ -1533,6 +1765,12 @@ class _PlannedBlockDialogState extends State<_PlannedBlockDialog> {
     _duration = TextEditingController(
       text: planningHours(widget.block.planned.duration),
     );
+    _responsible = TextEditingController(
+      text: (widget.bubble.specs['responsible'] ??
+              widget.bubble.specs['assigned_team'] ??
+              '')
+          .toString(),
+    );
     _notes = TextEditingController(text: widget.block.notes);
   }
 
@@ -1540,6 +1778,7 @@ class _PlannedBlockDialogState extends State<_PlannedBlockDialog> {
   void dispose() {
     _start.dispose();
     _duration.dispose();
+    _responsible.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -1554,6 +1793,7 @@ class _PlannedBlockDialogState extends State<_PlannedBlockDialog> {
       _PlannedBlockEdit(
         start: _parseNum(_start.text)!,
         duration: _parseNum(_duration.text)!,
+        responsible: _responsible.text.trim(),
         notes: _notes.text.trim(),
       ),
     );
@@ -1561,10 +1801,34 @@ class _PlannedBlockDialogState extends State<_PlannedBlockDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final cpLabel = (widget.bubble.specs['insarag_code'] ??
+            widget.bubble.checkpointId ??
+            '')
+        .toString()
+        .trim();
+
     return AlertDialog(
-      title: Text(widget.bubble.title),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(widget.bubble.title),
+          if (cpLabel.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'INSARAG CP: $cpLabel',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF38BDF8),
+                ),
+              ),
+            ),
+        ],
+      ),
       content: SizedBox(
-        width: 400,
+        width: 430,
         child: Form(
           key: _formKey,
           child: Column(
@@ -1607,14 +1871,46 @@ class _PlannedBlockDialogState extends State<_PlannedBlockDialog> {
               ),
               const SizedBox(height: 12),
               TextFormField(
+                controller: _responsible,
+                decoration: const InputDecoration(
+                  labelText: 'Felelős raj / EXCON értékelő',
+                  hintText: 'pl. HUNOR Alfa raj / EXCON Megfigyelő',
+                  prefixIcon: Icon(Icons.badge_outlined, size: 18),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
                 controller: _notes,
                 minLines: 2,
                 maxLines: 4,
                 decoration: const InputDecoration(
-                  labelText: 'Idővonali megjegyzés',
+                  labelText: 'Részletes feladat & EXCON megjegyzés',
                   alignLabelWithHint: true,
                 ),
               ),
+              if (widget.canFocus3D) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(
+                      context,
+                      const _PlannedBlockEdit(
+                        start: 0,
+                        duration: 1,
+                        notes: '',
+                        focus3D: true,
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.view_in_ar_rounded,
+                      size: 18,
+                      color: Color(0xFF38BDF8),
+                    ),
+                    label: const Text('Ugrás és fókuszálás a 3D modellben'),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

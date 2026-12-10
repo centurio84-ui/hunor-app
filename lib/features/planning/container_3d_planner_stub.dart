@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'container_3d_planner_tab.dart';
 import 'planning_repository.dart';
 
 class Container3DPlannerTabImpl extends StatelessWidget {
@@ -9,12 +10,16 @@ class Container3DPlannerTabImpl extends StatelessWidget {
     this.exerciseTitle,
     this.repository,
     this.onSavingChanged,
+    this.focusTarget,
+    this.onOpenInTimeline,
   });
 
   final String? exerciseId;
   final String? exerciseTitle;
   final PlanningRepository? repository;
   final ValueChanged<bool>? onSavingChanged;
+  final Planner3DFocusTarget? focusTarget;
+  final ValueChanged<PlannerTimelineJumpRequest>? onOpenInTimeline;
 
   @override
   Widget build(BuildContext context) {
