@@ -339,7 +339,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
 
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
       final iframe = _createElement('iframe')
-        ..src = '3d_container_planner.html?v=6'
+        ..src = '3d_container_planner.html?v=7'
         ..setAttribute('allow', 'accelerometer; gyroscope')
         ..setAttribute('title', '3D Konténerváz tervező');
       iframe.style
@@ -838,6 +838,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
       'lifting_concrete' => 'Emelendő betonelem (Lifting & Moving)',
       'wood_beam_30x30x100' => 'Fagerenda áthatolás (14.9.6)',
       'breach_wall' => '4-szekciós beton áttörőfal (14.9.2)',
+      'ceiling_slab' => 'Födém / Tető betonelem (14.9.1 / 14.9.3–4)',
       'concrete_column' => 'Betonoszlop / Gerenda (14.9.5)',
       'rope_vertical' => 'Függőleges alpin pont ≥10 m (14.12.2)',
       'rope_highline' => 'Átlós kötélpálya – Highline Δh ≥10 m (14.12.3)',
@@ -979,6 +980,7 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
           'lifting_concrete',
           'wood_beam_30x30x100',
           'breach_wall',
+          'ceiling_slab',
           'concrete_column',
           'rope_vertical',
           'rope_highline',
@@ -1035,8 +1037,18 @@ class _Container3DPlannerTabImplState extends State<Container3DPlannerTabImpl> {
             if (to['hotCut'] != false) extraParts.add('Forró vágás');
           }
           if (obs.type == 'rope_vertical' || obs.type == 'rope_highline') {
-            final h = (to['heightM'] as num?)?.toDouble() ?? 10.0;
-            extraParts.add('h=${h.toStringAsFixed(1)} m');
+            final h = (to['heightM'] as num?)?.toDouble() ??
+                (to['heightMeters'] as num?)?.toDouble() ??
+                10.0;
+            final span = (to['spanM'] as num?)?.toDouble();
+            final dh = (to['deltaHM'] as num?)?.toDouble();
+            if (obs.type == 'rope_highline' && span != null && dh != null) {
+              extraParts.add(
+                'Δh=${dh.toStringAsFixed(1)} m, fesztáv=${span.toStringAsFixed(1)} m',
+              );
+            } else {
+              extraParts.add('h=${h.toStringAsFixed(1)} m');
+            }
           }
           if (extraParts.isNotEmpty) {
             specSummary = '$specSummary | ${extraParts.join(", ")}';

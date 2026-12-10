@@ -134,6 +134,30 @@
             font-size: 9.5px;
             border-radius: 5px;
         }
+        .cont-header-badge {
+            pointer-events: auto;
+            cursor: pointer;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            color: #f8fafc;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+            transform: translateY(-6px);
+            transition: transform 0.12s ease, border-color 0.12s ease;
+        }
+        .cont-header-badge:hover {
+            transform: translateY(-8px) scale(1.04);
+            border-color: #38bdf8;
+        }
+        .cont-header-selected {
+            border: 1.5px solid #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
         .cp-theme-normal {
             background: rgba(15, 23, 42, 0.90);
             border: 1px solid rgba(56, 189, 248, 0.75);
@@ -330,6 +354,10 @@
                                 <span class="truncate pr-1">🧱 4-szekciós beton áttörőfal</span>
                                 <span class="text-[9.5px] text-slate-400 font-mono shrink-0">14.9.2</span>
                             </button>
+                            <button data-placetype="obs:ceiling_slab" data-search="födém tető betonelem áttörés felülről alulról piszkos tiszta 14.9.1 14.9.3 14.9.4" onclick="startPlacementMode('obstacle', 'ceiling_slab', 'Födém / Tető betonelem')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-100 border border-sky-500/25 flex items-center justify-between text-left">
+                                <span class="truncate pr-1">⬆️ Födém / Tető betonelem</span>
+                                <span class="text-[9.5px] text-sky-300 font-mono shrink-0">14.9.1/3/4</span>
+                            </button>
                             <button data-placetype="obs:concrete_column" data-na-light="true" data-search="betonoszlop gerenda 14.9.5 vasbeton oszlop átvágása 300mm 450mm" onclick="startPlacementMode('obstacle', 'concrete_column', 'Betonoszlop / Gerenda (14.9.5)')" class="catalog-item-btn w-full px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-stone-100 border border-white/10 flex items-center justify-between text-left">
                                 <span class="truncate pr-1">🏛️ Betonoszlop / Gerenda (14.9.5)</span>
                                 <span data-na-badge="14.9.5" class="text-[9.5px] text-stone-300 font-mono shrink-0">14.9.5</span>
@@ -484,10 +512,14 @@
 
                         <div class="w-px h-5 bg-white/10 mx-0.5 shrink-0"></div>
 
-                        <!-- 4. Segédeszközök: Igazítás: Be/Ki + 3 állású INSARAG címke-kapcsoló -->
-                        <button id="btn-snap" onclick="toggleSnap()" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 border border-transparent transition whitespace-nowrap flex items-center gap-1.5 shrink-0" title="Rácsra és szögre igazítás (10cm / 15°)">
-                            <span id="snap-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                            <span>Igazítás: Ki</span>
+                        <!-- 4. Segédeszközök: Igazítás: Be/Ki + Szint-metszet + 3 állású INSARAG címke-kapcsoló -->
+                        <button id="btn-snap" onclick="toggleSnap()" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-950/70 text-emerald-200 border border-emerald-500/40 transition whitespace-nowrap flex items-center gap-1.5 shrink-0" title="Mágneses ISO konténer-illesztés + rácsra/szögre igazítás (10cm / 15°)">
+                            <span id="snap-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>Igazítás: Be</span>
+                        </button>
+
+                        <button id="btn-section-view" onclick="cycleSectionViewMode()" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 border border-white/10 transition whitespace-nowrap flex items-center gap-1 shrink-0" title="Emeletes pálya szint-metszet: Minden szint / Felső padló röntgen / Csak alsó szint">
+                            <span>🏢 Szint: Mind</span>
                         </button>
 
                         <!-- 3 állású INSARAG címke-kapcsoló -->
@@ -625,11 +657,17 @@
                         </div>
 
                         <div>
-                            <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">Gyors összeépítés (max. 8+ konténerig szabadon)</label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[10.5px] font-semibold text-slate-400">Gyors összeépítés (üres ISO váz csatolása)</label>
+                                <span class="text-[9.5px] text-emerald-400 font-semibold">Mágneses ISO</span>
+                            </div>
                             <div class="grid grid-cols-3 gap-1.5">
-                                <button onclick="addRelativeContainer('side')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition">+ Mellé</button>
-                                <button onclick="addRelativeContainer('top')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition">+ Fölé</button>
-                                <button onclick="addRelativeContainer('end')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition">+ Mögé</button>
+                                <button onclick="addRelativeContainer('side', false)" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition" title="Üres konténerváz pontos illesztése mellé">+ Mellé</button>
+                                <button onclick="addRelativeContainer('top', false)" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition" title="Üres konténerváz pontos ráépítése a tetejére">+ Fölé</button>
+                                <button onclick="addRelativeContainer('end', false)" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 transition" title="Üres konténerváz pontos illesztése mögé">+ Mögé</button>
+                            </div>
+                            <div id="cont-collision-alert" class="hidden mt-1.5 text-[10px] font-bold rounded-lg px-2 py-1.5 bg-rose-950/90 border border-rose-500/70 text-rose-200">
+                                ⛔ Térbeli ütközés (OBB): ez a konténer metszi egy másik konténer befoglaló testét!
                             </div>
                         </div>
 
@@ -678,6 +716,12 @@
                                 <input id="window-offset-input" type="number" step="0.2" oninput="updateSelectedWindowPlacement()" class="w-full bg-slate-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white">
                             </div>
                         </div>
+                        <div class="text-[10px] text-slate-400 leading-snug">
+                            💡 A portál a 3D térben a <strong class="text-sky-300">Mozgatás (W)</strong> nyíllal is csúsztatható a fal mentén.
+                        </div>
+                        <button id="btn-mirror-neighbor-portal" type="button" onclick="openMatchingPortalOnNeighbor()" class="w-full py-1.5 px-2.5 rounded-lg bg-sky-950/80 hover:bg-sky-900 text-sky-200 border border-sky-500/40 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                            <span>⇄ Átjáró átnyitása a szomszédos konténerbe</span>
+                        </button>
                     </div>
 
                     <!-- C) AKADÁLY / ZÓNA / ALPIN / JELÖLŐPONT KONTEXTUS -->
@@ -745,16 +789,17 @@
                                     <select id="rope-secondary-cont-select" onchange="updateSelectedSecondaryContainer(this.value)" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs text-white"></select>
                                 </div>
                             </div>
+                            <div id="rope-telemetry-box" class="rounded-lg px-2 py-1.5 bg-slate-900/90 border border-cyan-500/30 text-[10px] font-semibold text-cyan-100"></div>
                             <div class="text-[9.5px] text-cyan-200/90 leading-snug">
-                                Követelmény: szimulált „élő” áldozat mentése ≥ 10 m magasságból / szintkülönbséggel. Két konténer között a magasabb szint öröklődik.
+                                Követelmény: szimulált „élő” áldozat mentése ≥ 10 m magasságból / szintkülönbséggel. A kötélpálya dinamikusan összeköti a kiinduló és a mélyponti konténert.
                             </div>
                         </div>
 
                         <!-- INSARAG JELÖLŐPONT (MARKING POINT) ÉPÜLETJELÖLŐ TÁBLA ADATAI -->
                         <div id="marking-point-box" class="hidden bg-amber-950/35 border border-amber-400/45 rounded-xl p-2.5 flex-col gap-2">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-1">
                                 <span class="text-[11px] font-extrabold text-amber-300">🔶 INSARAG Jelölőtábla adatai</span>
-                                <span class="text-[9.5px] font-mono text-amber-200/80">1×1m szabvány</span>
+                                <button type="button" onclick="syncMarkingBoardsWithContainerVictims(selectedContainerId, true)" class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 transition" title="Élő és elhunyt szám frissítése a konténerben lévő bábuk alapján">🔄 L/D szinkron</button>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
@@ -974,11 +1019,11 @@
             <div class="truncate">
                 <span><span class="text-sky-400 font-semibold">W:</span> Mozgatás</span>
                 <span class="mx-1.5 text-slate-600">|</span>
-                <span><span class="text-sky-400 font-semibold">E:</span> Forgatás</span>
+                <span><span class="text-sky-400 font-semibold">E:</span> Forgatás (Y)</span>
                 <span class="mx-1.5 text-slate-600">|</span>
                 <span><span class="text-amber-400 font-semibold">F:</span> Fókusz</span>
                 <span class="mx-1.5 text-slate-600 hidden lg:inline">|</span>
-                <span class="hidden lg:inline"><span class="text-slate-300 font-medium">Bal klikk:</span> Kijelölés • <span class="text-slate-300 font-medium">Jobb klikk:</span> Kamera</span>
+                <span class="hidden lg:inline"><span class="text-slate-300 font-medium">Bal klikk:</span> Kijelölés • <span class="text-slate-300 font-medium">Bal húzás:</span> Forgatás • <span class="text-slate-300 font-medium">Jobb húzás:</span> Eltolás (Pan)</span>
             </div>
 
             <!-- Jobb oldal: Élő számlálók (Konténerek: X/8 | Bejáratok: Y/4 | Akadályok: Z | Sérültek: A/B | INSARAG pontok: C/18) -->
@@ -1123,10 +1168,11 @@
 
         // Three.js + CSS2DRenderer változók
         let scene, camera, renderer, labelRenderer, orbitControls, transformControls;
-        let selectionBoxHelper, snapSlotIndicator, resizeObserver;
+        let selectionBoxHelper, snapSlotIndicator, resizeObserver, groundMesh;
         let currentGizmoMode = 'translate';
         let lastActiveGizmoTool = 'translate'; // Gizmo be/ki kapcsolóhoz
-        let snapEnabled = false;
+        let snapEnabled = true; // CAD mágneses igazítás alapértelmezetten bekapcsolva
+        let sectionViewMode = 'all'; // 'all' | 'xray' | 'ground' (emeletes konténerpályákhoz)
         let isDraggingGizmo = false;
         let isCameraAnimating = false;
         let targetCamPos = new THREE.Vector3();
@@ -1152,7 +1198,7 @@
         let matShoringWire, matOrangeLug, matWoodBeam, matWindowSteel, matEntryBeacon;
         let matSteelPlate, matCarBody, matCarGlass, matCarTire, matEdgeLine;
         let matVictimRed, matVictimYellow, matVictimGreen, matVictimBlack, matVictimHead, matVictimStripe;
-        let matRebarSteel, matRopeCyan, matRopeAnchorYellow;
+        let matRebarSteel, matRopeCyan, matRopeAnchorYellow, matXrayFloor;
 
         let onPointerDownHandler, onPointerMoveHandler, onPointerUpHandler, onKeyDownHandler, onMessageHandler;
 
@@ -1444,6 +1490,7 @@
                     : ['14.10.1', '14.10.2', '14.10.3', '14.10.4'],
                 wood_beam_30x30x100: ['14.9.6'],
                 breach_wall: ['14.9.2', '14.9.1', '14.9.3', '14.9.4'],
+                ceiling_slab: lvl === 'light' ? ['14.9.1', '14.9.3'] : ['14.9.1', '14.9.4', '14.9.3'],
                 concrete_panel: ['14.9.2', '14.11.1'],
                 concrete_column: ['14.9.5'],
                 i_beam: ['14.9.8'],
@@ -1765,6 +1812,9 @@
             matRopeAnchorYellow = trackDisp(new THREE.MeshStandardMaterial({
                 color: 0xfacc15, emissive: 0xa16207, emissiveIntensity: 0.25, metalness: 0.55, roughness: 0.35
             }));
+            matXrayFloor = trackDisp(new THREE.MeshBasicMaterial({
+                color: 0x38bdf8, transparent: true, opacity: 0.14, depthWrite: false
+            }));
         }
 
         function disposeGroupGeometries(group) {
@@ -1860,8 +1910,93 @@
             });
 
             document.querySelectorAll('.cp-label-3d').forEach(applyLabelModeToElement);
+            containersState.forEach(c => refreshContainerHeaderLabel(c));
             if (!silent) queueSceneSave();
         };
+
+        function isUpperStoryContainer(contObj) {
+            if (!contObj || !contObj.group) return false;
+            return contObj.group.position.y >= 0.85;
+        }
+
+        function applySectionViewToContainers() {
+            containersState.forEach(c => {
+                const upper = isUpperStoryContainer(c);
+                if (sectionViewMode === 'ground' && upper) {
+                    c.group.visible = false;
+                } else {
+                    c.group.visible = true;
+                    if (c.floorPlateMesh) {
+                        c.floorPlateMesh.material = (sectionViewMode === 'xray' && upper)
+                            ? matXrayFloor
+                            : matSolidSteelFloor;
+                    }
+                }
+                refreshContainerHeaderLabel(c);
+            });
+            const btn = document.getElementById('btn-section-view');
+            if (btn) {
+                if (sectionViewMode === 'xray') {
+                    btn.className = 'px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-950/80 text-sky-200 border border-sky-400/50 transition whitespace-nowrap flex items-center gap-1 shrink-0';
+                    btn.innerHTML = '<span>🔍 Szint: Röntgen</span>';
+                } else if (sectionViewMode === 'ground') {
+                    btn.className = 'px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-950/80 text-amber-200 border border-amber-400/50 transition whitespace-nowrap flex items-center gap-1 shrink-0';
+                    btn.innerHTML = '<span>⬇️ Szint: Alsó</span>';
+                } else {
+                    btn.className = 'px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 border border-white/10 transition whitespace-nowrap flex items-center gap-1 shrink-0';
+                    btn.innerHTML = '<span>🏢 Szint: Mind</span>';
+                }
+            }
+        }
+
+        window.cycleSectionViewMode = function() {
+            const order = ['all', 'xray', 'ground'];
+            sectionViewMode = order[(order.indexOf(sectionViewMode) + 1) % order.length];
+            applySectionViewToContainers();
+            const msgMap = {
+                all: '🏢 Minden konténerszint látható',
+                xray: '🔍 Röntgen mód: a felső konténerek padlója átlátszó és átkattintható!',
+                ground: '⬇️ Metszet mód: felső szint ideiglenesen elrejtve az alsó szint szerkesztéséhez'
+            };
+            showToast(msgMap[sectionViewMode]);
+        };
+
+        function refreshContainerHeaderLabel(contObj) {
+            if (!contObj || !contObj.group) return;
+            if (contObj.headerLabelObj) {
+                if (contObj.headerLabelObj.element && contObj.headerLabelObj.element.parentNode) {
+                    contObj.headerLabelObj.element.parentNode.removeChild(contObj.headerLabelObj.element);
+                }
+                contObj.group.remove(contObj.headerLabelObj);
+                contObj.headerLabelObj = null;
+            }
+            if (insaragLabelMode === 'hidden' || !contObj.group.visible) return;
+
+            const lvl = normalizeLevel(contObj.classification_level);
+            const lvlName = levelDisplayName(lvl);
+            const lvlColor = lvl === 'light' ? '#7dd3fc' : (lvl === 'medium' ? '#fcd34d' : '#fda4af');
+            const isSel = contObj.id === selectedContainerId;
+
+            const div = document.createElement('div');
+            div.className = `cont-header-badge${isSel ? ' cont-header-selected' : ''}`;
+            if (insaragLabelMode === 'codes') {
+                const shortName = (contObj.label || 'WS').split(' ')[0];
+                div.innerHTML = `📦 ${escHtml(shortName)} <span style="color:${lvlColor}">(${lvlName[0]})</span>`;
+            } else {
+                div.innerHTML = `📦 ${escHtml(contObj.label)} <span style="color:${lvlColor}">• ${lvlName}</span>`;
+            }
+            div.title = `${contObj.label} (${lvlName}) – kattints a konténer kijelöléséhez`;
+            div.addEventListener('pointerdown', (ev) => {
+                ev.stopPropagation();
+                selectedContainerId = contObj.id;
+                setInspectorMode('container');
+            });
+
+            const lblObj = new THREE.CSS2DObject(div);
+            lblObj.position.set(-ISO_40.W / 2 + 0.12, ISO_40.H + 0.22, -ISO_40.L / 2 + 0.35);
+            contObj.group.add(lblObj);
+            contObj.headerLabelObj = lblObj;
+        }
 
         // ============================================================================
         // 5. 40' ISO KONTÉNERVÁZ + TÖMÖR ACÉL PADLÓLEMEZ + ÁTJÁRHATÓ ABLAKOK
@@ -2100,6 +2235,7 @@
                 lifting_concrete: 'Emelendő betonelem',
                 wood_beam_30x30x100: 'Fagerenda (Keret-snap)',
                 breach_wall: '4-szekciós beton áttörőfal',
+                ceiling_slab: 'Födém / Tető betonelem',
                 concrete_column: 'Betonoszlop / Gerenda (14.9.5)',
                 rope_vertical: 'Függőleges alpin pont (≥10 m)',
                 rope_highline: 'Átlós kötélpálya – Highline (Δh ≥10 m)',
@@ -2318,6 +2454,18 @@
                     addBoxWithEdges(g, 0.885, 0.885, 0.195, slots[i] === 'nogo' ? nogoMats : matConcrete, coords[i][0], coords[i][1], 0);
                 }
 
+            } else if (type === 'ceiling_slab') {
+                // 14.9.1 (felülről üregbe) / 14.9.3 (alulról piszkos) / 14.9.4 (alulról tiszta) 200 mm vasbeton födémpanel
+                const sw = 1.76, sh = 0.20, sd = 1.90;
+                addBoxWithEdges(g, sw + 0.12, 0.06, sd + 0.12, matDarkSteel, 0, 0, 0);
+                const slabMesh = addBoxWithEdges(g, sw, sh, sd, matConcrete, 0, 0.02, 0);
+                slabMesh.userData.isCeilingSlab = true;
+                // Narancs háromszög/négyzet áttörési jelölés alul és felül
+                addBoxWithEdges(g, 0.78, sh + 0.018, 0.035, matOrangeLug, 0, 0.02, -0.39);
+                addBoxWithEdges(g, 0.78, sh + 0.018, 0.035, matOrangeLug, 0, 0.02,  0.39);
+                addBoxWithEdges(g, 0.035, sh + 0.018, 0.78, matOrangeLug, -0.39, 0.02, 0);
+                addBoxWithEdges(g, 0.035, sh + 0.018, 0.78, matOrangeLug,  0.39, 0.02, 0);
+
             } else if (type === 'concrete_column') {
                 // 14.9.5 Vasbeton oszlop / gerenda átvágása: Medium 300mm (Ø12mm vas) | Heavy 450mm (Ø18mm vas)
                 const colW = effLvl === 'medium' ? 0.30 : 0.45;
@@ -2337,7 +2485,8 @@
 
             } else if (type === 'rope_vertical') {
                 // 14.12.2 Függőleges alpin kiemelés és süllyesztés (min. 10 m)
-                const hM = Math.max(10, Number(obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                const rawH = obs.technicalOptions && (obs.technicalOptions.heightM ?? obs.technicalOptions.heightMeters);
+                const hM = Math.max(10, Number(rawH) || 10);
                 const footSpread = 1.05;
                 const headPt = new THREE.Vector3(0, hM, 0);
                 [
@@ -2348,45 +2497,108 @@
                     addCylinderBetweenPoints(g, fp, headPt, 0.045, matDarkSteel);
                     addBoxWithEdges(g, 0.24, 0.05, 0.24, matRopeAnchorYellow, fp.x, 0.025, fp.z);
                 });
-                // Felső csigafej + horgonypont (10m+)
                 const headRing = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 16), matRopeAnchorYellow);
                 headRing.position.copy(headPt);
                 g.add(headRing);
 
-                // Fő- és biztosítókötél (kettős kötéltechnika) + mentőhordágy
                 addCylinderBetweenPoints(g, new THREE.Vector3(-0.08, 0.1, 0), new THREE.Vector3(-0.08, hM, 0), 0.014, matRopeCyan);
                 addCylinderBetweenPoints(g, new THREE.Vector3( 0.08, 0.1, 0), new THREE.Vector3( 0.08, hM, 0), 0.014, matRopeAnchorYellow);
                 buildRescueLitterMesh(g, 0, Math.min(4.2, hM * 0.38), 0, 0);
 
-            } else if (type === 'rope_highline') {
-                // 14.12.3 Átlós kötélpálya / Highline (min. 10 m szintkülönbség magas és mély pont között)
-                const hM = Math.max(10, Number(obs.technicalOptions && obs.technicalOptions.heightM) || 10);
-                const spanZ = 8.40;
-                const highTop = new THREE.Vector3(0, hM, -spanZ / 2);
-                const lowAnch = new THREE.Vector3(0, 0.75, spanZ / 2);
+                if (!isGhost) {
+                    const contWorldY = (contObj && contObj.group) ? contObj.group.position.y : 0;
+                    const baseY = Array.isArray(obs.localPosition) ? (Number(obs.localPosition[1]) || 0) : 0;
+                    obs._computedRopeTelemetry = {
+                        spanM: 0,
+                        deltaHM: Number((contWorldY + baseY + hM).toFixed(1)),
+                        slopeDeg: 90
+                    };
+                }
 
-                // Magasponti toronybak
-                addCylinderBetweenPoints(g, new THREE.Vector3(-0.85, 0, -spanZ / 2 - 0.5), highTop, 0.05, matDarkSteel);
-                addCylinderBetweenPoints(g, new THREE.Vector3( 0.85, 0, -spanZ / 2 - 0.5), highTop, 0.05, matDarkSteel);
-                addCylinderBetweenPoints(g, new THREE.Vector3(0, 0, -spanZ / 2 + 0.7), highTop, 0.045, matDarkSteel);
+            } else if (type === 'rope_highline') {
+                // 14.12.3 Valódi kétvégpontos átlós kötélpálya / Highline (Magaspont → Mélypont konténer / horgony)
+                const rawH = obs.technicalOptions && (obs.technicalOptions.heightM ?? obs.technicalOptions.heightMeters);
+                const hM = Math.max(10, Number(rawH) || 10);
+                const lp = Array.isArray(obs.localPosition) ? obs.localPosition : [0, SOLID_FLOOR_TOP_Y, 0];
+                const rotRad = THREE.MathUtils.degToRad(obs.rotationY || 0);
+                const highTop = new THREE.Vector3(0, hM, 0);
+                let lowAnch = new THREE.Vector3(0, Math.max(-2.5, 0.75 - (lp[1] || 0)), 7.80);
+                let worldHighY = ((contObj && contObj.group) ? contObj.group.position.y : 0) + (lp[1] || 0) + hM;
+                let worldLowY = 0.75;
+
+                if (!isGhost && contObj && contObj.group) {
+                    const targetCont = (obs.secondaryContainerId && containersState.find(c => c.id === obs.secondaryContainerId))
+                        || containersState.find(c => c.id !== contObj.id)
+                        || null;
+                    contObj.group.updateMatrixWorld(true);
+                    const highWorldPt = contObj.group.localToWorld(new THREE.Vector3(lp[0], lp[1] + hM, lp[2]));
+                    worldHighY = highWorldPt.y;
+
+                    if (targetCont && targetCont.group && targetCont.id !== contObj.id) {
+                        targetCont.group.updateMatrixWorld(true);
+                        const lowWorldPt = targetCont.group.localToWorld(new THREE.Vector3(0, SOLID_FLOOR_TOP_Y + 0.75, 0));
+                        worldLowY = lowWorldPt.y;
+                        const lowInCont = contObj.group.worldToLocal(lowWorldPt.clone());
+                        const rel = lowInCont.sub(new THREE.Vector3(lp[0], lp[1], lp[2]));
+                        rel.applyAxisAngle(new THREE.Vector3(0, 1, 0), -rotRad);
+                        if (Math.hypot(rel.x, rel.z) > 1.2) {
+                            lowAnch.copy(rel);
+                        }
+                    }
+                }
+
+                // Magasponti toronybak az origóban (0, 0, 0) -> (0, hM, 0)
+                addCylinderBetweenPoints(g, new THREE.Vector3(-0.82, 0, -0.55), highTop, 0.05, matDarkSteel);
+                addCylinderBetweenPoints(g, new THREE.Vector3( 0.82, 0, -0.55), highTop, 0.05, matDarkSteel);
+                addCylinderBetweenPoints(g, new THREE.Vector3(0, 0, 0.68), highTop, 0.045, matDarkSteel);
                 const highCap = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), matRopeAnchorYellow);
                 highCap.position.copy(highTop);
                 g.add(highCap);
 
-                // Mélyponti feszítő A-bak
-                addCylinderBetweenPoints(g, new THREE.Vector3(-0.55, 0, spanZ / 2 + 0.25), lowAnch, 0.045, matDarkSteel);
-                addCylinderBetweenPoints(g, new THREE.Vector3( 0.55, 0, spanZ / 2 + 0.25), lowAnch, 0.045, matDarkSteel);
+                // Mélyponti feszítő A-bak a célpontnál
+                const lowBaseY = lowAnch.y - 0.75;
+                const spanDir = new THREE.Vector3(lowAnch.x, 0, lowAnch.z);
+                const horizSpan = Math.max(0.2, spanDir.length());
+                const perpX = -spanDir.z / horizSpan;
+                const perpZ =  spanDir.x / horizSpan;
+                addCylinderBetweenPoints(
+                    g,
+                    new THREE.Vector3(lowAnch.x + perpX * 0.52, lowBaseY, lowAnch.z + perpZ * 0.52),
+                    lowAnch,
+                    0.045,
+                    matDarkSteel
+                );
+                addCylinderBetweenPoints(
+                    g,
+                    new THREE.Vector3(lowAnch.x - perpX * 0.52, lowBaseY, lowAnch.z - perpZ * 0.52),
+                    lowAnch,
+                    0.045,
+                    matDarkSteel
+                );
                 const lowCap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), matRopeAnchorYellow);
                 lowCap.position.copy(lowAnch);
                 g.add(lowCap);
 
                 // Feszített iker-főkötélpálya (Highline) + futómacskán függő mentőhordágy
-                addCylinderBetweenPoints(g, highTop.clone().add(new THREE.Vector3(-0.07, 0, 0)), lowAnch.clone().add(new THREE.Vector3(-0.07, 0, 0)), 0.016, matRopeCyan);
-                addCylinderBetweenPoints(g, highTop.clone().add(new THREE.Vector3( 0.07, 0, 0)), lowAnch.clone().add(new THREE.Vector3( 0.07, 0, 0)), 0.014, matRopeAnchorYellow);
+                const offVec = new THREE.Vector3(perpX * 0.07, 0, perpZ * 0.07);
+                addCylinderBetweenPoints(g, highTop.clone().sub(offVec), lowAnch.clone().sub(offVec), 0.016, matRopeCyan);
+                addCylinderBetweenPoints(g, highTop.clone().add(offVec), lowAnch.clone().add(offVec), 0.014, matRopeAnchorYellow);
 
                 const midPt = new THREE.Vector3().addVectors(highTop, lowAnch).multiplyScalar(0.5);
                 addCylinderBetweenPoints(g, midPt, midPt.clone().add(new THREE.Vector3(0, -0.55, 0)), 0.015, matRopeAnchorYellow);
-                buildRescueLitterMesh(g, midPt.x, midPt.y - 0.65, midPt.z, 0.12);
+                const basket = buildRescueLitterMesh(g, midPt.x, midPt.y - 0.65, midPt.z, 0.10);
+                basket.rotation.y = Math.atan2(lowAnch.x, lowAnch.z);
+
+                if (!isGhost) {
+                    const deltaHM = Number(Math.max(0, worldHighY - worldLowY).toFixed(1));
+                    const spanM = Number(horizSpan.toFixed(1));
+                    const slopeDeg = Math.round(THREE.MathUtils.radToDeg(Math.atan2(Math.abs(highTop.y - lowAnch.y), horizSpan)));
+                    obs._computedRopeTelemetry = { spanM, deltaHM, slopeDeg, midPt: [midPt.x, midPt.y, midPt.z] };
+                    obs.technicalOptions = obs.technicalOptions || {};
+                    obs.technicalOptions.heightM = hM;
+                    obs.technicalOptions.spanM = spanM;
+                    obs.technicalOptions.deltaHM = deltaHM;
+                }
 
             } else if (type === 'deployment_point') {
                 const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.05, 24), matEntryBeacon);
@@ -2495,13 +2707,16 @@
             if (type === 'shoring_zone') return 2.30;
             if (type === 'lifting_concrete') return 1.38;
             if (type === 'breach_wall') return 1.18;
+            if (type === 'ceiling_slab') return 0.32;
             if (type === 'concrete_column') return 2.25;
             if (type === 'rope_vertical') {
-                const h = Math.max(10, Number(obs && obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                const rawH = obs && obs.technicalOptions && (obs.technicalOptions.heightM ?? obs.technicalOptions.heightMeters);
+                const h = Math.max(10, Number(rawH) || 10);
                 return Math.min(h + 0.55, 10.6);
             }
             if (type === 'rope_highline') {
-                const h = Math.max(10, Number(obs && obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                const rawH = obs && obs.technicalOptions && (obs.technicalOptions.heightM ?? obs.technicalOptions.heightMeters);
+                const h = Math.max(10, Number(rawH) || 10);
                 return Math.min(h * 0.58 + 0.6, 6.8);
             }
             if (type === 'deployment_point') return 1.72;
@@ -2519,6 +2734,7 @@
                 lifting_concrete: '🏗️',
                 wood_beam_30x30x100: '🪵',
                 breach_wall: '🧱',
+                ceiling_slab: '⬆️',
                 concrete_column: '🏛️',
                 rope_vertical: '🧗',
                 rope_highline: '🚡',
@@ -2544,6 +2760,7 @@
                 'lifting_concrete',
                 'wood_beam_30x30x100',
                 'breach_wall',
+                'ceiling_slab',
                 'concrete_column',
                 'rope_vertical',
                 'rope_highline',
@@ -2577,9 +2794,16 @@
                 const hotTxt = to.hotCut !== false ? ' • 🔥 Forró vágás' : '';
                 extraSub = `<div class="text-[9px] text-sky-200 font-semibold">${dirTxt}${hotTxt}</div>`;
             } else if (obs.type === 'rope_vertical' || obs.type === 'rope_highline') {
-                const h = Math.max(10, Number(obs.technicalOptions && obs.technicalOptions.heightM) || 10);
+                const rawH = obs.technicalOptions && (obs.technicalOptions.heightM ?? obs.technicalOptions.heightMeters);
+                const h = Math.max(10, Number(rawH) || 10);
                 const secLbl = lvlInfo.secondaryCont ? ` → ${escHtml(lvlInfo.secondaryCont.label)}` : '';
-                extraSub = `<div class="text-[9px] text-cyan-200 font-semibold">${obs.type === 'rope_highline' ? 'Δh' : 'h'} = ${h.toFixed(1)} m${secLbl}</div>`;
+                if (obs.type === 'rope_highline' && obs._computedRopeTelemetry) {
+                    const t = obs._computedRopeTelemetry;
+                    const dhWarn = t.deltaHM < 10 ? ' ⚠️ <10m!' : '';
+                    extraSub = `<div class="text-[9px] text-cyan-200 font-semibold">Δh: ${t.deltaHM.toFixed(1)} m${dhWarn} • Fesztáv: ${t.spanM.toFixed(1)} m (${t.slopeDeg}°)${secLbl}</div>`;
+                } else {
+                    extraSub = `<div class="text-[9px] text-cyan-200 font-semibold">${obs.type === 'rope_highline' ? 'Δh' : 'h'} = ${h.toFixed(1)} m${secLbl}</div>`;
+                }
             }
 
             const cpLine = cps.length > 0
@@ -2607,8 +2831,49 @@
         }
 
         // ============================================================================
-        // 7. AKTÍV ELHELYEZŐ MÓD (GHOST PREVIEW A KURZOR POZÍCIÓJÁN)
+        // 7. AKTÍV ELHELYEZŐ MÓD (PADLÓ + TETŐ/FÖDÉM + KÜLSŐ TALAJ + RÖNTGEN ÁTKATTINTÁS)
         // ============================================================================
+        const OUTDOOR_CAPABLE_OBSTACLES = new Set([
+            'car',
+            'deployment_point',
+            'marking_point',
+            'rope_vertical',
+            'rope_highline',
+            'lifting_concrete',
+            'i_beam',
+            'steel_plate',
+            'concrete_column',
+            'concrete_block'
+        ]);
+
+        function getInteractableContainers(allowXrayUpper = false) {
+            return containersState.filter(c => {
+                if (!c.group || !c.group.visible) return false;
+                if (!allowXrayUpper && sectionViewMode === 'xray' && isUpperStoryContainer(c)) return false;
+                return true;
+            });
+        }
+
+        function findNearestContainerToWorldPoint(worldPt) {
+            const pool = getInteractableContainers(true);
+            if (!pool.length) return containersState[0] || null;
+            let best = pool[0];
+            let bestDist = Infinity;
+            pool.forEach(c => {
+                c.group.updateMatrixWorld(true);
+                const lp = c.group.worldToLocal(worldPt.clone());
+                const dx = Math.max(0, Math.abs(lp.x) - ISO_40.W / 2);
+                const dy = Math.max(0, lp.y < 0 ? -lp.y : (lp.y - ISO_40.H));
+                const dz = Math.max(0, Math.abs(lp.z) - ISO_40.L / 2);
+                const d = Math.hypot(dx, dy, dz);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = c;
+                }
+            });
+            return best;
+        }
+
         window.startPlacementMode = function(category, subType, label, casualtyRec = null) {
             if (activePlacementMode &&
                 activePlacementMode.category === category &&
@@ -2637,10 +2902,14 @@
             const txt = document.getElementById('placement-mode-text');
             if (banner && txt) {
                 const hintTarget = subType === 'wood_beam_30x30x100'
-                    ? 'Kattints a keretre'
-                    : (category === 'window' || subType === 'marking_point'
-                        ? 'Kattints a falfelületre vagy bevetési pont mellé'
-                        : 'Kattints a konténer padlójára');
+                    ? 'Kattints a konténer keretére'
+                    : (subType === 'ceiling_slab'
+                        ? 'Kattints a konténerre a felső födém/tető elhelyezéséhez'
+                        : (category === 'window'
+                            ? 'Kattints a konténerfalra'
+                            : (OUTDOOR_CAPABLE_OBSTACLES.has(subType)
+                                ? 'Kattints a konténer padlójára, tetejére vagy a külső talajra'
+                                : 'Kattints a konténer padlójára (betonelem alá is lerakható)')));
                 txt.textContent = `Elhelyezés: ${label} — ${hintTarget}, ESC a kilépéshez`;
                 banner.classList.remove('hidden');
             }
@@ -2690,10 +2959,10 @@
             );
             const raycaster = new THREE.Raycaster();
             raycaster.setFromCamera(ndc, camera);
+            const activeContainers = getInteractableContainers(false);
 
             if (activePlacementMode.category === 'window') {
-                // Konténerek befoglaló falaira / padlójára vetítés
-                const roots = containersState.map(c => c.group);
+                const roots = activeContainers.map(c => c.group);
                 const hits = raycaster.intersectObjects(roots, true);
                 let contObj = null;
                 let localPt = null;
@@ -2706,7 +2975,6 @@
                 }
                 if (!contObj) return hidePlacementGhost();
 
-                // Melyik fal van a legközelebb a kurzorhoz?
                 const distRight = Math.abs(localPt.x - ISO_40.W / 2);
                 const distLeft = Math.abs(localPt.x + ISO_40.W / 2);
                 const distFront = Math.abs(localPt.z + ISO_40.L / 2);
@@ -2719,6 +2987,7 @@
                 else if (minD === distLeft) { side = 'left'; offset = localPt.z; }
                 else if (minD === distFront) { side = 'front'; offset = localPt.x; }
                 else { side = 'back'; offset = localPt.x; }
+                if (snapEnabled) offset = Math.round(offset / 0.10) * 0.10;
 
                 const tempWin = { side, offsetAlongWall: offset };
                 const localDummy = new THREE.Object3D();
@@ -2738,7 +3007,7 @@
             }
 
             if (activePlacementMode.subType === 'wood_beam_30x30x100') {
-                const roots = containersState.map(c => c.group);
+                const roots = activeContainers.map(c => c.group);
                 const hits = raycaster.intersectObjects(roots, true);
                 if (!hits.length) return hidePlacementGhost();
                 const contObj = containersState.find(c => c.id === hits[0].object.userData.containerId);
@@ -2768,9 +3037,9 @@
                 return;
             }
 
-            if (activePlacementMode.subType === 'marking_point') {
-                // INSARAG Jelölőpont: falfelületre vagy bevetési pont mellé pattintható
-                const roots = containersState.map(c => c.group);
+            if (activePlacementMode.subType === 'ceiling_slab') {
+                // Födém / Tető betonelem (14.9.1 / 14.9.3 / 14.9.4): a konténer felső födémsíkjába pattan
+                const roots = activeContainers.map(c => c.group);
                 const hits = raycaster.intersectObjects(roots, true);
                 if (!hits.length) return hidePlacementGhost();
                 const contObj = containersState.find(c => c.id === hits[0].object.userData.containerId);
@@ -2778,63 +3047,134 @@
 
                 contObj.group.updateMatrixWorld(true);
                 const localPt = contObj.group.worldToLocal(hits[0].point.clone());
-                localPt.y = SOLID_FLOOR_TOP_Y;
-
-                // Ha közel van valamelyik külső falhoz, a falfelület síkjába és megfelelő forgatásba állítjuk
-                let rotDeg = 0;
-                const dRight = Math.abs(localPt.x - ISO_40.W / 2);
-                const dLeft = Math.abs(localPt.x + ISO_40.W / 2);
-                const dFront = Math.abs(localPt.z + ISO_40.L / 2);
-                const dBack = Math.abs(localPt.z - ISO_40.L / 2);
-                const minWall = Math.min(dRight, dLeft, dFront, dBack);
-
-                if (minWall < 0.55) {
-                    if (minWall === dRight) { localPt.x = ISO_40.W / 2 - 0.04; rotDeg = 90; }
-                    else if (minWall === dLeft) { localPt.x = -ISO_40.W / 2 + 0.04; rotDeg = -90; }
-                    else if (minWall === dFront) { localPt.z = -ISO_40.L / 2 + 0.14; rotDeg = 180; }
-                    else { localPt.z = ISO_40.L / 2 - 0.14; rotDeg = 0; }
-                } else {
-                    localPt.x = Math.max(-ISO_40.W / 2 + 0.25, Math.min(ISO_40.W / 2 - 0.25, localPt.x));
-                    localPt.z = Math.max(-ISO_40.L / 2 + 0.20, Math.min(ISO_40.L / 2 - 0.20, localPt.z));
-                }
+                localPt.x = 0; // Konténer szélességébe középre igazítva a felső hossztartókra
+                localPt.z = Math.max(-ISO_40.L / 2 + 1.05, Math.min(ISO_40.L / 2 - 1.05, snapEnabled ? Math.round(localPt.z / 0.20) * 0.20 : localPt.z));
+                localPt.y = ISO_40.H - 0.12;
 
                 const worldPos = contObj.group.localToWorld(localPt.clone());
                 placementGhostGroup.position.copy(worldPos);
-                placementGhostGroup.rotation.set(0, contObj.group.rotation.y + THREE.MathUtils.degToRad(rotDeg), 0);
+                placementGhostGroup.rotation.copy(contObj.group.rotation);
                 placementGhostGroup.visible = true;
 
                 lastValidPlacementHit = {
                     containerId: contObj.id,
                     localPos: localPt,
-                    rotY: rotDeg
+                    rotY: 0
                 };
                 return;
             }
 
-            // Általános akadályok & sérültek: konténer tömör acél padlólemezére vetítés
-            const floorMeshes = containersState.map(c => c.floorPlateMesh).filter(Boolean);
-            const hits = raycaster.intersectObjects(floorMeshes, false);
-            if (!hits.length) return hidePlacementGhost();
+            if (activePlacementMode.subType === 'marking_point') {
+                // INSARAG Jelölőpont: falfelületre VAGY közvetlenül a konténer előtti külső talajra is lerakható
+                const roots = activeContainers.map(c => c.group);
+                const hits = raycaster.intersectObjects(roots, true);
+                if (hits.length > 0) {
+                    const contObj = containersState.find(c => c.id === hits[0].object.userData.containerId);
+                    if (contObj) {
+                        contObj.group.updateMatrixWorld(true);
+                        const localPt = contObj.group.worldToLocal(hits[0].point.clone());
+                        localPt.y = SOLID_FLOOR_TOP_Y;
 
-            const contObj = containersState.find(c => c.id === hits[0].object.userData.containerId);
-            if (!contObj) return hidePlacementGhost();
+                        let rotDeg = 0;
+                        const dRight = Math.abs(localPt.x - ISO_40.W / 2);
+                        const dLeft = Math.abs(localPt.x + ISO_40.W / 2);
+                        const dFront = Math.abs(localPt.z + ISO_40.L / 2);
+                        const dBack = Math.abs(localPt.z - ISO_40.L / 2);
+                        const minWall = Math.min(dRight, dLeft, dFront, dBack);
 
-            contObj.group.updateMatrixWorld(true);
-            const localPt = contObj.group.worldToLocal(hits[0].point.clone());
-            localPt.x = Math.max(-ISO_40.W / 2 + 0.25, Math.min(ISO_40.W / 2 - 0.25, snapEnabled ? Math.round(localPt.x / 0.1) * 0.1 : localPt.x));
-            localPt.z = Math.max(-ISO_40.L / 2 + 0.35, Math.min(ISO_40.L / 2 - 0.35, snapEnabled ? Math.round(localPt.z / 0.1) * 0.1 : localPt.z));
-            localPt.y = activePlacementMode.subType === 'breach_wall' ? SOLID_FLOOR_TOP_Y + 1.00 : SOLID_FLOOR_TOP_Y;
+                        if (minWall < 0.65) {
+                            if (minWall === dRight) { localPt.x = ISO_40.W / 2 + 0.06; rotDeg = 90; }
+                            else if (minWall === dLeft) { localPt.x = -ISO_40.W / 2 - 0.06; rotDeg = -90; }
+                            else if (minWall === dFront) { localPt.z = -ISO_40.L / 2 - 0.08; rotDeg = 180; }
+                            else { localPt.z = ISO_40.L / 2 + 0.08; rotDeg = 0; }
+                        } else {
+                            localPt.x = Math.max(-ISO_40.W / 2 + 0.25, Math.min(ISO_40.W / 2 - 0.25, localPt.x));
+                            localPt.z = Math.max(-ISO_40.L / 2 + 0.20, Math.min(ISO_40.L / 2 - 0.20, localPt.z));
+                        }
 
-            const worldPos = contObj.group.localToWorld(localPt.clone());
-            placementGhostGroup.position.copy(worldPos);
-            placementGhostGroup.rotation.copy(contObj.group.rotation);
-            placementGhostGroup.visible = true;
+                        const worldPos = contObj.group.localToWorld(localPt.clone());
+                        placementGhostGroup.position.copy(worldPos);
+                        placementGhostGroup.rotation.set(0, contObj.group.rotation.y + THREE.MathUtils.degToRad(rotDeg), 0);
+                        placementGhostGroup.visible = true;
 
-            lastValidPlacementHit = {
-                containerId: contObj.id,
-                localPos: localPt,
-                rotY: 0
-            };
+                        lastValidPlacementHit = { containerId: contObj.id, localPos: localPt, rotY: rotDeg };
+                        return;
+                    }
+                }
+            }
+
+            // 1) Konténer födémlapok (tetőszintre elhelyezés alpinhoz / sérülthöz) + konténer padlólemezek
+            // (Az akadály-mesh-eket szándékosan kihagyjuk a raycastból, hogy betonelem/autó ALÁ is lehessen sérültet rakni!)
+            const roofSlabMeshes = [];
+            obstaclesState.forEach(o => {
+                if (o.type === 'ceiling_slab' && o.mesh) {
+                    const c = containersState.find(x => x.id === o.containerId);
+                    if (c && c.group.visible && !(sectionViewMode === 'xray' && isUpperStoryContainer(c))) {
+                        roofSlabMeshes.push(o.mesh);
+                    }
+                }
+            });
+            const floorMeshes = activeContainers.map(c => c.floorPlateMesh).filter(Boolean);
+            const surfaceTargets = [...roofSlabMeshes, ...floorMeshes];
+            const surfaceHits = raycaster.intersectObjects(surfaceTargets, true);
+
+            if (surfaceHits.length > 0) {
+                const hit = surfaceHits[0];
+                const contObj = containersState.find(c => c.id === hit.object.userData.containerId);
+                if (contObj) {
+                    contObj.group.updateMatrixWorld(true);
+                    const localPt = contObj.group.worldToLocal(hit.point.clone());
+                    const isRoofHit = Boolean(hit.object.userData.isCeilingSlab) || localPt.y > (ISO_40.H * 0.65);
+                    localPt.x = Math.max(-ISO_40.W / 2 + 0.25, Math.min(ISO_40.W / 2 - 0.25, snapEnabled ? Math.round(localPt.x / 0.1) * 0.1 : localPt.x));
+                    localPt.z = Math.max(-ISO_40.L / 2 + 0.35, Math.min(ISO_40.L / 2 - 0.35, snapEnabled ? Math.round(localPt.z / 0.1) * 0.1 : localPt.z));
+                    if (isRoofHit) {
+                        localPt.y = ISO_40.H;
+                    } else {
+                        localPt.y = activePlacementMode.subType === 'breach_wall' ? SOLID_FLOOR_TOP_Y + 1.00 : SOLID_FLOOR_TOP_Y;
+                    }
+
+                    const worldPos = contObj.group.localToWorld(localPt.clone());
+                    placementGhostGroup.position.copy(worldPos);
+                    placementGhostGroup.rotation.copy(contObj.group.rotation);
+                    placementGhostGroup.visible = true;
+
+                    lastValidPlacementHit = { containerId: contObj.id, localPos: localPt, rotY: 0 };
+                    return;
+                }
+            }
+
+            // 2) Külső talajra (groundMesh) elhelyezés kültéri elemeknél (Személyautó, Entry zászló, Alpin/Highline, Jelölőpont, Betonelem)
+            const allowGround = activePlacementMode.category === 'obstacle' && OUTDOOR_CAPABLE_OBSTACLES.has(activePlacementMode.subType);
+            if (allowGround && groundMesh) {
+                const gHits = raycaster.intersectObject(groundMesh, false);
+                if (gHits.length > 0) {
+                    const wPt = gHits[0].point.clone();
+                    if (snapEnabled) {
+                        wPt.x = Math.round(wPt.x / 0.10) * 0.10;
+                        wPt.z = Math.round(wPt.z / 0.10) * 0.10;
+                    }
+                    wPt.y = 0;
+                    const nearestCont = findNearestContainerToWorldPoint(wPt);
+                    if (nearestCont) {
+                        nearestCont.group.updateMatrixWorld(true);
+                        const localPt = nearestCont.group.worldToLocal(wPt.clone());
+                        if (Math.hypot(localPt.x, localPt.z) <= 26.0) {
+                            placementGhostGroup.position.copy(wPt);
+                            placementGhostGroup.rotation.copy(nearestCont.group.rotation);
+                            placementGhostGroup.visible = true;
+
+                            lastValidPlacementHit = {
+                                containerId: nearestCont.id,
+                                localPos: localPt,
+                                rotY: 0
+                            };
+                            return;
+                        }
+                    }
+                }
+            }
+
+            hidePlacementGhost();
         }
 
         function hidePlacementGhost() {
@@ -2845,7 +3185,7 @@
 
         function commitActivePlacement() {
             if (!activePlacementMode || !lastValidPlacementHit) {
-                showToast('Kattints egy konténer érvényes felületére az elhelyezéshez!');
+                showToast('Kattints egy konténerre vagy érvényes kárterületi felületre az elhelyezéshez!');
                 return false;
             }
             const mode = activePlacementMode;
@@ -2879,6 +3219,44 @@
             }
             return false;
         }
+
+        // Automatikus INSARAG Worksite Marking Board (L: élő / D: elhunyt) szinkron a konténerben lévő sérültek alapján
+        window.syncMarkingBoardsWithContainerVictims = function(containerId, notifyUser = false) {
+            if (!containerId) return;
+            const cont = containersState.find(c => c.id === containerId);
+            if (!cont) return;
+
+            const placedInCont = casualtyPlacements.filter(p => p.placed && p.containerId === containerId);
+            const liveCount = placedInCont.filter(p => (p.triage || 'red') !== 'black').length;
+            const deadCount = placedInCont.filter(p => (p.triage || 'red') === 'black').length;
+
+            let updatedCount = 0;
+            obstaclesState.forEach(obs => {
+                if (obs.type === 'marking_point' && obs.containerId === containerId) {
+                    obs.markingData = obs.markingData || {
+                        sectorId: cont.label.split(' ')[0] || 'C-1',
+                        goStatus: 'GO',
+                        hazards: 'Omlásveszély / Gáz OK',
+                        teamCode: 'HUN-01'
+                    };
+                    if (obs.markingData.liveVictims !== liveCount || obs.markingData.deadVictims !== deadCount) {
+                        obs.markingData.liveVictims = liveCount;
+                        obs.markingData.deadVictims = deadCount;
+                        rebuildObstacleMeshInPlace(obs);
+                        updatedCount++;
+                    }
+                }
+            });
+
+            if (updatedCount > 0) {
+                refreshGizmoAttachment();
+                if (inspectorMode === 'obstacle') refreshInspectorUI();
+            }
+            if (notifyUser) {
+                showToast(`🔶 Jelölőtábla szinkronizálva (${cont.label}): Élő=${liveCount}, Elhunyt=${deadCount}`);
+                queueSceneSave();
+            }
+        };
 
         // ============================================================================
         // 8. SÉRÜLT BÁBU 3D MODELL & BAL OLDALI SÉRÜLT-DOKKOLÓ (KATTINTÁS + DRAG)
@@ -3156,8 +3534,14 @@
                 casualtyPlacements.push(placement);
             }
 
+            const prevContainerId = placement ? placement.containerId : null;
             placement.mesh = buildPlacedCasualty3D(contObj, placement);
             contObj.casualtiesGroup.add(placement.mesh);
+
+            if (prevContainerId && prevContainerId !== contObj.id) {
+                syncMarkingBoardsWithContainerVictims(prevContainerId, false);
+            }
+            syncMarkingBoardsWithContainerVictims(contObj.id, false);
 
             selectedContainerId = contObj.id;
             selectedCasualtyId = placement.casualtyId;
@@ -3212,8 +3596,18 @@
             const raycaster = new THREE.Raycaster();
             raycaster.setFromCamera(ndc, camera);
 
-            const floorMeshes = containersState.map(c => c.floorPlateMesh).filter(Boolean);
-            const hits = raycaster.intersectObjects(floorMeshes, false);
+            const activeContainers = getInteractableContainers(false);
+            const roofSlabMeshes = [];
+            obstaclesState.forEach(o => {
+                if (o.type === 'ceiling_slab' && o.mesh) {
+                    const c = containersState.find(x => x.id === o.containerId);
+                    if (c && c.group.visible && !(sectionViewMode === 'xray' && isUpperStoryContainer(c))) {
+                        roofSlabMeshes.push(o.mesh);
+                    }
+                }
+            });
+            const floorMeshes = activeContainers.map(c => c.floorPlateMesh).filter(Boolean);
+            const hits = raycaster.intersectObjects([...roofSlabMeshes, ...floorMeshes], true);
 
             if (hits.length > 0) {
                 const hit = hits[0];
@@ -3222,9 +3616,10 @@
                 if (contObj) {
                     contObj.group.updateMatrixWorld(true);
                     const localPt = contObj.group.worldToLocal(hit.point.clone());
+                    const isRoof = Boolean(hit.object.userData.isCeilingSlab) || localPt.y > (ISO_40.H * 0.65);
                     localPt.x = Math.max(-ISO_40.W / 2 + 0.30, Math.min(ISO_40.W / 2 - 0.30, localPt.x));
                     localPt.z = Math.max(-ISO_40.L / 2 + 0.55, Math.min(ISO_40.L / 2 - 0.55, localPt.z));
-                    localPt.y = SOLID_FLOOR_TOP_Y;
+                    localPt.y = isRoof ? ISO_40.H : SOLID_FLOOR_TOP_Y;
 
                     const worldPreview = contObj.group.localToWorld(localPt.clone());
                     ghostCasualtyGroup.position.copy(worldPreview);
@@ -3232,7 +3627,7 @@
                     ghostCasualtyGroup.visible = true;
 
                     lastValidDropHit = { containerId: contId, localPos: localPt };
-                    if (pill) pill.textContent = `✓ Elengedés: ${draggingCasualtyRecord.code} → ${contObj.label}`;
+                    if (pill) pill.textContent = `✓ Elengedés: ${draggingCasualtyRecord.code} → ${contObj.label}${isRoof ? ' (Tető/Födém)' : ''}`;
                     return;
                 }
             }
@@ -3272,11 +3667,13 @@
                 p.mesh.parent.remove(p.mesh);
                 disposeGroupGeometries(p.mesh);
             }
+            const prevContId = p.containerId;
             p.mesh = null;
             p.placed = false;
             p.containerId = undefined;
             p.localPosition = undefined;
 
+            if (prevContId) syncMarkingBoardsWithContainerVictims(prevContId, false);
             selectedCasualtyId = null;
             renderCasualtyDock();
             setInspectorMode('container');
@@ -3356,6 +3753,7 @@
                 p.mesh = buildPlacedCasualty3D(contObj, p);
                 contObj.casualtiesGroup.add(p.mesh);
                 refreshGizmoAttachment();
+                syncMarkingBoardsWithContainerVictims(contObj.id, false);
             } else {
                 refreshCasualtyLabel(contObj, p);
             }
@@ -3446,6 +3844,154 @@
             queueSceneSave(true);
         };
 
+        // ============================================================================
+        // TÉRGEOMETRIA: OBB (ORIENTED BOUNDING BOX) ÜTKÖZÉSVIZSGÁLAT ÉS MÁGNESES ISO SNAP
+        // ============================================================================
+        function containersOverlapOBB(cA, cB, margin = 0.045) {
+            if (!cA || !cB || cA.id === cB.id || !cA.group || !cB.group) return false;
+            const yA = cA.group.position.y;
+            const yB = cB.group.position.y;
+            if (Math.abs(yA - yB) >= ISO_40.H - margin * 2) return false;
+
+            const hw = ISO_40.W / 2 - margin;
+            const hl = ISO_40.L / 2 - margin;
+            const dx = cB.group.position.x - cA.group.position.x;
+            const dz = cB.group.position.z - cA.group.position.z;
+
+            const rA = cA.group.rotation.y;
+            const rB = cB.group.rotation.y;
+            const cosA = Math.cos(rA), sinA = Math.sin(rA);
+            const cosB = Math.cos(rB), sinB = Math.sin(rB);
+
+            // 2D SAT (Separating Axis Theorem) a két konténer X és Z lokális tengelyeire
+            const axes = [
+                [ cosA, -sinA],
+                [ sinA,  cosA],
+                [ cosB, -sinB],
+                [ sinB,  cosB]
+            ];
+            const axA0 = [cosA, -sinA], axA1 = [sinA, cosA];
+            const axB0 = [cosB, -sinB], axB1 = [sinB, cosB];
+
+            for (let i = 0; i < 4; i++) {
+                const ux = axes[i][0], uz = axes[i][1];
+                const distProj = Math.abs(dx * ux + dz * uz);
+                const radA = hw * Math.abs(axA0[0] * ux + axA0[1] * uz) + hl * Math.abs(axA1[0] * ux + axA1[1] * uz);
+                const radB = hw * Math.abs(axB0[0] * ux + axB0[1] * uz) + hl * Math.abs(axB1[0] * ux + axB1[1] * uz);
+                if (distProj >= radA + radB) return false;
+            }
+            return true;
+        }
+
+        function hasContainerCollision(targetCont) {
+            if (!targetCont) return false;
+            return containersState.some(other => other.id !== targetCont.id && containersOverlapOBB(targetCont, other));
+        }
+
+        function applyMagneticContainerSnap(movingCont) {
+            if (!snapEnabled || !movingCont || !movingCont.group || containersState.length < 2) return;
+            const pos = movingCont.group.position;
+            if (pos.y < 0.24) pos.y = 0;
+
+            let bestSnap = null;
+            let bestScore = 0.46; // mágneses befogási küszöb (méter)
+
+            containersState.forEach(other => {
+                if (other.id === movingCont.id || !other.group) return;
+                other.group.updateMatrixWorld(true);
+                const lp = other.group.worldToLocal(pos.clone());
+
+                // Relatív elforgatás vizsgálata (párhuzamos: 0°/180° vagy merőleges: ±90°)
+                let relDeg = ((THREE.MathUtils.radToDeg(movingCont.group.rotation.y - other.group.rotation.y) % 360) + 360) % 360;
+                const near0 = relDeg < 14 || relDeg > 346;
+                const near180 = Math.abs(relDeg - 180) < 14;
+                const near90 = Math.abs(relDeg - 90) < 14;
+                const near270 = Math.abs(relDeg - 270) < 14;
+
+                if (near0 || near180) {
+                    const snappedRotY = other.group.rotation.y + (near180 ? Math.PI : 0);
+                    const zAnchors = [0, ISO_40.L / 2, -ISO_40.L / 2];
+
+                    // 1) Oldal-oldalhoz (Mellé: ±W) és sarok/féltáv igazítás
+                    [-ISO_40.W, ISO_40.W].forEach(tx => {
+                        if (Math.abs(lp.y) < 0.45 && Math.abs(lp.z) < ISO_40.L + 0.5) {
+                            let tz = lp.z;
+                            zAnchors.forEach(za => { if (Math.abs(lp.z - za) < 0.45) tz = za; });
+                            const d = Math.hypot(lp.x - tx, lp.y, Math.min(Math.abs(lp.z - tz), 0.2));
+                            if (d < bestScore && Math.abs(lp.x - tx) < 0.45) {
+                                bestScore = d;
+                                bestSnap = { worldPos: other.group.localToWorld(new THREE.Vector3(tx, 0, tz)), rotY: snappedRotY };
+                            }
+                        }
+                    });
+
+                    // 2) Végfal-végfalhoz (Mögé/Elé: ±L)
+                    [-ISO_40.L, ISO_40.L].forEach(tz => {
+                        if (Math.abs(lp.y) < 0.45 && Math.abs(lp.x) < ISO_40.W + 0.5) {
+                            const tx = Math.abs(lp.x) < 0.45 ? 0 : lp.x;
+                            const d = Math.hypot(Math.min(Math.abs(lp.x - tx), 0.2), lp.y, lp.z - tz);
+                            if (d < bestScore && Math.abs(lp.z - tz) < 0.45) {
+                                bestScore = d;
+                                bestSnap = { worldPos: other.group.localToWorld(new THREE.Vector3(tx, 0, tz)), rotY: snappedRotY };
+                            }
+                        }
+                    });
+
+                    // 3) Egymás tetejére (+H emelet)
+                    if (Math.abs(lp.y - ISO_40.H) < 0.48 && Math.abs(lp.x) < ISO_40.W * 0.9 && Math.abs(lp.z) < ISO_40.L * 0.9) {
+                        const tx = Math.abs(lp.x) < 0.45 ? 0 : lp.x;
+                        let tz = lp.z;
+                        zAnchors.forEach(za => { if (Math.abs(lp.z - za) < 0.45) tz = za; });
+                        const d = Math.abs(lp.y - ISO_40.H);
+                        if (d < bestScore) {
+                            bestScore = d;
+                            bestSnap = { worldPos: other.group.localToWorld(new THREE.Vector3(tx, ISO_40.H, tz)), rotY: snappedRotY };
+                        }
+                    }
+                } else if (near90 || near270) {
+                    // L- és T-alakú merőleges konténer-összeépítés
+                    const snappedRotY = other.group.rotation.y + (near90 ? Math.PI / 2 : -Math.PI / 2);
+                    const crossX = ISO_40.W / 2 + ISO_40.L / 2;
+                    [-crossX, crossX].forEach(tx => {
+                        if (Math.abs(lp.y) < 0.45 && Math.abs(lp.z) < ISO_40.L / 2 + 0.5) {
+                            let tz = lp.z;
+                            const cornerZ = ISO_40.L / 2 - ISO_40.W / 2;
+                            [0, cornerZ, -cornerZ].forEach(za => { if (Math.abs(lp.z - za) < 0.45) tz = za; });
+                            const d = Math.abs(lp.x - tx);
+                            if (d < bestScore && d < 0.45) {
+                                bestScore = d;
+                                bestSnap = { worldPos: other.group.localToWorld(new THREE.Vector3(tx, 0, tz)), rotY: snappedRotY };
+                            }
+                        }
+                    });
+                }
+            });
+
+            if (bestSnap) {
+                movingCont.group.position.copy(bestSnap.worldPos);
+                if (movingCont.group.position.y < 0.02) movingCont.group.position.y = 0;
+                movingCont.group.rotation.y = bestSnap.rotY;
+            }
+        }
+
+        function refreshLinkedHighlinesForContainer(containerId) {
+            if (!containerId) return;
+            obstaclesState.forEach(obs => {
+                if (obs.type === 'rope_highline' && (obs.containerId === containerId || obs.secondaryContainerId === containerId)) {
+                    const ownerCont = containersState.find(c => c.id === obs.containerId);
+                    if (ownerCont) {
+                        syncObstacleModelFromMesh(obs);
+                        if (obs.mesh && obs.mesh.parent) {
+                            ownerCont.obstaclesGroup.remove(obs.mesh);
+                            disposeGroupGeometries(obs.mesh);
+                        }
+                        obs.mesh = buildObstacleMesh(ownerCont, obs);
+                        ownerCont.obstaclesGroup.add(obs.mesh);
+                    }
+                }
+            });
+        }
+
         window.addContainerFrame = function(customSpec = null, silent = false) {
             const idx = containersState.length + 1;
             const spec = customSpec || {};
@@ -3461,10 +4007,20 @@
                 const prev = getSelectedContainer();
                 if (prev) {
                     built.group.position.copy(prev.group.position);
-                    built.group.position.x += ISO_40.W + 0.5;
+                    built.group.rotation.copy(prev.group.rotation);
+                    // Keresünk egy még szabad pozíciót az aktív konténer mellett (mágneses ISO távolságra)
+                    for (let step = 1; step <= 10; step++) {
+                        const off = new THREE.Vector3(ISO_40.W * step, 0, 0).applyEuler(prev.group.rotation);
+                        built.group.position.copy(prev.group.position).add(off);
+                        built.group.position.y = 0;
+                        const dummy = { id, group: built.group };
+                        if (!containersState.some(other => containersOverlapOBB(dummy, other))) break;
+                    }
                 }
             }
-            built.group.rotation.set(0, THREE.MathUtils.degToRad(spec.rotationY || 0), 0);
+            if (typeof spec.rotationY === 'number') {
+                built.group.rotation.set(0, THREE.MathUtils.degToRad(spec.rotationY), 0);
+            }
             scene.add(built.group);
 
             const contObj = {
@@ -3478,9 +4034,13 @@
                 windowsGroup: built.windowsGroup,
                 obstaclesGroup: built.obstaclesGroup,
                 casualtiesGroup: built.casualtiesGroup,
+                headerLabelObj: null,
                 windows: []
             };
             containersState.push(contObj);
+            syncContainerModelFromGroup(contObj);
+            applySectionViewToContainers();
+            refreshContainerHeaderLabel(contObj);
 
             if (Array.isArray(spec.windows)) {
                 spec.windows.forEach(w => {
@@ -3517,28 +4077,43 @@
             return contObj;
         };
 
-        window.addRelativeContainer = function(dir) {
+        // + Mellé / + Fölé / + Mögé: alapértelmezetten ÜRES szerkezeti ISO konténervázat illeszt pontosan a sarokelemekhez!
+        // A teljes berendezés másolása csak kifejezett Duplikálásnál (cloneContents = true) történik.
+        window.addRelativeContainer = function(dir, cloneContents = false) {
             const ref = getSelectedContainer();
             if (!ref) { addContainerFrame(); return; }
             syncContainerModelFromGroup(ref);
-            const offset = new THREE.Vector3(
-                dir === 'side' ? ISO_40.W : 0,
-                dir === 'top' ? ISO_40.H : 0,
-                dir === 'end' ? ISO_40.L : 0
-            );
-            offset.applyEuler(ref.group.rotation);
-            const np = ref.group.position.clone().add(offset);
-            const rotY = Math.round(THREE.MathUtils.radToDeg(ref.group.rotation.y) * 10) / 10;
 
-            const clonedWindows = ref.windows.map(w => ({
-                id: uid('win'),
-                side: w.side,
-                offsetAlongWall: w.offsetAlongWall,
-                fillType: w.fillType,
-                level_override: w.level_override || undefined,
-                insaragCheckpointId: w.insaragCheckpointId,
-                checkpoint_ids: normalizeCpIdsArray(w)
-            }));
+            const rotY = Math.round(THREE.MathUtils.radToDeg(ref.group.rotation.y) * 10) / 10;
+            let np = ref.group.position.clone();
+            for (let step = 1; step <= 8; step++) {
+                const offset = new THREE.Vector3(
+                    dir === 'side' ? ISO_40.W * step : 0,
+                    dir === 'top' ? ISO_40.H * step : 0,
+                    dir === 'end' ? ISO_40.L * step : 0
+                ).applyEuler(ref.group.rotation);
+                const candidatePos = ref.group.position.clone().add(offset);
+                const dummyGroup = new THREE.Group();
+                dummyGroup.position.copy(candidatePos);
+                dummyGroup.rotation.copy(ref.group.rotation);
+                const dummyCont = { id: '__probe__', group: dummyGroup };
+                if (!containersState.some(other => containersOverlapOBB(dummyCont, other))) {
+                    np = candidatePos;
+                    break;
+                }
+            }
+
+            const clonedWindows = cloneContents
+                ? ref.windows.map(w => ({
+                    id: uid('win'),
+                    side: w.side,
+                    offsetAlongWall: w.offsetAlongWall,
+                    fillType: w.fillType,
+                    level_override: w.level_override || undefined,
+                    insaragCheckpointId: w.insaragCheckpointId,
+                    checkpoint_ids: normalizeCpIdsArray(w)
+                }))
+                : [];
 
             const created = addContainerFrame({
                 position: [Number(np.x.toFixed(3)), Number(np.y.toFixed(3)), Number(np.z.toFixed(3))],
@@ -3548,33 +4123,38 @@
                 windows: clonedWindows
             }, true);
 
-            const refObstacles = obstaclesState.filter(o => o.containerId === ref.id);
-            refObstacles.forEach(ro => {
-                addObstacle(ro.type, {
-                    containerId: created.id,
-                    label: ro.label,
-                    color: ro.color,
-                    status: ro.status,
-                    level_override: ro.level_override || undefined,
-                    dimensions: ro.dimensions ? ro.dimensions.slice() : undefined,
-                    localPosition: ro.localPosition.slice(),
-                    rotationY: ro.rotationY,
-                    insaragCheckpointId: ro.insaragCheckpointId,
-                    checkpoint_ids: normalizeCpIdsArray(ro),
-                    markingData: ro.markingData ? JSON.parse(JSON.stringify(ro.markingData)) : undefined,
-                    technicalOptions: ro.technicalOptions ? JSON.parse(JSON.stringify(ro.technicalOptions)) : undefined,
-                    slots: ro.slots ? ro.slots.slice() : undefined
-                }, true);
-            });
+            if (cloneContents) {
+                const refObstacles = obstaclesState.filter(o => o.containerId === ref.id);
+                refObstacles.forEach(ro => {
+                    addObstacle(ro.type, {
+                        containerId: created.id,
+                        label: ro.type === 'deployment_point' ? undefined : ro.label,
+                        color: ro.color,
+                        status: ro.status,
+                        level_override: ro.level_override || undefined,
+                        dimensions: ro.dimensions ? ro.dimensions.slice() : undefined,
+                        localPosition: ro.localPosition.slice(),
+                        rotationY: ro.rotationY,
+                        insaragCheckpointId: ro.insaragCheckpointId,
+                        checkpoint_ids: normalizeCpIdsArray(ro),
+                        markingData: ro.markingData ? JSON.parse(JSON.stringify(ro.markingData)) : undefined,
+                        technicalOptions: ro.technicalOptions ? JSON.parse(JSON.stringify(ro.technicalOptions)) : undefined,
+                        slots: ro.slots ? ro.slots.slice() : undefined
+                    }, true);
+                });
+            }
 
             selectedContainerId = created.id;
+            containersState.forEach(c => refreshContainerHeaderLabel(c));
             setInspectorMode('container');
             queueSceneSave();
-            showToast(`${created.label} (${levelDisplayName(created.classification_level)}) felépítve`);
+            showToast(cloneContents
+                ? `${created.label} (teljes másolat) létrehozva`
+                : `${created.label} (${levelDisplayName(created.classification_level)} üres váz) hozzáillesztve`);
         };
 
         window.duplicateSelectedContainer = function() {
-            addRelativeContainer('side');
+            addRelativeContainer('side', true);
         };
 
         window.deleteSelectedContainer = function() {
@@ -3615,10 +4195,13 @@
             const cont = getSelectedContainer();
             if (!cont) return;
             cont.label = val.trim() || 'Konténer';
+            refreshContainerHeaderLabel(cont);
             refreshContainerSelectorOptions();
             refreshPaletteActiveContainerBar();
             const hdrTitle = document.getElementById('inspector-context-title');
-            if (hdrTitle && inspectorMode === 'container') hdrTitle.textContent = cont.label;
+            if (hdrTitle && inspectorMode === 'container') {
+                hdrTitle.textContent = `${cont.label} (${levelDisplayName(cont.classification_level)})`;
+            }
             renderCasualtyDock();
             queueSceneSave();
         };
@@ -3721,6 +4304,7 @@
             if (!cont) return;
             const idx = cont.windows.findIndex(w => w.id === selectedWindowId);
             if (idx === -1) return;
+            if (transformControls) transformControls.detach();
             const removed = cont.windows.splice(idx, 1)[0];
             cont.windowsGroup.remove(removed.mesh);
             disposeGroupGeometries(removed.mesh);
@@ -3728,6 +4312,73 @@
             setInspectorMode('container');
             queueSceneSave();
             showToast('Ablaknyílás törölve');
+        };
+
+        // Szomszédos, érintkező konténer közös falán illeszkedő átjárónyílás létrehozása 1 kattintással
+        window.openMatchingPortalOnNeighbor = function() {
+            const cont = getSelectedContainer();
+            if (!cont) return;
+            const win = cont.windows.find(w => w.id === selectedWindowId);
+            if (!win || !win.mesh) return;
+
+            cont.group.updateMatrixWorld(true);
+            const portalWorld = cont.group.localToWorld(win.mesh.position.clone());
+            const outwardLocal = new THREE.Vector3(
+                win.side === 'right' ? 1 : (win.side === 'left' ? -1 : 0),
+                0,
+                win.side === 'back' ? 1 : (win.side === 'front' ? -1 : 0)
+            );
+            const probeWorld = cont.group.localToWorld(win.mesh.position.clone().add(outwardLocal.multiplyScalar(0.35)));
+
+            let neighbor = null;
+            let bestDist = 0.85;
+            containersState.forEach(other => {
+                if (other.id === cont.id || !other.group) return;
+                other.group.updateMatrixWorld(true);
+                const olp = other.group.worldToLocal(probeWorld.clone());
+                const dx = Math.max(0, Math.abs(olp.x) - ISO_40.W / 2);
+                const dy = Math.max(0, olp.y < 0 ? -olp.y : (olp.y - ISO_40.H));
+                const dz = Math.max(0, Math.abs(olp.z) - ISO_40.L / 2);
+                const d = Math.hypot(dx, dy, dz);
+                if (d < bestDist) {
+                    bestDist = d;
+                    neighbor = other;
+                }
+            });
+
+            if (!neighbor) {
+                showToast('ℹ️ Nincs közvetlenül érintkező szomszédos konténer ezen a falon!');
+                return;
+            }
+
+            neighbor.group.updateMatrixWorld(true);
+            const nLocal = neighbor.group.worldToLocal(portalWorld.clone());
+            const dRight = Math.abs(nLocal.x - ISO_40.W / 2);
+            const dLeft = Math.abs(nLocal.x + ISO_40.W / 2);
+            const dFront = Math.abs(nLocal.z + ISO_40.L / 2);
+            const dBack = Math.abs(nLocal.z - ISO_40.L / 2);
+            const minD = Math.min(dRight, dLeft, dFront, dBack);
+
+            let nSide = 'left';
+            let nOffset = 0;
+            if (minD === dRight) { nSide = 'right'; nOffset = nLocal.z; }
+            else if (minD === dLeft) { nSide = 'left'; nOffset = nLocal.z; }
+            else if (minD === dFront) { nSide = 'front'; nOffset = nLocal.x; }
+            else { nSide = 'back'; nOffset = nLocal.x; }
+
+            const alreadyExists = neighbor.windows.some(nw => nw.side === nSide && Math.abs((nw.offsetAlongWall || 0) - nOffset) < 0.35);
+            if (alreadyExists) {
+                showToast(`✓ ${neighbor.label} érintkező falán már nyitva van az átjáró!`);
+                return;
+            }
+
+            const prevSelCont = selectedContainerId;
+            selectedContainerId = neighbor.id;
+            addContainerWindow(nSide, win.fillType, Number(nOffset.toFixed(2)));
+            selectedContainerId = prevSelCont;
+            selectedWindowId = win.id;
+            setInspectorMode('window');
+            showToast(`⇄ Átjáró átnyitva ide: ${neighbor.label} (${nSide})`);
         };
 
         // --- AKADÁLYOK / PÁLYAELEMEK / ALPIN PONTOK / JELÖLŐPONTOK ---
@@ -3742,6 +4393,8 @@
 
             if (type === 'breach_wall') {
                 defaultPos = [0, SOLID_FLOOR_TOP_Y + 1.00, 0];
+            } else if (type === 'ceiling_slab') {
+                defaultPos = [0, ISO_40.H - 0.12, 0];
             } else if (type === 'deployment_point') {
                 defaultPos = [0, SOLID_FLOOR_TOP_Y, -ISO_40.L / 2 + 0.35];
             } else if (type === 'marking_point') {
@@ -3882,8 +4535,10 @@
             } else if (obs.type === 'rope_vertical' || obs.type === 'rope_highline') {
                 const rawH = parseFloat(document.getElementById('rope-height-input')?.value || '10');
                 obs.technicalOptions.heightM = Math.max(10.0, Math.min(30.0, isNaN(rawH) ? 10.0 : rawH));
+                delete obs.technicalOptions.heightMeters;
                 rebuildObstacleMeshInPlace(obs);
                 refreshGizmoAttachment();
+                refreshInspectorUI();
             }
             queueSceneSave();
         };
@@ -4542,6 +5197,13 @@
                     }
                 }
 
+                const collAlert = document.getElementById('cont-collision-alert');
+                if (collAlert) {
+                    collAlert.classList.toggle('hidden', !hasContainerCollision(cont));
+                }
+
+                containersState.forEach(c => refreshContainerHeaderLabel(c));
+
                 document.querySelectorAll('.cont-color-dot').forEach(dot => {
                     const activeCol = (dot.getAttribute('data-col') || '').toLowerCase() === (cont.color || '').toLowerCase();
                     dot.style.borderColor = activeCol ? '#ffffff' : 'rgba(255,255,255,0.22)';
@@ -4655,12 +5317,14 @@
                             const hInp = document.getElementById('rope-height-input');
                             const secWrap = document.getElementById('rope-secondary-cont-wrap');
                             const secSel = document.getElementById('rope-secondary-cont-select');
+                            const teleEl = document.getElementById('rope-telemetry-box');
+                            const effH = Math.max(10, Number(topts.heightM ?? topts.heightMeters) || 10);
                             if (hInp && document.activeElement !== hInp) {
-                                hInp.value = Math.max(10, Number(topts.heightMeters) || 10);
+                                hInp.value = effH;
                             }
                             if (secWrap) secWrap.classList.toggle('hidden', obs.type !== 'rope_highline');
                             if (secSel && obs.type === 'rope_highline') {
-                                secSel.innerHTML = '<option value="">(Automatikus határ-érzékelés)</option>';
+                                secSel.innerHTML = '<option value="">(Automatikus célkonténer)</option>';
                                 containersState.forEach(other => {
                                     if (other.id === cont.id) return;
                                     const opt = document.createElement('option');
@@ -4669,6 +5333,20 @@
                                     if (obs.secondaryContainerId === other.id) opt.selected = true;
                                     secSel.appendChild(opt);
                                 });
+                            }
+                            if (teleEl) {
+                                const t = obs._computedRopeTelemetry;
+                                if (obs.type === 'rope_highline' && t) {
+                                    const warn = t.deltaHM < 10.0;
+                                    teleEl.className = warn
+                                        ? 'rounded-lg px-2 py-1.5 bg-rose-950/85 border border-rose-500/60 text-[10px] font-bold text-rose-200'
+                                        : 'rounded-lg px-2 py-1.5 bg-slate-900/90 border border-cyan-500/30 text-[10px] font-semibold text-cyan-100';
+                                    teleEl.textContent = `📐 Fesztáv: ${t.spanM.toFixed(1)} m • Valós Δh: ${t.deltaHM.toFixed(1)} m • Lejtés: ${t.slopeDeg}°${warn ? ' (⚠️ Δh < 10 m!)' : ''}`;
+                                } else {
+                                    const worldY = (cont.group ? cont.group.position.y : 0) + ((obs.localPosition && obs.localPosition[1]) || 0) + effH;
+                                    teleEl.className = 'rounded-lg px-2 py-1.5 bg-slate-900/90 border border-cyan-500/30 text-[10px] font-semibold text-cyan-100';
+                                    teleEl.textContent = `📐 Függőleges kiemelési csúcsmagasság: ${worldY.toFixed(1)} m (állvány: ${effH.toFixed(1)} m)`;
+                                }
                             }
                         }
                     }
@@ -4763,17 +5441,48 @@
 
         function refreshGizmoAttachment() {
             const target = getActiveTransformTarget();
+            const cont = getSelectedContainer();
             if (!transformControls) return;
-            if (!target || inspectorMode === 'window' || currentGizmoMode === 'off') {
+
+            if (!target || currentGizmoMode === 'off') {
                 transformControls.detach();
+            } else if (inspectorMode === 'window') {
+                // Ablakportál: fal hossztengelyére zárolt 1D csúszka gizmo Mozgatás (W) módban
+                if (currentGizmoMode !== 'translate') {
+                    transformControls.detach();
+                } else {
+                    transformControls.setMode('translate');
+                    transformControls.setSpace('local');
+                    transformControls.showY = false;
+                    // win.mesh lokális X tengelye mind a 4 falon a fal vízszintes hossztengelyébe esik
+                    transformControls.showX = true;
+                    transformControls.showZ = false;
+                    transformControls.attach(target);
+                }
             } else {
                 transformControls.setMode(currentGizmoMode);
+                if (currentGizmoMode === 'rotate') {
+                    // CAD tengelyzár: kizárólag vízszintes síkú (Y tengely körüli) forgatás engedélyezése
+                    transformControls.setSpace('local');
+                    transformControls.showX = false;
+                    transformControls.showZ = false;
+                    transformControls.showY = true;
+                } else {
+                    transformControls.setSpace(inspectorMode === 'container' ? 'world' : 'local');
+                    transformControls.showX = true;
+                    transformControls.showY = true;
+                    transformControls.showZ = true;
+                }
                 transformControls.attach(target);
             }
+
             if (selectionBoxHelper) {
                 if (target) {
+                    const isCollidingCont = inspectorMode === 'container' && cont && hasContainerCollision(cont);
                     selectionBoxHelper.material.color.setHex(
-                        inspectorMode === 'container' ? 0x38bdf8 : (inspectorMode === 'casualty' ? 0xf43f5e : 0xfbbf24)
+                        isCollidingCont
+                            ? 0xef4444
+                            : (inspectorMode === 'container' ? 0x38bdf8 : (inspectorMode === 'casualty' ? 0xf43f5e : 0xfbbf24))
                     );
                     selectionBoxHelper.setFromObject(target);
                     selectionBoxHelper.visible = true;
@@ -4787,9 +5496,25 @@
             const cont = getSelectedContainer();
             if (!cont) return;
 
+            if (inspectorMode === 'window') {
+                const win = cont.windows.find(w => w.id === selectedWindowId);
+                if (!win || !win.mesh) return;
+                if (win.side === 'right' || win.side === 'left') {
+                    win.offsetAlongWall = snapEnabled ? Math.round(win.mesh.position.z / 0.10) * 0.10 : win.mesh.position.z;
+                } else {
+                    win.offsetAlongWall = snapEnabled ? Math.round(win.mesh.position.x / 0.10) * 0.10 : win.mesh.position.x;
+                }
+                positionWindowOnWall(win.mesh, win);
+                const offEl = document.getElementById('window-offset-input');
+                if (offEl && document.activeElement !== offEl) offEl.value = win.offsetAlongWall;
+                return;
+            }
+
             if (inspectorMode === 'obstacle') {
                 const obs = obstaclesState.find(o => o.id === selectedObstacleId);
                 if (!obs || !obs.mesh) return;
+                obs.mesh.rotation.x = 0;
+                obs.mesh.rotation.z = 0;
 
                 if (obs.type === 'wood_beam_30x30x100') {
                     const snap = computeValidWoodBeamSnapPoint(cont, obs.mesh.position);
@@ -4805,29 +5530,67 @@
                         snapSlotIndicator.material.color.setHex(snap.isNearValidFrame ? 0x22c55e : 0xef4444);
                         snapSlotIndicator.visible = isDraggingGizmo;
                     }
-                } else if (obs.type === 'rope_vertical' || obs.type === 'rope_highline' || obs.type === 'deployment_point' || obs.type === 'marking_point' || obs.type === 'car') {
-                    // Külső / konténerek közötti elhelyezés engedélyezése (Highline, Alpin, Entry, Autó)
-                    obs.mesh.position.x = Math.max(-10.0, Math.min(10.0, obs.mesh.position.x));
-                    obs.mesh.position.z = Math.max(-ISO_40.L, Math.min(ISO_40.L, obs.mesh.position.z));
-                    if (obs.mesh.position.y < 0) obs.mesh.position.y = 0;
+                } else if (obs.type === 'ceiling_slab') {
+                    obs.mesh.position.x = Math.max(-0.40, Math.min(0.40, obs.mesh.position.x));
+                    obs.mesh.position.z = Math.max(-ISO_40.L / 2 + 1.00, Math.min(ISO_40.L / 2 - 1.00, obs.mesh.position.z));
+                    obs.mesh.position.y = Math.max(1.20, Math.min(ISO_40.H + 0.10, obs.mesh.position.y));
+                } else if (OUTDOOR_CAPABLE_OBSTACLES.has(obs.type)) {
+                    // Külső talajon, tetőn vagy konténerek között szabadon pozicionálható
+                    obs.mesh.position.x = Math.max(-24.0, Math.min(24.0, obs.mesh.position.x));
+                    obs.mesh.position.z = Math.max(-24.0, Math.min(24.0, obs.mesh.position.z));
+                    const minLocalY = -(cont.group ? cont.group.position.y : 0);
+                    if (obs.mesh.position.y < minLocalY) obs.mesh.position.y = minLocalY;
                 } else {
                     obs.mesh.position.x = Math.max(-ISO_40.W / 2 + 0.15, Math.min(ISO_40.W / 2 - 0.15, obs.mesh.position.x));
                     obs.mesh.position.z = Math.max(-ISO_40.L / 2 + 0.10, Math.min(ISO_40.L / 2 - 0.10, obs.mesh.position.z));
                     if (obs.mesh.position.y < SOLID_FLOOR_TOP_Y) obs.mesh.position.y = SOLID_FLOOR_TOP_Y;
                 }
                 syncObstacleModelFromMesh(obs);
-                refreshObstacleLabel(cont, obs);
+                if (obs.type === 'rope_highline') {
+                    // Kétvégpontos kötélpálya geometria élő újraszámolása mozgatáskor/forgatáskor
+                    cont.obstaclesGroup.remove(obs.mesh);
+                    disposeGroupGeometries(obs.mesh);
+                    obs.mesh = buildObstacleMesh(cont, obs);
+                    cont.obstaclesGroup.add(obs.mesh);
+                    if (transformControls && currentGizmoMode !== 'off') transformControls.attach(obs.mesh);
+                    const teleEl = document.getElementById('rope-telemetry-box');
+                    if (teleEl && obs._computedRopeTelemetry) {
+                        const t = obs._computedRopeTelemetry;
+                        teleEl.textContent = `📐 Fesztáv: ${t.spanM.toFixed(1)} m • Valós Δh: ${t.deltaHM.toFixed(1)} m • Lejtés: ${t.slopeDeg}°${t.deltaHM < 10 ? ' (⚠️ Δh < 10 m!)' : ''}`;
+                    }
+                } else {
+                    refreshObstacleLabel(cont, obs);
+                }
 
             } else if (inspectorMode === 'casualty') {
                 const p = casualtyPlacements.find(x => x.casualtyId === selectedCasualtyId && x.placed);
                 if (!p || !p.mesh) return;
-                p.mesh.position.x = Math.max(-ISO_40.W / 2 + 0.25, Math.min(ISO_40.W / 2 - 0.25, p.mesh.position.x));
-                p.mesh.position.z = Math.max(-ISO_40.L / 2 + 0.45, Math.min(ISO_40.L / 2 - 0.45, p.mesh.position.z));
-                if (p.mesh.position.y < SOLID_FLOOR_TOP_Y) p.mesh.position.y = SOLID_FLOOR_TOP_Y;
+                p.mesh.rotation.x = 0;
+                p.mesh.rotation.z = 0;
+                p.mesh.position.x = Math.max(-ISO_40.W / 2 - 1.5, Math.min(ISO_40.W / 2 + 1.5, p.mesh.position.x));
+                p.mesh.position.z = Math.max(-ISO_40.L / 2 - 1.5, Math.min(ISO_40.L / 2 + 1.5, p.mesh.position.z));
+                const minCasY = Math.min(SOLID_FLOOR_TOP_Y, -(cont.group ? cont.group.position.y : 0));
+                if (p.mesh.position.y < minCasY) p.mesh.position.y = minCasY;
+                if (p.mesh.position.y > ISO_40.H + 1.2) p.mesh.position.y = ISO_40.H + 1.2;
                 syncPlacementFromMesh(p);
+
             } else if (inspectorMode === 'container') {
+                cont.group.rotation.x = 0;
+                cont.group.rotation.z = 0;
                 if (cont.group.position.y < 0) cont.group.position.y = 0;
+                if (isDraggingGizmo && currentGizmoMode === 'translate') {
+                    applyMagneticContainerSnap(cont);
+                }
                 syncContainerModelFromGroup(cont);
+                applySectionViewToContainers();
+                refreshLinkedHighlinesForContainer(cont.id);
+
+                const colliding = hasContainerCollision(cont);
+                const collAlert = document.getElementById('cont-collision-alert');
+                if (collAlert) collAlert.classList.toggle('hidden', !colliding);
+                if (selectionBoxHelper) {
+                    selectionBoxHelper.material.color.setHex(colliding ? 0xef4444 : 0x38bdf8);
+                }
             }
         }
 
@@ -4916,6 +5679,8 @@
                 const obs = obstaclesState.find(o => o.id === selectedObstacleId);
                 if (inspectorMode === 'obstacle' && obs && obs.type === 'breach_wall') {
                     t.position.y = SOLID_FLOOR_TOP_Y + 1.00;
+                } else if (inspectorMode === 'obstacle' && obs && obs.type === 'ceiling_slab') {
+                    t.position.y = ISO_40.H - 0.12;
                 } else {
                     t.position.y = SOLID_FLOOR_TOP_Y;
                 }
@@ -5077,6 +5842,7 @@
 
         function refreshAll3DLabels() {
             containersState.forEach(cont => {
+                refreshContainerHeaderLabel(cont);
                 (cont.windows || []).forEach(win => refreshWindowLabel(cont, win));
             });
             obstaclesState.forEach(obs => {
@@ -5611,6 +6377,7 @@
             const ground = new THREE.Mesh(groundGeom, groundMat);
             ground.rotation.x = -Math.PI / 2;
             ground.receiveShadow = true;
+            groundMesh = ground;
             scene.add(ground);
 
             const grid = new THREE.GridHelper(120, 120, 0x334155, 0x1e293b);
@@ -5665,8 +6432,16 @@
                 pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
                 raycaster.setFromCamera(pointer, camera);
-                const roots = containersState.map(c => c.group);
-                const hits = raycaster.intersectObjects(roots, true).filter(h => h.object && h.object.isMesh && h.object.visible);
+                const roots = containersState.filter(c => c.group && c.group.visible).map(c => c.group);
+                const hits = raycaster.intersectObjects(roots, true).filter(h => {
+                    if (!h.object || !h.object.isMesh || !h.object.visible) return false;
+                    // Röntgen módban a felső konténerek átlátszó padlóján átengedjük a kattintást az alsó szintre!
+                    if (sectionViewMode === 'xray' && h.object.userData.isContainerFloor) {
+                        const hitCont = containersState.find(c => c.id === h.object.userData.containerId);
+                        if (hitCont && isUpperStoryContainer(hitCont)) return false;
+                    }
+                    return true;
+                });
                 if (!hits.length) {
                     // Üres térbe kattintáskor az aktív konténer tulajdonságait mutatjuk
                     setInspectorMode('container');
@@ -6003,6 +6778,10 @@
 
             transformControls = new THREE.TransformControls(camera, renderer.domElement);
             transformControls.setMode('translate');
+            if (snapEnabled) {
+                transformControls.setTranslationSnap(0.10);
+                transformControls.setRotationSnap(THREE.MathUtils.degToRad(15));
+            }
             transformControls.addEventListener('dragging-changed', (ev) => {
                 isDraggingGizmo = ev.value;
                 orbitControls.enabled = !ev.value;
