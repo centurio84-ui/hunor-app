@@ -7,6 +7,7 @@ import 'package:hunor_app/services/app_store.dart';
 import 'package:hunor_app/theme/hunor_theme.dart';
 import 'package:hunor_app/views/calendar_page.dart';
 import 'package:hunor_app/views/news_feed_page.dart';
+import 'package:hunor_app/widgets/formatted_hunor_text.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -135,5 +136,33 @@ void main() {
 
     final SelectableText afterText = tester.widget<SelectableText>(bodyFinder);
     expect(afterText.style!.fontSize!, greaterThan(20.0));
+  });
+
+  testWidgets(
+      'FormattedHunorText: középre zárt, félkövér, nagyobb betűméretű szöveg és Google Térkép URL feloldása',
+      (tester) async {
+    const sample =
+        '[center][xl][b]FONTOS ELIGAZÍTÁS[/b][/xl][/center]\n\nTalálkozó [lg]07:30-kor[/lg] a bázison.';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: FormattedHunorText(sample, baseFontSize: 15),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('FONTOS ELIGAZÍTÁS'), findsOneWidget);
+    expect(find.textContaining('07:30-kor'), findsOneWidget);
+    expect(find.textContaining('[center]'), findsNothing);
+    expect(
+      FormattedHunorText.stripMarkers(sample),
+      'FONTOS ELIGAZÍTÁS\n\nTalálkozó 07:30-kor a bázison.',
+    );
+
+    final loc = FormattedHunorText.resolveMapLocation(
+      'https://www.google.com/maps/place/Barcs/@45.9602,17.4586,14z/data=!3d45.96123!4d17.45987',
+    );
+    expect(loc.displayLabel, 'Barcs');
+    expect(loc.openUrl, contains('45.96123%2C17.45987'));
   });
 }

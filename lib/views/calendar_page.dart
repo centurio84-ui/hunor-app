@@ -4,6 +4,7 @@ import '../models/event_participation.dart';
 import '../models/rescue_event.dart';
 import '../services/app_store.dart';
 import '../theme/hunor_theme.dart';
+import '../widgets/formatted_hunor_text.dart';
 
 /// Magyar Hivatásos Tűzoltó 24/48-as szolgálati csoportok
 enum FirefighterShift {
@@ -771,7 +772,10 @@ class _CalendarPageState extends State<CalendarPage> {
                     const SizedBox(height: 4),
                     Text(_date(e.date), style: const TextStyle(color: HunorColors.muted, fontSize: 12)),
                     if (e.location.isNotEmpty)
-                      Text(e.location, style: const TextStyle(color: HunorColors.muted, fontSize: 12)),
+                      Text(
+                        FormattedHunorText.resolveMapLocation(e.location).displayLabel,
+                        style: const TextStyle(color: HunorColors.muted, fontSize: 12),
+                      ),
                     if (reg != null && reg.hasCapacityLimit) ...[
                       const SizedBox(height: 3),
                       Text(
@@ -848,13 +852,23 @@ class _CalendarPageState extends State<CalendarPage> {
                   children: [
                     const Icon(Icons.place_outlined, size: 16, color: HunorColors.muted),
                     const SizedBox(width: 6),
-                    Text(e.location, style: const TextStyle(color: HunorColors.muted)),
+                    Expanded(
+                      child: Text(
+                        FormattedHunorText.resolveMapLocation(e.location).displayLabel,
+                        style: const TextStyle(color: HunorColors.muted),
+                      ),
+                    ),
                   ],
                 ),
               ],
               if (e.details.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                Text(e.details, style: const TextStyle(height: 1.4, color: Colors.white70)),
+                FormattedHunorText(
+                  e.details,
+                  baseFontSize: 14,
+                  height: 1.45,
+                  color: Colors.white70,
+                ),
               ],
               const SizedBox(height: 16),
 

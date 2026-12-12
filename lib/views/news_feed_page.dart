@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/rescue_news.dart';
 import '../services/app_store.dart';
 import '../theme/hunor_theme.dart';
+import '../widgets/formatted_hunor_text.dart';
 
 class NewsFeedPage extends StatelessWidget {
   const NewsFeedPage({super.key});
@@ -182,7 +183,7 @@ class NewsFeedPage extends StatelessWidget {
                         if (item.summary.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(
-                            item.summary,
+                            FormattedHunorText.stripMarkers(item.summary),
                             style: const TextStyle(color: Colors.white70, height: 1.4, fontSize: 13.5),
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
@@ -489,78 +490,92 @@ class _PinchZoomableNewsSheetState extends State<_PinchZoomableNewsSheet> {
                 ],
               ],
 
-              // Teljes szöveges tartalom / leírás (kétujjas nagyítással és újratördeléssel)
+              // Teljes szöveges tartalom / leírás (kétujjas nagyítással, formázással és újratördeléssel)
               if (item.content.isNotEmpty)
-                SelectableText(
+                FormattedHunorText(
                   item.content,
-                  style: TextStyle(
-                    fontSize: 15 * _zoomScale,
-                    height: 1.6,
-                    color: Colors.white,
-                  ),
+                  baseFontSize: 15 * _zoomScale,
+                  height: 1.6,
+                  color: Colors.white,
                 )
               else if (item.summary.isNotEmpty)
-                SelectableText(
+                FormattedHunorText(
                   item.summary,
-                  style: TextStyle(
-                    fontSize: 15 * _zoomScale,
-                    height: 1.6,
-                    color: Colors.white,
-                  ),
+                  baseFontSize: 15 * _zoomScale,
+                  height: 1.6,
+                  color: Colors.white,
                 ),
 
               // Helyszín / Térkép
               if (item.mapQuery != null && item.mapQuery!.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: HunorColors.surface2,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white12),
-                  ),
-                  child: Row(
+                () {
+                  final loc = FormattedHunorText.resolveMapLocation(
+                    item.mapQuery!,
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Icon(Icons.location_on, color: HunorColors.red, size: 22),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: HunorColors.surface2,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Row(
                           children: [
-                            const Text(
-                              'ESEMÉNY HELYSZÍNE',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: HunorColors.muted,
+                            const Icon(
+                              Icons.location_on,
+                              color: HunorColors.red,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'ESEMÉNY HELYSZÍNE',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: HunorColors.muted,
+                                    ),
+                                  ),
+                                  Text(
+                                    loc.displayLabel,
+                                    style: TextStyle(
+                                      fontSize: 13 * _zoomScale,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(
-                              item.mapQuery!,
-                              style: TextStyle(
-                                fontSize: 13 * _zoomScale,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                            TextButton.icon(
+                              onPressed: () async {
+                                final uri = Uri.tryParse(loc.openUrl);
+                                if (uri != null && await canLaunchUrl(uri)) {
+                                  await launchUrl(
+                                    uri,
+                                    mode: LaunchMode.externalApplication,
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.open_in_new, size: 14),
+                              label: const Text(
+                                'Térkép',
+                                style: TextStyle(fontSize: 12),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      TextButton.icon(
-                        onPressed: () async {
-                          final uri = Uri.tryParse(
-                            'https://maps.google.com/maps?q=${Uri.encodeComponent(item.mapQuery!)}',
-                          );
-                          if (uri != null && await canLaunchUrl(uri)) {
-                            await launchUrl(uri, mode: LaunchMode.externalApplication);
-                          }
-                        },
-                        icon: const Icon(Icons.open_in_new, size: 14),
-                        label: const Text('Térkép', style: TextStyle(fontSize: 12)),
-                      ),
                     ],
-                  ),
-                ),
+                  );
+                }(),
               ],
 
               // Kapcsolódó források és hivatkozások

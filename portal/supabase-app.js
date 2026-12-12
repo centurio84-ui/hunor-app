@@ -35,6 +35,1221 @@
   const roleName = { member: 'Tag', editor: 'Szerkesztő', membership_manager: 'Tagságkezelő', press: 'Sajtós', admin: 'Admin' };
   const eventName = { training: 'Képzések', exercise: 'Gyakorlatok', demonstration: 'Bemutatók', alert: 'Riasztási események', other: 'Egyéb' };
   const eventType = Object.fromEntries(Object.entries(eventName).map(([k, v]) => [v, k]));
+
+  /* --- Unified Interactive Map (Leaflet + Smart Location Parser) & Rich Text Editor --- */
+  const hunorGeocodeCache = new Map();
+  let hunorMapMountQueued = false;
+
+  function ensureHunorMapAndRichStyles() {
+    if (document.querySelector('#hunorMapRichStyles')) return;
+    const s = document.createElement('style');
+    s.id = 'hunorMapRichStyles';
+    s.textContent = `
+      .modal:has(#eventForm), .modal:has(#editEventForm), .modal:has(.event-details-modal) {
+        width: min(700px, 95vw);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .hunor-map-box {
+        border: 1px solid #304965;
+        border-radius: 14px;
+        background: #102038;
+        padding: 14px 16px 16px;
+        margin-top: 12px;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .nf-card .nf-location.hunor-map-card {
+        border-top: 1px solid #2e4561;
+        padding: 20px 28px 24px;
+        margin: 0;
+        background: #11223a;
+        min-width: 0;
+      }
+      .event-details-map {
+        margin: 18px 0;
+      }
+      .hunor-map-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px 14px;
+        flex-wrap: wrap;
+        min-width: 0;
+        margin-bottom: 11px;
+      }
+      .hunor-map-title {
+        min-width: 0;
+        flex: 1 1 220px;
+      }
+      .hunor-map-title small {
+        display: block;
+        color: #93b0c8;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .hunor-map-title b {
+        display: block;
+        color: #e6f0fb;
+        font-size: 13px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .hunor-map-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+      .hunor-map-open-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border-radius: 8px;
+        border: 1px solid #3d6383;
+        background: #1a334f;
+        color: #cae6fa !important;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none !important;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+      .hunor-map-open-link:hover {
+        background: #244568;
+        color: #fff !important;
+      }
+      .hunor-leaflet-canvas {
+        width: 100%;
+        height: 250px;
+        border-radius: 11px;
+        border: 1px solid #35516d;
+        background: #0d1a2e;
+        overflow: hidden;
+        position: relative;
+        isolation: isolate;
+        z-index: 0;
+        box-sizing: border-box;
+      }
+      .hunor-leaflet-canvas.hunor-leaflet-compact {
+        height: 225px;
+      }
+      .hunor-leaflet-canvas img.leaflet-tile,
+      .hunor-leaflet-canvas .leaflet-pane img {
+        max-width: none !important;
+        max-height: none !important;
+        width: 256px !important;
+        height: 256px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .hunor-leaflet-canvas .leaflet-control-attribution {
+        font-size: 9px !important;
+        background: rgba(11, 20, 39, 0.78) !important;
+        color: #b7cade !important;
+        padding: 2px 6px !important;
+      }
+      .hunor-leaflet-canvas .leaflet-control-attribution a {
+        color: #93c9eb !important;
+      }
+      .hunor-map-pin-icon {
+        background: transparent !important;
+        border: 0 !important;
+      }
+      .hunor-map-status {
+        margin-top: 8px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #a4bbd2;
+      }
+      .hunor-map-status.warn {
+        color: #f4cb89;
+      }
+      .hunor-map-candidates {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .hunor-map-candidates button {
+        background: #1a304a;
+        border: 1px solid #3a5775;
+        color: #d3e7f8;
+        border-radius: 7px;
+        padding: 5px 9px;
+        font-size: 11px;
+        line-height: 1.35;
+        text-align: left;
+        cursor: pointer;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .hunor-map-candidates button:hover {
+        background: #274668;
+        border-color: #69a5cf;
+      }
+      .hunor-map-input-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .hunor-map-input-row input {
+        flex: 1 1 230px;
+        min-width: 0;
+      }
+      /* Rich Text Editor & Formatted Output */
+      .hrt-wrap {
+        border: 1px solid #3b5271;
+        border-radius: 10px;
+        background: #0e1c31;
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .hrt-wrap:focus-within {
+        outline: 2px solid #7bc0e5;
+        outline-offset: 1px;
+      }
+      .hrt-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 9px;
+        background: #162944;
+        border-bottom: 1px solid #2e4562;
+      }
+      .hrt-sep {
+        width: 1px;
+        height: 18px;
+        background: #334c6b;
+        margin: 0 2px;
+      }
+      .hrt-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 5px 9px;
+        min-height: 30px;
+        border-radius: 6px;
+        border: 1px solid #385372;
+        background: #1d3554;
+        color: #dcebf9 !important;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        user-select: none;
+      }
+      .hrt-btn:hover {
+        background: #294971;
+        border-color: #679ec7;
+        color: #fff !important;
+      }
+      .hrt-btn b {
+        font-weight: 900;
+      }
+      .hrt-editor {
+        min-height: 138px;
+        max-height: 420px;
+        overflow-y: auto;
+        padding: 12px 14px;
+        color: #e9f0fa;
+        font-size: 14px;
+        line-height: 1.7;
+        outline: none;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+      .hrt-editor.hrt-tall {
+        min-height: 230px;
+      }
+      .hrt-editor:empty:before {
+        content: attr(data-placeholder);
+        color: #8297b2;
+        pointer-events: none;
+      }
+      .hrt-editor div, .hrt-editor p {
+        margin: 0 0 6px;
+      }
+      .hrt-editor div:last-child, .hrt-editor p:last-child {
+        margin-bottom: 0;
+      }
+      .hrt-editor font[size="5"], .hrt-lg {
+        font-size: 1.24em;
+        line-height: 1.48;
+      }
+      .hrt-editor font[size="6"], .hrt-xl {
+        font-size: 1.52em;
+        line-height: 1.34;
+        letter-spacing: -0.01em;
+      }
+      .hrt-hint {
+        display: block;
+        font-size: 11px;
+        color: #96aec7;
+        padding: 5px 10px 7px;
+        background: #112138;
+        border-top: 1px solid #243954;
+      }
+      .hrt-rendered {
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .hrt-rendered p, .hrt-rendered .hrt-block {
+        margin: 0 0 14px;
+      }
+      .hrt-rendered p:last-child, .hrt-rendered .hrt-block:last-child {
+        margin-bottom: 0;
+      }
+      .hrt-center {
+        text-align: center;
+      }
+      .hrt-rendered strong {
+        font-weight: 800;
+        color: #f3f8ff;
+      }
+      .event-details-description {
+        background: #11223a;
+        border: 1px solid #2d4460;
+        border-radius: 12px;
+        padding: 15px 18px;
+        margin: 14px 0 18px;
+        color: #dbe8f6;
+        font-size: 14px;
+      }
+      @media (max-width: 650px) {
+        .nf-card .nf-location.hunor-map-card {
+          padding: 16px 16px 20px;
+        }
+        .hunor-leaflet-canvas {
+          height: 215px;
+        }
+        .hrt-btn {
+          padding: 5px 7px;
+          font-size: 11px;
+        }
+      }
+    `;
+    document.head.append(s);
+  }
+
+  function validHunorLatLng(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+  }
+
+  function decodeMapText(str) {
+    try {
+      return decodeURIComponent(String(str || '').replace(/\+/g, ' ')).trim();
+    } catch {
+      return String(str || '').replace(/\+/g, ' ').trim();
+    }
+  }
+
+  function parseCoordPair(text) {
+    const s = String(text || '').trim();
+    const m = s.match(/^\(?\s*([+-]?\d{1,2}(?:[.,]\d+)?)\s*(?:[,;\s]+)\s*([+-]?\d{1,3}(?:[.,]\d+)?)\s*\)?$/);
+    if (!m) return null;
+    const lat = Number(m[1].replace(',', '.'));
+    const lng = Number(m[2].replace(',', '.'));
+    return validHunorLatLng(lat, lng) ? { lat, lng } : null;
+  }
+
+  function parseHunorLocation(rawInput) {
+    ensureHunorMapAndRichStyles();
+    let raw = String(rawInput || '').trim();
+    if (!raw) return null;
+
+    // 1. Extract src="..." if user pasted full <iframe ...> HTML
+    const iframeMatch = raw.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (iframeMatch) {
+      raw = iframeMatch[1].replace(/&amp;/g, '&').trim();
+    }
+
+    // 2. Check "Label (47.4979, 19.0402)" format
+    const labeledCoord = raw.match(/^(.+?)\s*\(\s*([+-]?\d{1,2}\.\d+)\s*,\s*([+-]?\d{1,3}\.\d+)\s*\)$/);
+    if (labeledCoord && !/^https?:\/\//i.test(raw)) {
+      const lat = Number(labeledCoord[2]);
+      const lng = Number(labeledCoord[3]);
+      if (validHunorLatLng(lat, lng)) {
+        const label = labeledCoord[1].trim();
+        return {
+          raw,
+          label,
+          lat,
+          lng,
+          zoom: 15,
+          searchQuery: '',
+          googleUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
+        };
+      }
+    }
+
+    // 3. Plain coordinate pair "47.4979, 19.0402" or "47,4979; 19,0402"
+    const directCoords = parseCoordPair(raw);
+    if (directCoords) {
+      const coordLabel = `${directCoords.lat.toFixed(5)}, ${directCoords.lng.toFixed(5)}`;
+      return {
+        raw,
+        label: coordLabel,
+        lat: directCoords.lat,
+        lng: directCoords.lng,
+        zoom: 15,
+        searchQuery: '',
+        googleUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${directCoords.lat},${directCoords.lng}`)}`
+      };
+    }
+
+    // 4. URL parsing (Google Maps, Google Maps Embed, OpenStreetMap, Apple Maps, short links)
+    if (/^https?:\/\//i.test(raw) || /^(www\.)?(google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps|openstreetmap\.org)/i.test(raw)) {
+      const urlStr = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+      const full = urlStr;
+      const hostMatch = full.match(/^https?:\/\/([^/?#]+)/i);
+      const host = (hostMatch ? hostMatch[1] : '').toLowerCase();
+      const qIdx = full.indexOf('?'), hIdx = full.indexOf('#');
+      const queryPart = qIdx !== -1 ? full.slice(qIdx + 1, hIdx !== -1 && hIdx > qIdx ? hIdx : full.length) : '';
+      const params = new Map();
+      for (const pair of queryPart.split('&')) {
+        if (!pair) continue;
+        const eq = pair.indexOf('=');
+        const k = decodeMapText(eq === -1 ? pair : pair.slice(0, eq)).toLowerCase();
+        const v = decodeMapText(eq === -1 ? '' : pair.slice(eq + 1));
+        if (k && !params.has(k)) params.set(k, v);
+      }
+      let lat = null, lng = null, zoom = 15, placeLabel = '';
+
+      // Exact pin in Google Maps URLs: !3dLAT!4dLNG or !2dLNG!3dLAT
+      const bang3d4d = full.match(/!3d([+-]?\d+\.\d+)!4d([+-]?\d+\.\d+)/);
+      const bang2d3d = full.match(/!2d([+-]?\d+\.\d+)!3d([+-]?\d+\.\d+)/);
+      if (bang3d4d) {
+        lat = Number(bang3d4d[1]); lng = Number(bang3d4d[2]);
+      } else if (bang2d3d) {
+        lng = Number(bang2d3d[1]); lat = Number(bang2d3d[2]);
+      }
+
+      // Google /place/NAME/ or /search/NAME/
+      const placePath = full.match(/\/maps\/(?:place|search)\/([^/?#]+)/i);
+      if (placePath) {
+        const candidate = decodeMapText(placePath[1]);
+        const cPair = parseCoordPair(candidate);
+        if (cPair && !validHunorLatLng(lat, lng)) {
+          lat = cPair.lat; lng = cPair.lng;
+        } else if (candidate) {
+          placeLabel = candidate;
+        }
+      }
+
+      // Query parameters: q, query, ll, sll, center, destination, daddr, mlat/mlon
+      const mlat = params.get('mlat'), mlon = params.get('mlon');
+      if (mlat && mlon && !validHunorLatLng(lat, lng)) {
+        const la = Number(mlat), ln = Number(mlon);
+        if (validHunorLatLng(la, ln)) { lat = la; lng = ln; }
+      }
+      for (const key of ['q', 'query', 'll', 'sll', 'center', 'destination', 'daddr', 'viewpoint']) {
+        const val = params.get(key);
+        if (!val) continue;
+        const cleanVal = val.replace(/^loc:/i, '').trim();
+        const cPair = parseCoordPair(cleanVal);
+        if (cPair) {
+          if (!validHunorLatLng(lat, lng)) { lat = cPair.lat; lng = cPair.lng; }
+        } else if (!placeLabel && !/^https?:\/\//i.test(cleanVal)) {
+          placeLabel = cleanVal;
+        }
+      }
+      const zParam = Number(params.get('z') || params.get('zoom'));
+      if (Number.isFinite(zParam) && zParam >= 3 && zParam <= 20) zoom = zParam;
+
+      // OpenStreetMap #map=16/47.4979/19.0402
+      const osmHash = full.match(/#map=(\d{1,2})\/([+-]?\d+\.\d+)\/([+-]?\d+\.\d+)/i);
+      if (osmHash && !validHunorLatLng(lat, lng)) {
+        zoom = Math.min(19, Math.max(4, Number(osmHash[1]) || 15));
+        lat = Number(osmHash[2]);
+        lng = Number(osmHash[3]);
+      }
+
+      // Google /@LAT,LNG,ZOOMz (fallback if no !3d!4d pin was present)
+      const atMatch = full.match(/\/@([+-]?\d+\.\d+),([+-]?\d+\.\d+)(?:,(\d+(?:\.\d+)?)z)?/i);
+      if (atMatch) {
+        if (!validHunorLatLng(lat, lng)) {
+          lat = Number(atMatch[1]);
+          lng = Number(atMatch[2]);
+        }
+        if (atMatch[3]) {
+          const az = Math.round(Number(atMatch[3]));
+          if (az >= 4 && az <= 19) zoom = az;
+        }
+      }
+
+      if (validHunorLatLng(lat, lng)) {
+        const display = placeLabel || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        return {
+          raw,
+          label: display,
+          lat,
+          lng,
+          zoom,
+          searchQuery: '',
+          googleUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
+        };
+      }
+
+      if (placeLabel) {
+        return {
+          raw,
+          label: placeLabel,
+          lat: null,
+          lng: null,
+          zoom: 15,
+          searchQuery: placeLabel,
+          googleUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeLabel)}`
+        };
+      }
+
+      // Shortened link (maps.app.goo.gl / goo.gl/maps) without embedded coords
+      const isShortMapUrl = host.includes('goo.gl') || host.includes('maps.apple.com') || host.includes('waze.com');
+      return {
+        raw,
+        label: isShortMapUrl ? 'Megosztott térképhivatkozás' : (host || 'Térképhivatkozás'),
+        lat: null,
+        lng: null,
+        zoom: 7,
+        searchQuery: '',
+        isShortLinkOnly: true,
+        googleUrl: /^https?:\/\//i.test(full) ? full : ''
+      };
+    }
+
+    // 5. Regular place name or Hungarian/international street address
+    return {
+      raw,
+      label: raw,
+      lat: null,
+      lng: null,
+      zoom: 15,
+      searchQuery: raw,
+      googleUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(raw)}`
+    };
+  }
+
+  async function geocodeHunorQuery(query) {
+    const q = String(query || '').trim();
+    if (!q) return [];
+    const key = q.toLocaleLowerCase('hu-HU');
+    if (hunorGeocodeCache.has(key)) return hunorGeocodeCache.get(key);
+
+    const fetchJson = async url => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6500);
+      try {
+        const res = await fetch(url, {
+          headers: { 'Accept': 'application/json', 'Accept-Language': 'hu,en;q=0.8' },
+          signal: ctrl.signal
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    // Prioritize Hungary first so Hungarian settlements/streets never resolve to a random US/foreign namesake
+    let rows = await fetchJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&countrycodes=hu&q=${encodeURIComponent(q)}`);
+    if (!rows.length) {
+      rows = await fetchJson(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=${encodeURIComponent(q)}`);
+    }
+
+    const mapped = rows.map(r => ({
+      lat: Number(r.lat),
+      lng: Number(r.lon),
+      displayName: String(r.display_name || q),
+      type: String(r.type || r.addresstype || '')
+    })).filter(r => validHunorLatLng(r.lat, r.lng));
+
+    hunorGeocodeCache.set(key, mapped);
+    return mapped;
+  }
+
+  function hunorPinIcon() {
+    if (!window.L) return null;
+    return window.L.divIcon({
+      className: 'hunor-map-pin-icon',
+      html: `<svg width="30" height="40" viewBox="0 0 30 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))"><path d="M15 1C7.268 1 1 7.268 1 15c0 9.75 12.2 22.4 13.1 23.3a1.3 1.3 0 0 0 1.8 0C16.8 37.4 29 24.75 29 15 29 7.268 22.732 1 15 1Z" fill="#d94436" stroke="#ffffff" stroke-width="2"/><circle cx="15" cy="14.5" r="5.2" fill="#ffffff"/></svg>`,
+      iconSize: [30, 40],
+      iconAnchor: [15, 39],
+      popupAnchor: [0, -34]
+    });
+  }
+
+  function hunorMapCardHtml(rawQuery, opts = {}) {
+    const parsed = parseHunorLocation(rawQuery);
+    if (!parsed) return '';
+    const heading = opts.heading || 'AZ ESEMÉNY HELYSZÍNE';
+    const boxClass = opts.cardClass || 'hunor-map-box';
+    const compactClass = opts.compact ? ' hunor-leaflet-compact' : '';
+    return `<section class="${boxClass}" data-hunor-map="${esc(rawQuery)}">
+      <div class="hunor-map-head">
+        <div class="hunor-map-title">
+          <small>${esc(heading)}</small>
+          <b data-hunor-map-label>⌖ ${esc(parsed.label)}</b>
+        </div>
+        <div class="hunor-map-actions">
+          ${parsed.googleUrl ? `<a class="hunor-map-open-link" data-hunor-map-link href="${esc(parsed.googleUrl)}" target="_blank" rel="noopener noreferrer">Megnyitás Google Térképen ↗</a>` : ''}
+        </div>
+      </div>
+      <div class="hunor-leaflet-canvas${compactClass}" data-hunor-map-canvas></div>
+      <div class="hunor-map-status" data-hunor-map-status hidden></div>
+    </section>`;
+  }
+
+  function hunorMapEditorSectionHtml(inputName, initialValue = '', labelText = 'HELYSZÍN') {
+    ensureHunorMapAndRichStyles();
+    const editorId = 'hmap_' + Math.random().toString(36).slice(2, 9);
+    return `<div class="field hunor-map-editor-field" data-hunor-map-editor-root="${editorId}">
+      <label>${esc(labelText)}</label>
+      <div class="hunor-map-input-row">
+        <input name="${esc(inputName)}" value="${esc(initialValue || '')}" placeholder="Pl. Budapest, 1106 Fehér út 10. · 47.4979, 19.0402 · vagy Google Térkép link">
+        <button type="button" class="secondary" data-hunor-map-locate="${editorId}">⌖ Keresés a térképen</button>
+      </div>
+      <div class="hunor-map-box" data-hunor-map-editor="${editorId}">
+        <div class="hunor-map-head">
+          <div class="hunor-map-title">
+            <small>TÉRKÉP ELŐNÉZET ÉS PONTOSÍTÁS</small>
+            <b data-hunor-map-label>${initialValue ? '⌖ ' + esc(parseHunorLocation(initialValue)?.label || initialValue) : 'Írj be címet, települést, koordinátát vagy Google Térkép linket, vagy kattints a térképre!'}</b>
+          </div>
+          <div class="hunor-map-actions">
+            <a class="hunor-map-open-link" data-hunor-map-link href="https://www.google.com/maps/@47.1625,19.5033,7z" target="_blank" rel="noopener noreferrer">Ellenőrzés Google Térképen ↗</a>
+          </div>
+        </div>
+        <div class="hunor-leaflet-canvas hunor-leaflet-compact" data-hunor-map-canvas></div>
+        <div class="hunor-map-status" data-hunor-map-status> Tipp: a térképre kattintva vagy a jelölőt áthúzva tűpontosan rögzítheted a helyszínt.</div>
+        <div class="hunor-map-candidates" data-hunor-map-candidates hidden></div>
+      </div>
+    </div>`;
+  }
+
+  function waitForLeafletReady( tries = 25 ) {
+    if (window.L) return Promise.resolve(window.L);
+    if (tries <= 0) return Promise.resolve(null);
+    return new Promise(r => setTimeout(r, 120)).then(() => waitForLeafletReady(tries - 1));
+  }
+
+  function attachLeafletInstance(canvas, initialCenter = [47.1625, 19.5033], initialZoom = 7) {
+    const L = window.L;
+    if (!L || !canvas) return null;
+    if (canvas._hunorLeafletMap) return canvas._hunorLeafletMap;
+    const map = L.map(canvas, {
+      zoomControl: true,
+      scrollWheelZoom: false,
+      attributionControl: true
+    }).setView(initialCenter, initialZoom);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const refreshSize = () => {
+      if (canvas.isConnected) map.invalidateSize({ pan: false });
+    };
+    setTimeout(refreshSize, 60);
+    setTimeout(refreshSize, 240);
+    setTimeout(refreshSize, 600);
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => refreshSize());
+      ro.observe(canvas);
+      canvas._hunorResizeObserver = ro;
+    }
+    canvas._hunorLeafletMap = map;
+    return map;
+  }
+
+  async function mountHunorStaticMap(section) {
+    if (!section || section.dataset.hunorMounted === '1') return;
+    section.dataset.hunorMounted = '1';
+    ensureHunorMapAndRichStyles();
+    const raw = section.getAttribute('data-hunor-map') || '';
+    const parsed = parseHunorLocation(raw);
+    const canvas = section.querySelector('[data-hunor-map-canvas]');
+    const labelEl = section.querySelector('[data-hunor-map-label]');
+    const linkEl = section.querySelector('[data-hunor-map-link]');
+    const statusEl = section.querySelector('[data-hunor-map-status]');
+    if (!parsed || !canvas) return;
+
+    const L = await waitForLeafletReady();
+    if (!section.isConnected) return;
+    if (!L) {
+      canvas.style.display = 'none';
+      if (statusEl) { statusEl.hidden = false; statusEl.textContent = 'A térkép megnyitásához kattints a „Megnyitás Google Térképen” gombra.'; }
+      return;
+    }
+
+    if (parsed.isShortLinkOnly) {
+      canvas.style.display = 'none';
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.className = 'hunor-map-status warn';
+        statusEl.textContent = 'Rövidített térképlink (maps.app.goo.gl) lett megadva – a pontos helyszín a „Megnyitás Google Térképen ↗” gombbal nyílik meg.';
+      }
+      return;
+    }
+
+    let lat = parsed.lat, lng = parsed.lng, zoom = parsed.zoom || 15;
+    if (!validHunorLatLng(lat, lng) && parsed.searchQuery) {
+      if (statusEl) { statusEl.hidden = false; statusEl.textContent = 'Helyszín keresése a térképen…'; }
+      const hits = await geocodeHunorQuery(parsed.searchQuery);
+      if (!section.isConnected) return;
+      if (hits.length) {
+        lat = hits[0].lat;
+        lng = hits[0].lng;
+        zoom = ['city', 'town', 'village', 'administrative'].includes(hits[0].type) ? 13 : 15;
+        if (linkEl) {
+          linkEl.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
+        }
+        if (statusEl) statusEl.hidden = true;
+      } else {
+        canvas.style.display = 'none';
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.className = 'hunor-map-status warn';
+          statusEl.textContent = 'A megadott címhez nem található közvetlen térképpont – használd a „Megnyitás Google Térképen ↗” gombot.';
+        }
+        return;
+      }
+    }
+
+    if (!validHunorLatLng(lat, lng)) return;
+    const map = attachLeafletInstance(canvas, [lat, lng], zoom);
+    if (!map) return;
+    const marker = L.marker([lat, lng], { icon: hunorPinIcon() }).addTo(map);
+    if (parsed.label) marker.bindPopup(`<b>${esc(parsed.label)}</b>`);
+    if (labelEl) labelEl.textContent = '⌖ ' + parsed.label;
+  }
+
+  async function mountHunorEditorMap(root) {
+    if (!root || root.dataset.hunorEditorMounted === '1') return;
+    root.dataset.hunorEditorMounted = '1';
+    ensureHunorMapAndRichStyles();
+    const id = root.getAttribute('data-hunor-map-editor-root');
+    const input = root.querySelector('input');
+    const btn = root.querySelector(`[data-hunor-map-locate="${id}"]`);
+    const canvas = root.querySelector('[data-hunor-map-canvas]');
+    const labelEl = root.querySelector('[data-hunor-map-label]');
+    const linkEl = root.querySelector('[data-hunor-map-link]');
+    const statusEl = root.querySelector('[data-hunor-map-status]');
+    const candidatesEl = root.querySelector('[data-hunor-map-candidates]');
+    if (!input || !canvas) return;
+
+    const L = await waitForLeafletReady();
+    if (!L || !root.isConnected) return;
+    const map = attachLeafletInstance(canvas, [47.1625, 19.5033], 7);
+    if (!map) return;
+
+    let marker = null;
+    let lookupSeq = 0;
+    let debounceTimer = null;
+
+    const extractBaseLabel = val => {
+      const p = parseHunorLocation(val);
+      if (!p) return '';
+      if (p.isShortLinkOnly) return '';
+      if (/^[+-]?\d+\.\d+\s*,\s*[+-]?\d+\.\d+$/.test(p.label)) return '';
+      return p.label;
+    };
+
+    const setPin = (lat, lng, zoom, displayLabel, writeToInput = false) => {
+      if (!validHunorLatLng(lat, lng)) return;
+      if (!marker) {
+        marker = L.marker([lat, lng], { icon: hunorPinIcon(), draggable: true }).addTo(map);
+        marker.on('dragend', () => {
+          const pos = marker.getLatLng();
+          applyPickedPoint(pos.lat, pos.lng);
+        });
+      } else {
+        marker.setLatLng([lat, lng]);
+      }
+      map.setView([lat, lng], zoom || Math.max(map.getZoom(), 15));
+      const cleanLabel = displayLabel || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      if (labelEl) labelEl.textContent = '⌖ ' + cleanLabel;
+      if (linkEl) linkEl.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
+      if (writeToInput) {
+        const base = extractBaseLabel(input.value);
+        input.value = base ? `${base} (${lat.toFixed(5)}, ${lng.toFixed(5)})` : `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      }
+    };
+
+    const applyPickedPoint = (lat, lng) => {
+      const base = extractBaseLabel(input.value);
+      const formatted = base ? `${base} (${lat.toFixed(5)}, ${lng.toFixed(5)})` : `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      input.value = formatted;
+      setPin(lat, lng, Math.max(map.getZoom(), 15), base || `${lat.toFixed(5)}, ${lng.toFixed(5)}`, false);
+      if (statusEl) {
+        statusEl.className = 'hunor-map-status';
+        statusEl.textContent = `✓ Tűpontos helyszín rögzítve (${lat.toFixed(5)}, ${lng.toFixed(5)}). A jelölő tovább húzható.`;
+      }
+    };
+
+    map.on('click', ev => {
+      if (ev?.latlng) applyPickedPoint(ev.latlng.lat, ev.latlng.lng);
+    });
+
+    const resolveInput = async () => {
+      const seq = ++lookupSeq;
+      const val = input.value.trim();
+      if (candidatesEl) { candidatesEl.hidden = true; candidatesEl.innerHTML = ''; }
+      if (!val) {
+        if (marker) { map.removeLayer(marker); marker = null; }
+        map.setView([47.1625, 19.5033], 7);
+        if (labelEl) labelEl.textContent = 'Írj be címet, települést, koordinátát vagy Google Térkép linket, vagy kattints a térképre!';
+        if (linkEl) linkEl.href = 'https://www.google.com/maps/@47.1625,19.5033,7z';
+        if (statusEl) {
+          statusEl.className = 'hunor-map-status';
+          statusEl.textContent = 'Tipp: a térképre kattintva vagy a jelölőt áthúzva tűpontosan rögzítheted a helyszínt.';
+        }
+        return;
+      }
+
+      const parsed = parseHunorLocation(val);
+      if (!parsed) return;
+      if (linkEl && parsed.googleUrl) linkEl.href = parsed.googleUrl;
+
+      // Normalize pasted <iframe ...> or long Google Maps URL with coordinates into clean readable format if user pasted an iframe
+      if (/^<iframe/i.test(val) && validHunorLatLng(parsed.lat, parsed.lng)) {
+        input.value = parsed.label && !/^[+-]?\d/.test(parsed.label)
+          ? `${parsed.label} (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`
+          : `${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)}`;
+      }
+
+      if (validHunorLatLng(parsed.lat, parsed.lng)) {
+        setPin(parsed.lat, parsed.lng, parsed.zoom || 15, parsed.label, false);
+        if (statusEl) {
+          statusEl.className = 'hunor-map-status';
+          statusEl.textContent = `✓ Pontos koordináta felismerve (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)}). Kattintással vagy húzással finomítható.`;
+        }
+        return;
+      }
+
+      if (parsed.isShortLinkOnly) {
+        if (labelEl) labelEl.textContent = '⌖ Rövidített térképhivatkozás';
+        if (statusEl) {
+          statusEl.className = 'hunor-map-status warn';
+          statusEl.textContent = 'Rövidített linknél (maps.app.goo.gl) a beágyazott előnézethez írd be a települést/címet, vagy kattints a térképre a jelölő lerakásához – vagy másold be a teljes böngészős Google Térkép címsort!';
+        }
+        return;
+      }
+
+      if (parsed.searchQuery) {
+        if (statusEl) {
+          statusEl.className = 'hunor-map-status';
+          statusEl.textContent = `Keresés a térképen: „${parsed.searchQuery}”…`;
+        }
+        const hits = await geocodeHunorQuery(parsed.searchQuery);
+        if (seq !== lookupSeq || !root.isConnected) return;
+        if (!hits.length) {
+          if (labelEl) labelEl.textContent = '⌖ ' + parsed.label;
+          if (statusEl) {
+            statusEl.className = 'hunor-map-status warn';
+            statusEl.textContent = 'Nem találtunk automatikus térképpontot ehhez a névhez. Kattints közvetlenül a fenti térképre a pontos helyszín kijelöléséhez!';
+          }
+          return;
+        }
+        const best = hits[0];
+        const zoom = ['city', 'town', 'village', 'administrative'].includes(best.type) ? 13 : 15;
+        setPin(best.lat, best.lng, zoom, parsed.label, false);
+        if (statusEl) {
+          statusEl.className = 'hunor-map-status';
+          statusEl.textContent = `✓ Megtalálva: ${best.displayName}. Ha pontosítanád a kaput/bejáratot, kattints a térképre vagy húzd arrébb a piros jelölőt!`;
+        }
+        if (hits.length > 1 && candidatesEl) {
+          candidatesEl.hidden = false;
+          candidatesEl.innerHTML = hits.slice(0, 4).map((h, idx) =>
+            `<button type="button" data-hit-idx="${idx}" title="${esc(h.displayName)}">⌖ ${esc(h.displayName.split(',').slice(0, 3).join(', '))}</button>`
+          ).join('');
+          candidatesEl.querySelectorAll('button[data-hit-idx]').forEach(b => {
+            b.onclick = () => {
+              const chosen = hits[Number(b.dataset.hitIdx)];
+              if (!chosen) return;
+              const shortName = chosen.displayName.split(',').slice(0, 2).join(',').trim();
+              input.value = `${shortName} (${chosen.lat.toFixed(5)}, ${chosen.lng.toFixed(5)})`;
+              setPin(chosen.lat, chosen.lng, 15, shortName, false);
+              if (statusEl) {
+                statusEl.className = 'hunor-map-status';
+                statusEl.textContent = `✓ Kiválasztva: ${chosen.displayName}`;
+              }
+            };
+          });
+        }
+      }
+    };
+
+    btn?.addEventListener('click', () => { clearTimeout(debounceTimer); void resolveInput(); });
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => { void resolveInput(); }, 520);
+    });
+    input.addEventListener('change', () => { clearTimeout(debounceTimer); void resolveInput(); });
+
+    if (input.value.trim()) {
+      void resolveInput();
+    }
+  }
+
+  function scanAndMountHunorWidgets() {
+    hunorMapMountQueued = false;
+    document.querySelectorAll('[data-hunor-map]').forEach(el => { void mountHunorStaticMap(el); });
+    document.querySelectorAll('[data-hunor-map-editor-root]').forEach(el => { void mountHunorEditorMap(el); });
+    document.querySelectorAll('[data-hrt-editor]').forEach(el => initHunorRichEditor(el));
+  }
+
+  function scheduleHunorWidgetScan() {
+    if (hunorMapMountQueued) return;
+    hunorMapMountQueued = true;
+    requestAnimationFrame(scanAndMountHunorWidgets);
+  }
+
+  if (typeof MutationObserver === 'function' && document.body) {
+    new MutationObserver(scheduleHunorWidgetScan).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* --- WYSIWYG Rich Text Editor & Safe Formatter ([center], [b], [lg], [xl]) --- */
+  function renderHunorRichInline(rawText) {
+    // 1. Escape all HTML characters first (100% XSS safe)
+    let safe = esc(String(rawText ?? '')).replace(/\*\*([^\n*]+?)\*\*/g, '[b]$1[/b]');
+    const tokenRe = /\[(\/?)(b|lg|xl)\]/gi;
+    let out = '', last = 0, m;
+    const stack = [];
+    const openHtml = { b: '<strong>', lg: '<span class="hrt-lg">', xl: '<span class="hrt-xl">' };
+    const closeHtml = { b: '</strong>', lg: '</span>', xl: '</span>' };
+
+    while ((m = tokenRe.exec(safe)) !== null) {
+      out += safe.slice(last, m.index).replace(/\n/g, '<br>');
+      last = tokenRe.lastIndex;
+      const isClose = m[1] === '/';
+      const tag = m[2].toLowerCase();
+      if (!isClose) {
+        stack.push(tag);
+        out += openHtml[tag];
+      } else {
+        const idx = stack.lastIndexOf(tag);
+        if (idx !== -1) {
+          for (let i = stack.length - 1; i >= idx; i--) out += closeHtml[stack[i]];
+          const reopen = stack.slice(idx + 1);
+          stack.length = idx;
+          for (const t of reopen) { stack.push(t); out += openHtml[t]; }
+        }
+      }
+    }
+    out += safe.slice(last).replace(/\n/g, '<br>');
+    while (stack.length) out += closeHtml[stack.pop()];
+    return out;
+  }
+
+  function renderHunorRichHtml(rawText) {
+    ensureHunorMapAndRichStyles();
+    const src = String(rawText ?? '').replace(/\r\n?/g, '\n').trim();
+    if (!src) return '';
+
+    // Split top-level [center]...[/center] blocks while keeping normal paragraphs outside
+    const segments = [];
+    const centerRe = /\[center\]([\s\S]*?)\[\/center\]/gi;
+    let cursor = 0, match;
+    while ((match = centerRe.exec(src)) !== null) {
+      if (match.index > cursor) segments.push({ centered: false, text: src.slice(cursor, match.index) });
+      segments.push({ centered: true, text: match[1].replace(/^\n+|\n+$/g, '') });
+      cursor = centerRe.lastIndex;
+    }
+    if (cursor < src.length) segments.push({ centered: false, text: src.slice(cursor) });
+
+    const blocks = [];
+    for (const seg of segments) {
+      const cleaned = seg.text.replace(/^\n+|\n+$/g, '');
+      if (!cleaned) continue;
+      const paras = cleaned.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+      for (const p of paras) {
+        const inner = renderHunorRichInline(p.replace(/\[\/?center\]/gi, ''));
+        blocks.push(seg.centered ? `<div class="hrt-block hrt-center">${inner}</div>` : `<p>${inner}</p>`);
+      }
+    }
+    return `<div class="hrt-rendered">${blocks.join('')}</div>`;
+  }
+
+  function stripHunorRichText(rawText) {
+    return String(rawText ?? '')
+      .replace(/\[\/?(?:center|b|lg|xl)\]/gi, '')
+      .replace(/\*\*([^\n*]+?)\*\*/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function hunorMarkersToEditorHtml(rawText) {
+    const src = String(rawText ?? '').replace(/\r\n?/g, '\n');
+    if (!src.trim()) return '';
+    const inlineToEditor = text => {
+      let safe = esc(text).replace(/\*\*([^\n*]+?)\*\*/g, '[b]$1[/b]');
+      const tokenRe = /\[(\/?)(b|lg|xl)\]/gi;
+      let out = '', last = 0, m;
+      const stack = [];
+      const openHtml = { b: '<b>', lg: '<font size="5">', xl: '<font size="6">' };
+      const closeHtml = { b: '</b>', lg: '</font>', xl: '</font>' };
+      while ((m = tokenRe.exec(safe)) !== null) {
+        out += safe.slice(last, m.index);
+        last = tokenRe.lastIndex;
+        const isClose = m[1] === '/';
+        const tag = m[2].toLowerCase();
+        if (!isClose) { stack.push(tag); out += openHtml[tag]; }
+        else {
+          const idx = stack.lastIndexOf(tag);
+          if (idx !== -1) {
+            for (let i = stack.length - 1; i >= idx; i--) out += closeHtml[stack[i]];
+            const reopen = stack.slice(idx + 1);
+            stack.length = idx;
+            for (const t of reopen) { stack.push(t); out += openHtml[t]; }
+          }
+        }
+      }
+      out += safe.slice(last);
+      while (stack.length) out += closeHtml[stack.pop()];
+      return out || '<br>';
+    };
+
+    const lines = [];
+    const centerRe = /\[center\]([\s\S]*?)\[\/center\]/gi;
+    let cursor = 0, match;
+    const pushLines = (chunk, centered) => {
+      const cleanChunk = chunk.replace(/^\n|\n$/g, '');
+      if (!cleanChunk && !centered) return;
+      for (const line of cleanChunk.split('\n')) {
+        const htmlLine = inlineToEditor(line.replace(/\[\/?center\]/gi, ''));
+        lines.push(centered ? `<div style="text-align:center">${htmlLine}</div>` : `<div>${htmlLine}</div>`);
+      }
+    };
+    while ((match = centerRe.exec(src)) !== null) {
+      if (match.index > cursor) pushLines(src.slice(cursor, match.index), false);
+      pushLines(match[1], true);
+      cursor = centerRe.lastIndex;
+    }
+    if (cursor < src.length) pushLines(src.slice(cursor), false);
+    return lines.join('');
+  }
+
+  function serializeHunorEditorDom(editorEl) {
+    const blockTags = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'SECTION', 'ARTICLE', 'BLOCKQUOTE', 'LI', 'CENTER']);
+    const lines = [];
+    let currentLine = '';
+    let currentCentered = false;
+
+    const flushLine = () => {
+      const trimmedRight = currentLine.replace(/[ \t]+$/g, '');
+      lines.push({ text: trimmedRight, centered: currentCentered && trimmedRight.trim().length > 0 });
+      currentLine = '';
+      currentCentered = false;
+    };
+
+    const isNodeCentered = el => {
+      if (!el || el.nodeType !== 1) return false;
+      if (el.tagName === 'CENTER') return true;
+      const align = (el.getAttribute('align') || '').toLowerCase();
+      if (align === 'center') return true;
+      const ta = (el.style?.textAlign || '').toLowerCase();
+      return ta === 'center' || ta === '-webkit-center';
+    };
+
+    const serializeInline = node => {
+      if (node.nodeType === 3) {
+        return node.nodeValue.replace(/\u00a0/g, ' ');
+      }
+      if (node.nodeType !== 1) return '';
+      const tag = node.tagName;
+      if (tag === 'BR') return '\n';
+
+      let inner = '';
+      for (const child of node.childNodes) inner += serializeInline(child);
+      if (!inner) return '';
+
+      const fw = node.style?.fontWeight || '';
+      const isBold = tag === 'B' || tag === 'STRONG' || fw === 'bold' || Number(fw) >= 700;
+      let sizeTag = '';
+      if (tag === 'FONT') {
+        const sz = Number(node.getAttribute('size') || 3);
+        if (sz >= 6) sizeTag = 'xl';
+        else if (sz >= 4) sizeTag = 'lg';
+      } else if (node.classList?.contains('hrt-xl') || tag === 'H1' || tag === 'H2') {
+        sizeTag = 'xl';
+      } else if (node.classList?.contains('hrt-lg') || tag === 'H3') {
+        sizeTag = 'lg';
+      } else if (node.style?.fontSize) {
+        const fs = node.style.fontSize;
+        if (/1\.[4-9]|2\.|2[2-9]px|3\dpx|x-large|xx-large/i.test(fs)) sizeTag = 'xl';
+        else if (/1\.[1-3]|1[7-9]px|2[01]px|large/i.test(fs)) sizeTag = 'lg';
+      }
+
+      if (isBold) inner = `[b]${inner}[/b]`;
+      if (sizeTag) inner = `[${sizeTag}]${inner}[/${sizeTag}]`;
+      return inner;
+    };
+
+    const walkTop = (node, inheritedCenter = false) => {
+      if (node.nodeType === 3) {
+        const val = node.nodeValue.replace(/\u00a0/g, ' ');
+        if (val) {
+          if (inheritedCenter) currentCentered = true;
+          currentLine += val;
+        }
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName;
+      if (tag === 'BR') {
+        flushLine();
+        return;
+      }
+      const centered = inheritedCenter || isNodeCentered(node);
+      if (blockTags.has(tag)) {
+        if (currentLine.length > 0) flushLine();
+        const hasChildBlocks = Array.from(node.children || []).some(c => blockTags.has(c.tagName));
+        if (hasChildBlocks) {
+          for (const child of node.childNodes) walkTop(child, centered);
+          if (currentLine.length > 0) flushLine();
+        } else {
+          currentCentered = centered;
+          let rawBlock = '';
+          for (const child of node.childNodes) {
+            if (child.nodeType === 1 && child.tagName === 'BR') rawBlock += '\n';
+            else rawBlock += serializeInline(child);
+          }
+          rawBlock = rawBlock.replace(/\n$/, '');
+          const subLines = rawBlock.split('\n');
+          subLines.forEach((sl, idx) => {
+            currentCentered = centered;
+            currentLine = sl;
+            if (idx < subLines.length - 1) flushLine();
+          });
+          flushLine();
+        }
+      } else {
+        if (centered) currentCentered = true;
+        const chunk = serializeInline(node);
+        const parts = chunk.split('\n');
+        parts.forEach((part, idx) => {
+          if (centered) currentCentered = true;
+          currentLine += part;
+          if (idx < parts.length - 1) flushLine();
+        });
+      }
+    };
+
+    for (const child of editorEl.childNodes) walkTop(child, false);
+    if (currentLine.length > 0) flushLine();
+
+    // Group consecutive centered lines into clean [center]...[/center] blocks
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      if (lines[i].centered) {
+        const group = [];
+        while (i < lines.length && lines[i].centered) {
+          group.push(lines[i].text);
+          i++;
+        }
+        out.push(`[center]${group.join('\n')}[/center]`);
+      } else {
+        out.push(lines[i].text);
+        i++;
+      }
+    }
+
+    return out.join('\n')
+      .replace(/\[(b|lg|xl)\]\[\/\1\]/gi, '')
+      .replace(/\n{4,}/g, '\n\n\n')
+      .trim();
+  }
+
+  function hunorRichEditorHtml({ name, id = '', value = '', placeholder = '', maxLength = 20000, tall = false }) {
+    ensureHunorMapAndRichStyles();
+    const uid = id || ('hrt_' + Math.random().toString(36).slice(2, 9));
+    return `<div class="hrt-wrap" data-hrt-wrap="${esc(uid)}">
+      <div class="hrt-toolbar" role="toolbar" aria-label="Szövegformázás">
+        <button type="button" class="hrt-btn" onmousedown="event.preventDefault()" onclick="hunorRichCmd('${esc(uid)}','bold')" title="Vastag (félkövér) betű"><b>B</b> Vastag</button>
+        <span class="hrt-sep" aria-hidden="true"></span>
+        <button type="button" class="hrt-btn" onmousedown="event.preventDefault()" onclick="hunorRichCmd('${esc(uid)}','sizeNormal')" title="Normál betűméret">A Normál</button>
+        <button type="button" class="hrt-btn" onmousedown="event.preventDefault()" onclick="hunorRichCmd('${esc(uid)}','sizeLarge')" title="Nagyobb betűméret"><b>A+</b> Nagy betű</button>
+        <button type="button" class="hrt-btn" onmousedown="event.preventDefault()" onclick="hunorRichCmd('${esc(uid)}','sizeXL')" title="Kiemelt címsor méret"><b>A++</b> Kiemelt</button>
+        <span class="hrt-sep" aria-hidden="true"></span>
+        <button type="button" class="hrt-btn" onmousedown="event.preventDefault()" onclick="hunorRichCmd('${esc(uid)}','alignLeft')" title="Balra igazítás">⇇ Balra</button>
+        <button type="button" class="hrt-btn" onmousedown="event.preventDefault()" onclick="hunorRichCmd('${esc(uid)}','alignCenter')" title="Középre igazítás">☰ Középre</button>
+        <span class="hrt-sep" aria-hidden="true"></span>
+        <button type="button" class="hrt-btn" onmousedown="event.preventDefault()" onclick="hunorRichCmd('${esc(uid)}','clear')" title="Kijelölt szöveg formázásának törlése">↺ Alaphelyzet</button>
+      </div>
+      <div class="hrt-editor${tall ? ' hrt-tall' : ''}" contenteditable="true" data-hrt-editor="${esc(uid)}" data-placeholder="${esc(placeholder)}"></div>
+      <textarea name="${esc(name)}" ${id ? `id="${esc(id)}"` : ''} data-hrt-textarea="${esc(uid)}" maxlength="${Number(maxLength) || 20000}" hidden>${esc(value || '')}</textarea>
+      <span class="hrt-hint">Jelöld ki a szövegrészt, majd kattints a <b>Vastag</b>, <b>Nagy betű</b>, <b>Kiemelt</b> vagy <b>Középre</b> gombra.</span>
+    </div>`;
+  }
+
+  function initHunorRichEditor(editorEl) {
+    if (!editorEl || editorEl.dataset.hrtReady === '1') return;
+    editorEl.dataset.hrtReady = '1';
+    const uid = editorEl.getAttribute('data-hrt-editor');
+    const wrap = editorEl.closest('[data-hrt-wrap]');
+    const textarea = wrap?.querySelector(`[data-hrt-textarea="${uid}"]`);
+    if (!textarea) return;
+
+    editorEl.innerHTML = hunorMarkersToEditorHtml(textarea.value);
+    const sync = () => { textarea.value = serializeHunorEditorDom(editorEl); };
+    editorEl.addEventListener('input', sync);
+    editorEl.addEventListener('blur', sync);
+    editorEl.addEventListener('paste', ev => {
+      ev.preventDefault();
+      const text = (ev.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+      document.execCommand('insertText', false, text);
+      sync();
+    });
+  }
+
+  function hunorRichSyncAll(root = document) {
+    root?.querySelectorAll('[data-hrt-editor]').forEach(editorEl => {
+      initHunorRichEditor(editorEl);
+      const uid = editorEl.getAttribute('data-hrt-editor');
+      const textarea = editorEl.closest('[data-hrt-wrap]')?.querySelector(`[data-hrt-textarea="${uid}"]`);
+      if (textarea) textarea.value = serializeHunorEditorDom(editorEl);
+    });
+  }
+
+  window.hunorRichCmd = function(uid, cmd) {
+    const editorEl = document.querySelector(`[data-hrt-editor="${uid}"]`);
+    if (!editorEl) return;
+    initHunorRichEditor(editorEl);
+    editorEl.focus();
+    try { document.execCommand('styleWithCSS', false, false); } catch {}
+    if (cmd === 'bold') document.execCommand('bold', false, null);
+    else if (cmd === 'sizeNormal') document.execCommand('fontSize', false, '3');
+    else if (cmd === 'sizeLarge') document.execCommand('fontSize', false, '5');
+    else if (cmd === 'sizeXL') document.execCommand('fontSize', false, '6');
+    else if (cmd === 'alignLeft') document.execCommand('justifyLeft', false, null);
+    else if (cmd === 'alignCenter') document.execCommand('justifyCenter', false, null);
+    else if (cmd === 'clear') {
+      document.execCommand('removeFormat', false, null);
+      document.execCommand('justifyLeft', false, null);
+    }
+    const textarea = editorEl.closest('[data-hrt-wrap]')?.querySelector(`[data-hrt-textarea="${uid}"]`);
+    if (textarea) textarea.value = serializeHunorEditorDom(editorEl);
+  };
   let alertabilityFilter = 'all';
   let memberNameSearch = '';
   const foldMemberName=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU').trim();
@@ -787,7 +2002,8 @@
       const canDelete = comment.author_id === user.id || canEditContent();
       return `<article class="event-comment"><div class="event-comment-head"><b>${esc(comment.profiles?.name || 'Csapattag')}</b><span>${esc(new Date(comment.created_at).toLocaleString('hu-HU',{dateStyle:'medium',timeStyle:'short'}))}${canDelete ? ` · <button type="button" class="event-comment-delete" onclick="deleteEventComment('${esc(comment.id)}','${esc(event.id)}')">Törlés</button>` : ''}</span></div><p>${esc(comment.content)}</p></article>`;
     }).join('') : '<div class="empty">Még nincs hozzászólás.</div>';
-    body.innerHTML = `<div class="event-details-meta"><span>◷ ${esc(date.toLocaleString('hu-HU',{dateStyle:'full',timeStyle:'short'}))}${esc(endText)}</span><span>⌖ ${esc(event.place || 'Helyszín nincs megadva')}</span><span class="tag ${esc(event.tone || '')}">${esc(event.kind)}</span></div>${event.description ? `<p>${esc(event.description)}</p>` : ''}<section class="event-details-section"><h3>${assigned ? 'Résztvevők és oktatók' : `Jelentkezők · ${attendees.length}`}</h3>${approved ? renderEventAttendance(event,attendees,assigned) : '<p class="empty">A jelentkezőlista csak jóváhagyott tagoknak látható.</p>'}</section><section class="event-details-section"><h3>Hozzászólások · ${comments.length}</h3><div class="event-comment-list">${commentHtml}</div>${approved ? `<form class="event-comment-form" id="eventCommentForm"><textarea name="content" maxlength="2000" required placeholder="Írj hozzászólást az eseményhez…" aria-label="Hozzászólás"></textarea><button class="pill-btn" type="submit">Hozzászólás küldése</button></form>` : '<p class="empty">Hozzászólni jóváhagyott tagként lehet.</p>'}</section>`;
+    body.innerHTML = `<div class="event-details-meta"><span>◷ ${esc(date.toLocaleString('hu-HU',{dateStyle:'full',timeStyle:'short'}))}${esc(endText)}</span><span>⌖ ${esc(event.place || 'Helyszín nincs megadva')}</span><span class="tag ${esc(event.tone || '')}">${esc(event.kind)}</span>${canEditContent() && (event.eventType !== 'alert' || phAdmin()) ? `<button type="button" class="secondary" style="margin-left:auto" onclick="editEventById('${esc(event.id)}')">✎ Szerkesztés</button>` : ''}</div>${event.description ? `<div class="event-details-description">${renderHunorRichHtml(event.description)}</div>` : ''}${event.place ? hunorMapCardHtml(event.place, { cardClass: 'hunor-map-box event-details-map', compact: true }) : ''}<section class="event-details-section"><h3>${assigned ? 'Résztvevők és oktatók' : `Jelentkezők · ${attendees.length}`}</h3>${approved ? renderEventAttendance(event,attendees,assigned) : '<p class="empty">A jelentkezőlista csak jóváhagyott tagoknak látható.</p>'}</section><section class="event-details-section"><h3>Hozzászólások · ${comments.length}</h3><div class="event-comment-list">${commentHtml}</div>${approved ? `<form class="event-comment-form" id="eventCommentForm"><textarea name="content" maxlength="2000" required placeholder="Írj hozzászólást az eseményhez…" aria-label="Hozzászólás"></textarea><button class="pill-btn" type="submit">Hozzászólás küldése</button></form>` : '<p class="empty">Hozzászólni jóváhagyott tagként lehet.</p>'}</section>`;
+    scheduleHunorWidgetScan();
     const manage = body.querySelector('[data-manage-event-attendance]');
     manage?.addEventListener('click', () => openEventAttendanceEditor(event, body, attendees, assigned));
     body.querySelectorAll('[data-applicant-role]').forEach(input => {
@@ -1254,19 +2470,24 @@
     if (isAlertEvent && !phAdmin()) return notify('Éles riasztást csak adminisztrátor hozhat létre.');
     alertSlotCounts = Object.fromEntries(Object.entries(alertRoleCapacities).map(([role]) => [role, 1]));
     ensureAlertTreeStyles();
+    ensureHunorMapAndRichStyles();
     openModal(`<div class="modal-head"><h2>${isAlertEvent ? 'Új riasztási esemény' : 'Új esemény'}</h2><button class="close" onclick="closeModal()">×</button></div><form id="eventForm">
       <div class="field"><label>ESEMÉNY NEVE</label><input name="title" required></div><div class="eyebrow" style="margin-bottom:8px">KEZDÉS</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>DÁTUM</label><input type="date" name="date" required></div><div class="field"><label>IDŐPONT</label><input type="time" name="time" required></div></div><div class="eyebrow" style="margin:5px 0 8px">BEFEJEZÉS</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>DÁTUM</label><input type="date" name="endDate" required></div><div class="field"><label>IDŐPONT</label><input type="time" name="endTime" required></div></div>
-      <div class="field"><label>HELYSZÍN</label><input name="place"></div><div class="field"><label>TÍPUS</label>${isAlertEvent ? `<input type="hidden" name="kind" value="Riasztási események"><input value="Riasztási esemény" disabled style="width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:#f4f4ef;color:var(--green)">` : `<select name="kind">${['Képzések','Gyakorlatok','Bemutatók',...(phAdmin()?['Riasztási események']:[]),'Egyéb'].map(x=>`<option>${x}</option>`).join('')}</select>`}</div>
+      ${hunorMapEditorSectionHtml('place', '', 'HELYSZÍN ÉS TÉRKÉP')}
+      <div class="field"><label>LEÍRÁS / SZÖVEGES TÁJÉKOZTATÓ (OPCIONÁLIS)</label>${hunorRichEditorHtml({ name: 'description', value: '', placeholder: 'Írd le a találkozási pontot, felszerelést, programot vagy fontos tudnivalókat…', maxLength: 10000 })}</div>
+      <div class="field"><label>TÍPUS</label>${isAlertEvent ? `<input type="hidden" name="kind" value="Riasztási események"><input value="Riasztási esemény" disabled style="width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:#f4f4ef;color:var(--green)">` : `<select name="kind">${['Képzések','Gyakorlatok','Bemutatók',...(phAdmin()?['Riasztási események']:[]),'Egyéb'].map(x=>`<option>${x}</option>`).join('')}</select>`}</div>
       <div class="field"><label>LÁTHATÓSÁG</label><select name="visibility"><option value="members">Csak jóváhagyott tagoknak</option><option value="public">Vendégeknek is</option></select></div>
       ${isAlertEvent ? `<section class="alert-roster" id="alertRoster"><div class="alert-roster-head"><div><b>Riasztási beosztás</b><small>Válaszd ki a riasztható tagokat a szerepkörökhöz. A hozzárendelések az eseményhez kerülnek.</small></div></div><div class="alert-roster-empty">Riasztható tagok betöltése…</div></section>` : ''}
       ${isAlertEvent?`<label class="ap-send-option"><input type="checkbox" name="sendPush" checked><span>Mentéskor a kiválasztott tagok beriasztása<small>A telefonos push az engedélyezett készülékekre küldhető. A többi tag a honlapon kap válaszra váró riasztást.</small></span></label>`:''}
       <p id="eventSaveStatus" role="status" aria-live="polite"></p><button class="pill-btn" data-save-event>${isAlertEvent ? 'Riasztás mentése' : 'Esemény mentése'}</button></form>`);
+    scheduleHunorWidgetScan();
     const form = document.querySelector('#eventForm');
     if(isAlertEvent){const now=new Date(),later=new Date(now.getTime()+2*60*60*1000),local=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString();form.elements.date.value=local(now).slice(0,10);form.elements.time.value=local(now).slice(11,16);form.elements.endDate.value=local(later).slice(0,10);form.elements.endTime.value=local(later).slice(11,16);}
     form.addEventListener('invalid',event=>{const status=form.querySelector('#eventSaveStatus');if(status)status.textContent='Töltsd ki a kötelező mezőket; a kezdés és a befejezés dátuma, időpontja is szükséges.';},true);
     if (isAlertEvent) loadAlertableMembers(form);
     form.onsubmit=async e=>{
       e.preventDefault();
+      hunorRichSyncAll(form);
       const x=Object.fromEntries(new FormData(e.currentTarget));
       if (!x.title.trim()) return notify('Add meg az esemény nevét.');
       if ((isAlertEvent || x.kind === 'Riasztási események') && !phAdmin()) return notify('Éles riasztást csak adminisztrátor hozhat létre.');
@@ -1275,7 +2496,7 @@
       const assignments = isAlertEvent ? collectAlertAssignments(form) : [];
       if(isAlertEvent&&x.sendPush&&!assignments.length)return notify('Válassz legalább egy tagot a riasztás kiküldéséhez.');
       const saveButton=form.querySelector('[data-save-event]'); saveButton.disabled=true;
-      const eventPayload={title:x.title.trim(),location:x.place||null,description:null,starts_at:starts.toISOString(),ends_at:ends.toISOString(),event_type:isAlertEvent?'alert':eventType[x.kind]||'other',visibility:x.visibility,created_by:user.id};
+      const eventPayload={title:x.title.trim(),location:(x.place||'').trim()||null,description:(x.description||'').trim()||null,starts_at:starts.toISOString(),ends_at:ends.toISOString(),event_type:isAlertEvent?'alert':eventType[x.kind]||'other',visibility:x.visibility,created_by:user.id};
       const {data:eventRow,error}=(!EVENT_WORKSPACE_ENABLED||isAlertEvent||eventPayload.event_type==='alert')?await sb.from('events').insert(eventPayload).select('id').single():await sb.rpc('hunor_rc',{p_action:'create_event',p_data:{...eventPayload,category_code:x.category_code||'professional_training',initial_lifecycle:x.initial_lifecycle||'published',pilot:true}});
       if(tellError(error,'Nem sikerült elmenteni az eseményt.')){saveButton.disabled=false;return;}
       if(assignments.length){
@@ -1442,11 +2663,17 @@
     openModal(`<div class="modal-head"><h2>Fórumbejegyzés szerkesztése</h2><button class="close" onclick="closeModal()">×</button></div><form id="editPostForm"><div class="field"><label>TÉMA</label><input name="title" required value="${esc(row.title)}"></div><div class="field"><label>ÜZENET</label><textarea name="body" required>${esc(row.body)}</textarea></div><button class="pill-btn">Mentés</button></form>`);
     document.querySelector('#editPostForm').onsubmit=async e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));const {error}=await sb.from('forum_posts').update({title:x.title.trim(),content:x.body.trim()}).eq('id',row.id);if(tellError(error,'Nem sikerült menteni a bejegyzést.'))return;closeModal();await window.setPage('forum')};
   };
-  window.editEventByTitle = title => {
-    const row=events.find(x=>x.title===title);if(!row?.id||!canEditContent())return;
-    openModal(`<div class="modal-head"><h2>Esemény szerkesztése</h2><button class="close" onclick="closeModal()">×</button></div><form id="editEventForm"><div class="field"><label>ESEMÉNY NEVE</label><input name="title" required value="${esc(row.title)}"></div><div class="eyebrow" style="margin-bottom:8px">KEZDÉS</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>DÁTUM</label><input type="date" name="date" required value="${row.date}"></div><div class="field"><label>IDŐPONT</label><input type="time" name="time" required value="${row.time}"></div></div><div class="eyebrow" style="margin:5px 0 8px">BEFEJEZÉS</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>DÁTUM</label><input type="date" name="endDate" required value="${row.endDate||row.date}"></div><div class="field"><label>IDŐPONT</label><input type="time" name="endTime" required value="${row.endTime||row.time}"></div></div><div class="field"><label>HELYSZÍN</label><input name="place" value="${esc(row.place)}"></div><div class="field"><label>LÁTHATÓSÁG</label><select name="visibility"><option value="members" ${row.visibility==='members'?'selected':''}>Csak tagoknak</option><option value="public" ${row.visibility==='public'?'selected':''}>Vendégeknek is</option></select></div><button class="pill-btn">Mentés</button></form>`);
-    document.querySelector('#editEventForm').onsubmit=async e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));const starts=new Date(x.date+'T'+x.time+':00'),ends=new Date(x.endDate+'T'+x.endTime+':00');if(Number.isNaN(starts.getTime())||Number.isNaN(ends.getTime())||ends<=starts)return notify('A befejezésnek a kezdés utánra kell esnie.');const {error}=await sb.from('events').update({title:x.title.trim(),location:x.place||null,starts_at:starts.toISOString(),ends_at:ends.toISOString(),visibility:x.visibility}).eq('id',row.id);if(tellError(error,'Nem sikerült frissíteni az eseményt.'))return;closeModal();await window.setPage(page)};
-  };
+  function openEditEventDialog(row) {
+    if (!row?.id || !canEditContent()) return;
+    if (row.eventType === 'alert' && !phAdmin()) return notify('Riasztási eseményt csak adminisztrátor szerkeszthet.');
+    ensureHunorMapAndRichStyles();
+    openModal(`<div class="modal-head"><h2>Esemény szerkesztése</h2><button class="close" onclick="closeModal()">×</button></div><form id="editEventForm"><div class="field"><label>ESEMÉNY NEVE</label><input name="title" required value="${esc(row.title)}"></div><div class="eyebrow" style="margin-bottom:8px">KEZDÉS</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>DÁTUM</label><input type="date" name="date" required value="${row.date}"></div><div class="field"><label>IDŐPONT</label><input type="time" name="time" required value="${row.time}"></div></div><div class="eyebrow" style="margin:5px 0 8px">BEFEJEZÉS</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>DÁTUM</label><input type="date" name="endDate" required value="${row.endDate||row.date}"></div><div class="field"><label>IDŐPONT</label><input type="time" name="endTime" required value="${row.endTime||row.time}"></div></div>${hunorMapEditorSectionHtml('place', row.place || '', 'HELYSZÍN ÉS TÉRKÉP')}<div class="field"><label>LEÍRÁS / SZÖVEGES TÁJÉKOZTATÓ (OPCIONÁLIS)</label>${hunorRichEditorHtml({ name: 'description', value: row.description || '', placeholder: 'Írd le a találkozási pontot, felszerelést, programot vagy fontos tudnivalókat…', maxLength: 10000 })}</div><div class="field"><label>LÁTHATÓSÁG</label><select name="visibility"><option value="members" ${row.visibility==='members'?'selected':''}>Csak tagoknak</option><option value="public" ${row.visibility==='public'?'selected':''}>Vendégeknek is</option></select></div><button class="pill-btn">Mentés</button></form>`);
+    scheduleHunorWidgetScan();
+    const form = document.querySelector('#editEventForm');
+    form.onsubmit=async e=>{e.preventDefault();hunorRichSyncAll(form);const x=Object.fromEntries(new FormData(e.target));const starts=new Date(x.date+'T'+x.time+':00'),ends=new Date(x.endDate+'T'+x.endTime+':00');if(Number.isNaN(starts.getTime())||Number.isNaN(ends.getTime())||ends<=starts)return notify('A befejezésnek a kezdés utánra kell esnie.');const {error}=await sb.from('events').update({title:x.title.trim(),location:(x.place||'').trim()||null,description:(x.description||'').trim()||null,starts_at:starts.toISOString(),ends_at:ends.toISOString(),visibility:x.visibility}).eq('id',row.id);if(tellError(error,'Nem sikerült frissíteni az eseményt.'))return;closeModal();await window.setPage(page);notify('Az esemény adatai frissültek.')};
+  }
+  window.editEventById = id => openEditEventDialog(events.find(x => x.id === id));
+  window.editEventByTitle = title => openEditEventDialog(events.find(x => x.title === title));
   window.openMemberEdit = async identifier => {
     if (!canManageMembers()) return notify('Tagadatokat csak admin vagy tagságkezelő szerkeszthet.');
     let lookup=sb.from('profiles').select('id,name,phone,email,workplace,county,position');
@@ -1758,7 +2985,7 @@
   let newsDraftMedia=[],newsDraftLinks=[];
   const canEditNews=()=>Boolean(user?.membershipStatus==='approved'&&(user.isAdmin||user.canEditNews));
   function newsSafeUrl(value){try{const u=new URL(String(value||'').trim());return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
-  function newsMapUrl(query,embed=false){const q=String(query||'').trim();return q?'https://maps.google.com/maps?q='+encodeURIComponent(q)+(embed?'&z=7&output=embed':''):'';}
+  function newsMapUrl(query){return parseHunorLocation(query)?.googleUrl||'';}
   async function loadNews(){
     if(newsLoading)return newsLoading;
     const actor=user?.id;
@@ -1784,12 +3011,12 @@
   }
   window.newsFeedSection=function(){return `<section class="news-section" aria-label="Hírfolyam"><div class="news-section-head"><div><div class="eyebrow">HUNOR · HÍREK ÉS ESEMÉNYEK</div><h2>Hírfolyam</h2><p>Friss információk a csapatnak.</p></div><div class="news-tools">${canEditNews()?`<button type="button" class="pill-btn" onclick="openNewsEditor()">＋ Új bejegyzés</button><label class="news-hidden-switch"><input type="checkbox" ${newsShowHidden?'checked':''} onchange="newsToggleHidden(this.checked)"> Rejtett hírek is</label>`:''}<button class="secondary" type="button" onclick="refreshNewsFeed()" aria-label="Hírfolyam frissítése">↻ Frissítés</button></div></div><div id="newsFeedContent">${newsFeedBody()}</div></section>`;};
   function newsFeedBody(){return newsError?`<div class="news-empty" role="status">${esc(newsError)} <button class="text-btn" onclick="refreshNewsFeed()">Újrapróbálás →</button></div>`:newsPosts.length?`${newsPosts.map(newsCard).join('')}${newsTotal>newsPosts.length?`<button class="secondary news-load-more" onclick="newsLoadMore()">További hírek (${newsTotal-newsPosts.length}) ↓</button>`:''}`:`<div class="news-empty">Még nincs közzétett hír.${canEditNews()?' Az Új bejegyzés gombbal teheted közzé az elsőt.':''}</div>`;}
-  function nfParagraphs(text){return String(text||'').trim().split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');}
-  function nfCopy(text){const value=String(text||'').trim();if(!value)return '';if(value.length<=700)return `<div class="nf-prose">${nfParagraphs(value)}</div>`;const cut=value.lastIndexOf(' ',650),preview=value.slice(0,cut>400?cut:650);return `<div class="nf-copy-expand"><div class="nf-preview nf-prose">${nfParagraphs(preview+'…')}</div><details class="nf-details"><summary><span class="nf-read-open">Teljes beszámoló elolvasása</span><span class="nf-read-close">Beszámoló összecsukása</span><span aria-hidden="true">↓</span></summary><div class="nf-prose nf-full-copy">${nfParagraphs(value)}</div></details></div>`;}
+  function nfParagraphs(text){return renderHunorRichHtml(text);}
+  function nfCopy(text){const value=String(text||'').trim(),plain=stripHunorRichText(value);if(!plain)return '';if(plain.length<=700)return `<div class="nf-prose">${renderHunorRichHtml(value)}</div>`;const cut=plain.lastIndexOf(' ',650),preview=plain.slice(0,cut>400?cut:650);return `<div class="nf-copy-expand"><div class="nf-preview nf-prose"><p>${esc(preview)}…</p></div><details class="nf-details"><summary><span class="nf-read-open">Teljes beszámoló elolvasása</span><span class="nf-read-close">Beszámoló összecsukása</span><span aria-hidden="true">↓</span></summary><div class="nf-prose nf-full-copy">${renderHunorRichHtml(value)}</div></details></div>`;}
   function newsCard(post){
     const icons={earthquake:'◉',weather:'☁',deployment:'⚑',training:'◎',other:'▤'},category=newsCategories[post.category]||'Hír',author=post.author_name||'Csapattag',date=new Date(post.created_at),edited=post.version>1;
     const links=(post.links||[]).filter(l=>newsSafeUrl(l.url)),hasMedia=Boolean(post.media?.length);
-    return `<article class="news-card nf-card nf-${esc(post.category||'other')} ${!post.active?'news-card-hidden':''}"><header class="nf-header"><div class="nf-kicker"><span class="nf-category"><span aria-hidden="true">${icons[post.category]||'▤'}</span>${esc(category)}</span>${!post.active?'<span class="nf-hidden">Rejtett bejegyzés</span>':''}${hasMedia?`<span class="nf-attachment-count">${post.media.length} csatolmány</span>`:''}</div><div class="nf-title-row"><h3>${esc(post.title)}</h3>${canEditNews()?`<button type="button" class="secondary nf-edit" onclick="openNewsEditor('${post.id}')"><span aria-hidden="true">✎</span> Szerkesztés</button>`:''}</div><div class="nf-byline"><span class="nf-avatar" aria-hidden="true">${esc(initials(author))}</span><div><b>${esc(author)}</b><div class="nf-dateline"><time datetime="${esc(post.created_at)}">${esc(date.toLocaleString('hu-HU',{timeZone:'Europe/Budapest',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time>${edited?`<span class="nf-edited"> · Szerkesztve ${esc(new Date(post.updated_at).toLocaleString('hu-HU',{timeZone:'Europe/Budapest',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${esc(post.editor_name)}</span>`:''}</div></div></div></header><div class="nf-story ${hasMedia&&post.body?'nf-story-split':''}">${post.body?`<div class="nf-copy">${nfCopy(post.body)}</div>`:''}${hasMedia?`<div class="nf-visual"><div class="news-media-grid nf-gallery ${post.media.length===1?'nf-gallery-single':''}">${post.media.map(newsMediaCard).join('')}</div>${post.media.some(m=>m.kind==='image')?'<div class="nf-visual-note">Kép megnyitása teljes méretben a képre kattintva.</div>':''}</div>`:''}</div>${links.length?`<section class="nf-resources"><h4>Hivatkozások és források</h4><div class="news-links nf-links">${links.map(l=>`<a href="${esc(newsSafeUrl(l.url))}" target="_blank" rel="noopener noreferrer"><span class="nf-link-symbol" aria-hidden="true">↗</span><span><b>${esc(l.label||new URL(l.url).hostname)}</b><small>${esc(new URL(l.url).hostname)}</small></span><span class="nf-link-arrow" aria-hidden="true">↗</span></a>`).join('')}</div></section>`:''}${post.map_query?`<section class="news-map nf-location"><div><div><small>AZ ESEMÉNY HELYSZÍNE</small><b>⌖ ${esc(post.map_query)}</b></div><a href="${esc(newsMapUrl(post.map_query))}" target="_blank" rel="noopener noreferrer">Megnyitás térképen ↗</a></div><iframe title="${esc(post.title+' – térkép')}" src="${esc(newsMapUrl(post.map_query,true))}" loading="lazy" decoding="async" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>`:''}</article>`;
+    return `<article class="news-card nf-card nf-${esc(post.category||'other')} ${!post.active?'news-card-hidden':''}"><header class="nf-header"><div class="nf-kicker"><span class="nf-category"><span aria-hidden="true">${icons[post.category]||'▤'}</span>${esc(category)}</span>${!post.active?'<span class="nf-hidden">Rejtett bejegyzés</span>':''}${hasMedia?`<span class="nf-attachment-count">${post.media.length} csatolmány</span>`:''}</div><div class="nf-title-row"><h3>${esc(post.title)}</h3>${canEditNews()?`<button type="button" class="secondary nf-edit" onclick="openNewsEditor('${post.id}')"><span aria-hidden="true">✎</span> Szerkesztés</button>`:''}</div><div class="nf-byline"><span class="nf-avatar" aria-hidden="true">${esc(initials(author))}</span><div><b>${esc(author)}</b><div class="nf-dateline"><time datetime="${esc(post.created_at)}">${esc(date.toLocaleString('hu-HU',{timeZone:'Europe/Budapest',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</time>${edited?`<span class="nf-edited"> · Szerkesztve ${esc(new Date(post.updated_at).toLocaleString('hu-HU',{timeZone:'Europe/Budapest',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${esc(post.editor_name)}</span>`:''}</div></div></div></header><div class="nf-story ${hasMedia&&post.body?'nf-story-split':''}">${post.body?`<div class="nf-copy">${nfCopy(post.body)}</div>`:''}${hasMedia?`<div class="nf-visual"><div class="news-media-grid nf-gallery ${post.media.length===1?'nf-gallery-single':''}">${post.media.map(newsMediaCard).join('')}</div>${post.media.some(m=>m.kind==='image')?'<div class="nf-visual-note">Kép megnyitása teljes méretben a képre kattintva.</div>':''}</div>`:''}</div>${links.length?`<section class="nf-resources"><h4>Hivatkozások és források</h4><div class="news-links nf-links">${links.map(l=>`<a href="${esc(newsSafeUrl(l.url))}" target="_blank" rel="noopener noreferrer"><span class="nf-link-symbol" aria-hidden="true">↗</span><span><b>${esc(l.label||new URL(l.url).hostname)}</b><small>${esc(new URL(l.url).hostname)}</small></span><span class="nf-link-arrow" aria-hidden="true">↗</span></a>`).join('')}</div></section>`:''}${post.map_query?hunorMapCardHtml(post.map_query,{cardClass:'news-map nf-location hunor-map-card'}):''}</article>`;
   }
 
   function newsMediaCard(media){return `<figure class="news-media ${media.kind==='video'?'news-video':''}">${media.url?(media.kind==='image'?`<a href="${esc(media.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(media.url)}" alt="${esc(media.caption||media.name)}" loading="lazy" decoding="async"></a>`:`<video controls playsinline preload="none" src="${esc(media.url)}" aria-label="${esc(media.caption||media.name)}"></video><a class="news-media-open" href="${esc(media.url)}" target="_blank" rel="noopener noreferrer">Videó megnyitása / letöltése ↗</a>`):'<div class="news-media-unavailable">A csatolmány nem tölthető be. Frissítsd a hírfolyamot.</div>'}${media.caption?`<figcaption>${esc(media.caption)}</figcaption>`:''}</figure>`;}
@@ -1801,7 +3028,7 @@
   function newsReleaseDraft(){for(const m of newsDraftMedia)if(m.previewUrl)URL.revokeObjectURL(m.previewUrl);newsDraftMedia=[];newsDraftLinks=[];}
   const originalNewsCloseModal=window.closeModal;
   window.closeModal=function(){if(document.querySelector('#newsEditorForm')){if(newsBusy)return notify('A feltöltés és mentés folyamatban van. Kérjük, várj.');newsReleaseDraft();}originalNewsCloseModal();};
-  window.openNewsEditor=function(id=null){if(!canEditNews())return notify('Hírfolyam-szerkesztő jogosultság szükséges.');if(newsBusy)return;newsReleaseDraft();const post=newsPosts.find(p=>p.id===id)||{id:crypto.randomUUID(),title:'',body:'',category:'other',links:[],media:[],map_query:'',active:true};newsDraftMedia=post.media.map(m=>({...m}));newsDraftLinks=(post.links||[]).map(l=>({...l}));openModal(`<div class="news-editor"><div class="panel-head"><h2>${id?'Hír szerkesztése':'Új hír a csapatnak'}</h2><button type="button" class="secondary" onclick="closeModal()" aria-label="Bezárás">×</button></div><form id="newsEditorForm" onsubmit="saveNewsPost(event)"><label class="news-field">Cím<input name="title" required maxlength="160" value="${esc(post.title)}" placeholder="Pl. Földrengés – friss helyzetjelentés"></label><label class="news-field">Esemény típusa<select name="category">${Object.entries(newsCategories).map(([key,label])=>`<option value="${key}" ${post.category===key?'selected':''}>${label}</option>`).join('')}</select></label><label class="news-field">Szöveges tájékoztató<textarea name="body" rows="8" maxlength="20000" placeholder="Írd le a történteket, a forrást és a csapat számára fontos tudnivalókat…">${esc(post.body)}</textarea></label><section class="news-editor-section"><h3>Képek és videók</h3><p class="news-help">Legfeljebb 12 csatolmány. Kép: JPG, PNG, WebP, GIF, maximum 10 MB. Videó: MP4, WebM, MOV, maximum 50 MB. A MOV lejátszása a böngészőtől függ.</p><label class="secondary news-file-picker">＋ Képek / videók kiválasztása<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mov" onchange="newsAddFiles(this)"></label><div id="newsDraftMedia"></div></section><section class="news-editor-section"><h3>Hivatkozások</h3><div id="newsDraftLinks"></div><button type="button" class="secondary" onclick="newsAddLink()">＋ Hivatkozás</button></section><section class="news-editor-section"><h3>Térkép</h3><label class="news-field">Helynév, cím vagy szélesség, hosszúság<input name="map_query" maxlength="500" value="${esc(post.map_query)}" placeholder="Pl. Budapest vagy 47.4979, 19.0402"></label><button type="button" class="secondary" onclick="newsMapPreview()">Térkép előnézete</button><div id="newsMapPreview"></div><p class="news-help">A térkép a megadott helyet mutatja. Külső eseménytérképhez vagy helyzetjelentéshez a Hivatkozások részt használd.</p></section><div class="news-editor-actions"><button type="submit" class="pill-btn">${id?'Módosítások mentése':'Hír közzététele'}</button>${id?`<button type="button" class="secondary" onclick="newsSetActive('${post.id}',${!post.active})">${post.active?'Elrejtés':'Újra közzéteszem'}</button>`:''}<span id="newsSaveStatus" role="status"></span></div></form></div>`);document.querySelector('#newsEditorForm').newsRecord={id:post.id,version:id?post.version:null,active:post.active};newsRenderDraftMedia();newsRenderDraftLinks();};
+  window.openNewsEditor=function(id=null){if(!canEditNews())return notify('Hírfolyam-szerkesztő jogosultság szükséges.');if(newsBusy)return;newsReleaseDraft();ensureHunorMapAndRichStyles();const post=newsPosts.find(p=>p.id===id)||{id:crypto.randomUUID(),title:'',body:'',category:'other',links:[],media:[],map_query:'',active:true};newsDraftMedia=post.media.map(m=>({...m}));newsDraftLinks=(post.links||[]).map(l=>({...l}));openModal(`<div class="news-editor"><div class="panel-head"><h2>${id?'Hír szerkesztése':'Új hír a csapatnak'}</h2><button type="button" class="secondary" onclick="closeModal()" aria-label="Bezárás">×</button></div><form id="newsEditorForm" onsubmit="saveNewsPost(event)"><label class="news-field">Cím<input name="title" required maxlength="160" value="${esc(post.title)}" placeholder="Pl. Földrengés – friss helyzetjelentés"></label><label class="news-field">Esemény típusa<select name="category">${Object.entries(newsCategories).map(([key,label])=>`<option value="${key}" ${post.category===key?'selected':''}>${label}</option>`).join('')}</select></label><div class="news-field">Szöveges tájékoztató${hunorRichEditorHtml({name:'body',value:post.body,placeholder:'Írd le a történteket, a forrást és a csapat számára fontos tudnivalókat…',maxLength:20000,tall:true})}</div><section class="news-editor-section"><h3>Képek és videók</h3><p class="news-help">Legfeljebb 12 csatolmány. Kép: JPG, PNG, WebP, GIF, maximum 10 MB. Videó: MP4, WebM, MOV, maximum 50 MB. A MOV lejátszása a böngészőtől függ.</p><label class="secondary news-file-picker">＋ Képek / videók kiválasztása<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mov" onchange="newsAddFiles(this)"></label><div id="newsDraftMedia"></div></section><section class="news-editor-section"><h3>Hivatkozások</h3><div id="newsDraftLinks"></div><button type="button" class="secondary" onclick="newsAddLink()">＋ Hivatkozás</button></section><section class="news-editor-section"><h3>Térkép</h3>${hunorMapEditorSectionHtml('map_query',post.map_query||'','Helynév, cím, koordináta vagy Google Térkép link')}</section><div class="news-editor-actions"><button type="submit" class="pill-btn">${id?'Módosítások mentése':'Hír közzététele'}</button>${id?`<button type="button" class="secondary" onclick="newsSetActive('${post.id}',${!post.active})">${post.active?'Elrejtés':'Újra közzéteszem'}</button>`:''}<span id="newsSaveStatus" role="status"></span></div></form></div>`);scheduleHunorWidgetScan();document.querySelector('#newsEditorForm').newsRecord={id:post.id,version:id?post.version:null,active:post.active};newsRenderDraftMedia();newsRenderDraftLinks();};
   function newsReadCaptions(){document.querySelectorAll('[data-news-caption]').forEach(el=>{const m=newsDraftMedia[Number(el.dataset.newsCaption)];if(m)m.caption=el.value;});}
   function newsRenderDraftMedia(){const el=document.querySelector('#newsDraftMedia');if(!el)return;el.innerHTML=newsDraftMedia.length?`<div class="news-draft-grid">${newsDraftMedia.map((m,i)=>`<div class="news-draft-item">${m.previewUrl||m.url?(m.kind==='image'?`<img src="${esc(m.previewUrl||m.url)}" alt="${esc(m.name)}">`:`<video controls preload="metadata" playsinline src="${esc(m.previewUrl||m.url)}"></video>`):'<div class="news-help">A csatolmány előnézete nem érhető el.</div>'}<b>${esc(m.name)}</b><small>${m.file?'Feltöltésre vár · ':''}${(Number(m.size||m.file?.size||0)/1024/1024).toFixed(1)} MB</small><label class="news-field">Képaláírás / videó leírása<input data-news-caption="${i}" maxlength="500" value="${esc(m.caption||'')}"></label><button type="button" class="secondary" onclick="newsRemoveMedia(${i})">Eltávolítás</button></div>`).join('')}</div>`:'<p class="news-help">Még nincs csatolmány.</p>';}
   window.newsAddFiles=function(input){if(newsBusy)return;const files=Array.from(input.files||[]);if(files.length+newsDraftMedia.length>12){input.value='';return notify('Legfeljebb 12 kép vagy videó csatolható.');}for(const file of files){if(!newsMimeTypes.includes(file.type)||file.size<=0||file.size>(file.type.startsWith('image/')?10:50)*1024*1024){input.value='';return notify('Nem támogatott vagy túl nagy fájl. Kép: maximum 10 MB; videó: maximum 50 MB.');}}newsReadCaptions();for(const file of files)newsDraftMedia.push({file,name:file.name.slice(0,160),kind:file.type.startsWith('image/')?'image':'video',mime:file.type,size:file.size,caption:'',previewUrl:URL.createObjectURL(file)});input.value='';newsRenderDraftMedia();};
@@ -1810,10 +3037,10 @@
   function newsRenderDraftLinks(){const el=document.querySelector('#newsDraftLinks');if(el)el.innerHTML=newsDraftLinks.map((l,i)=>`<div class="news-link-row"><label class="news-field">Megnevezés<input data-news-link-label maxlength="160" value="${esc(l.label)}" placeholder="Pl. hivatalos helyzetjelentés"></label><label class="news-field">Webcím<input data-news-link-url type="url" required maxlength="2000" value="${esc(l.url)}" placeholder="https://…"></label><button type="button" class="secondary" onclick="newsRemoveLink(${i})" aria-label="Hivatkozás eltávolítása">×</button></div>`).join('')||'<p class="news-help">Még nincs hivatkozás.</p>';}
   window.newsAddLink=()=>{if(newsBusy)return;newsReadLinks();if(newsDraftLinks.length>=10)return notify('Legfeljebb 10 hivatkozás adható meg.');newsDraftLinks.push({label:'',url:''});newsRenderDraftLinks();};
   window.newsRemoveLink=i=>{if(newsBusy)return;newsReadLinks();newsDraftLinks.splice(i,1);newsRenderDraftLinks();};
-  window.newsMapPreview=()=>{const query=document.querySelector('#newsEditorForm')?.elements.map_query.value.trim(),el=document.querySelector('#newsMapPreview');if(el)el.innerHTML=query?`<iframe title="Térkép előnézete" src="${esc(newsMapUrl(query,true))}" loading="lazy" decoding="async" referrerpolicy="no-referrer-when-downgrade"></iframe>`:'';};
+  window.newsMapPreview=()=>{const btn=document.querySelector('#newsEditorForm [data-hunor-map-locate]');btn?.click();};
   window.saveNewsPost=async function(event){
     event.preventDefault();if(newsBusy||!canEditNews())return;
-    const form=event.target,record=form.newsRecord,actor=user.id,values=new FormData(form);newsReadCaptions();newsReadLinks();
+    const form=event.target,record=form.newsRecord,actor=user.id;hunorRichSyncAll(form);const values=new FormData(form);newsReadCaptions();newsReadLinks();
     const links=newsDraftLinks.map(l=>({label:l.label,url:newsSafeUrl(l.url)}));if(links.some(l=>!l.url))return notify('Adj meg érvényes http vagy https webcímet.');
     const title=String(values.get('title')||'').trim();if(!title)return notify('A hír címe kötelező.');
     const original=newsPosts.find(p=>p.id===record.id),uploaded=[];let saved=false;
@@ -2026,7 +3253,7 @@
   function articleStyles(){if(document.querySelector('#articleStyles'))return;const s=document.createElement('style');s.id='articleStyles';s.textContent=`.journal{--jbg:#101f34;--jline:#344960;--jmuted:#a4b8d1;color:#e7eef8;margin:24px 0}.journal-head{display:flex;justify-content:space-between;align-items:center;gap:18px;border-top:4px solid #d5414d;border-bottom:1px solid var(--jline);padding:22px 0}.journal-head h1{font-size:38px;letter-spacing:-1.5px;margin:6px 0}.journal-head p{color:var(--jmuted);margin:8px 0}.journal-nav{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0;border-bottom:1px solid var(--jline);margin-bottom:24px}.journal-nav button{padding:9px 13px;background:#172c44;border:1px solid #344960;border-radius:6px;color:#bcd0e7}.journal-nav button.active{background:#385c78;color:#fff;border-color:#75b8d7}.journal-search{margin-bottom:22px}.journal-search input{width:100%;padding:13px;border:1px solid #344960;border-radius:8px}.journal-lead{display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:26px;margin-bottom:32px}.journal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.journal-card{background:#14263d;border:1px solid #30455e;border-radius:10px;overflow:hidden;min-width:0}.journal-card .journal-copy{padding:20px}.journal-card h2,.journal-card h3{color:#f1f5fc;line-height:1.2;letter-spacing:-.5px;margin:12px 0}.journal-card h2{font-size:34px}.journal-card h3{font-size:23px}.journal-card p{color:#bdcde1;line-height:1.75;margin:12px 0;font-size:14px}.journal-topic{color:#88cce1;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:800}.journal-meta{color:#9db2cb;font-size:12px;margin:14px 0}.journal-title{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;cursor:pointer}.journal-title:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.journal-cover{display:block;width:100%;border:0;padding:0;background:#203c58;color:#c6e5f0;aspect-ratio:16/9;overflow:hidden;cursor:pointer}.journal-cover img{width:100%;height:100%;object-fit:cover;display:block}.journal-placeholder{display:grid;place-content:center;gap:12px;font-size:15px;height:100%;background:linear-gradient(140deg,#284e69,#152a42)}.journal-placeholder strong{font-size:32px;letter-spacing:5px}.journal-latest{border-top:3px solid #78bad3;padding-top:16px}.journal-latest h2{font-size:18px}.journal-latest a{display:block;color:#dce9f7;line-height:1.5;text-decoration:none;border-bottom:1px solid #30455e;padding:15px 0}.journal-latest small{display:block;color:#8fa8c5;margin-bottom:7px}.journal-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:18px}.journal-empty{padding:35px;background:#14263d;border:1px dashed #415974;border-radius:10px;color:#b5c9de}.modal:has(.article-reader),.modal:has(.article-editor){width:min(1000px,96vw);max-height:90vh;overflow:auto;background:#122138!important}.article-reader{color:#e6eef8}.article-reader header,.article-reading{max-width:760px;margin:0 auto}.article-reader h1{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-1px;margin:18px 0 24px}.article-reader .article-intro{font-size:19px;color:#bfd0e5;line-height:1.7}.article-reading p{font-size:17px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;margin:24px 0}.article-reader figure{margin:26px 0}.article-reader img,.article-reader video{width:100%;max-height:70vh;object-fit:contain;display:block;background:#091426;border-radius:8px}.article-reader figcaption{color:#a4bad2;font-size:13px;padding:10px 2px}.article-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.article-gallery figure{margin:0}.article-editor .field label{font-size:12px}.article-editor .field textarea{min-height:100px;line-height:1.65}.article-editor .field textarea[name=content]{min-height:240px}.article-editor-help{color:#a5bbd2;font-size:13px;line-height:1.6}.article-media-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.article-media-tile{background:#1b304a;border:1px solid #3b5270;border-radius:10px;padding:12px;min-width:0}.article-media-tile img,.article-media-tile video{width:100%;height:120px;object-fit:contain;background:#0a1627}.article-media-tile small{display:block;overflow-wrap:anywhere;margin:9px 0;color:#b4c8df}.article-media-tile input{width:100%;padding:8px;margin:8px 0;border:1px solid #3b5270;border-radius:6px}.article-media-tile .secondary{padding:6px;margin:2px}.article-editor .article-save{position:sticky;bottom:0;background:#122138;border-top:1px solid #344960;padding:14px 0}.article-editor .article-save button{width:auto}.resource-card{background:#14263d!important;border-color:#344960!important;color:#e7eef8}.resource-card p{color:#b9cce1!important}.public-item{background:#14263d!important;border-color:#344960!important}.public-body p{color:#b9cce1!important}@media(max-width:900px){.journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-lead{grid-template-columns:1fr}.journal-card h2{font-size:29px}}@media(max-width:600px){.journal-grid,.article-gallery{grid-template-columns:1fr}.journal-head{align-items:flex-start;flex-direction:column}.journal-head h1{font-size:30px}.article-media-list{grid-template-columns:1fr 1fr}.journal-card h3{font-size:22px}}`;document.head.append(s);}
   function articleMedia(row){const list=(row.public_media||[]).map(x=>({...x}));if(row.file_path&&!list.some(x=>x.path===row.file_path))list.unshift({path:row.file_path,type:row.resource_type==='video'?'video':'image',name:row.file_name||'',caption:''});return list;}
   async function mapArticleResources(rows){const items=rows.map(row=>({...mapResource(row),topic:row.public_topic||'Hírek',content:row.content||'',featured:row.public_featured,createdBy:row.created_by,createdAt:row.created_at,updatedAt:row.updated_at,media:articleMedia(row)}));const paths=[...new Set(items.flatMap(x=>x.media.map(m=>m.path)))];const urls=new Map();if(paths.length){try{for(const [path,url] of await pfSignedUrls(PUBLIC_MEDIA_BUCKET,paths))urls.set(path,url);}catch{}}for(const x of items){x.media=x.media.map(m=>({...m,src:urls.get(m.path)||''}));x.fileUrl=x.media[0]?.src||'';}return items;}
-  function articleCard(x,lead=false){const image=x.media?.find(m=>m.type==='image'&&m.src),hasVideo=x.media?.some(m=>m.type==='video');return `<article class="journal-card"><button class="journal-cover" onclick="openPublicArticle('${x.id}')" aria-label="${esc(x.title)} megnyitása">${image?`<img src="${esc(image.src)}" alt="${esc(image.caption||x.title)}" loading="lazy" decoding="async">`:`<span class="journal-placeholder"><strong>HUNOR</strong><span>${hasVideo?'Videóbeszámoló':esc(x.topic||'Hírek')}</span></span>`}</button><div class="journal-copy"><span class="journal-topic">${esc(x.topic||'Hírek')}</span><${lead?'h2':'h3'}><button class="journal-title" onclick="openPublicArticle('${x.id}')">${esc(x.title)}</button></${lead?'h2':'h3'}><div class="journal-meta">${esc(articleDate(x.createdAt))}${hasVideo?' · Videó':''}${x.media?.length?' · '+x.media.length+' média':''}</div><p>${esc((x.description||x.content||'').slice(0,lead?280:160))}${(x.description||x.content||'').length>(lead?280:160)?'…':''}</p><div class="journal-footer"><button class="secondary" onclick="openPublicArticle('${x.id}')">Elolvasom →</button>${canEditArticle(x)?`<button class="secondary" onclick="openPublicItem('${x.id}')">Szerkesztés</button>`:''}</div></div></article>`;}
+  function articleCard(x,lead=false){const image=x.media?.find(m=>m.type==='image'&&m.src),hasVideo=x.media?.some(m=>m.type==='video'),excerpt=stripHunorRichText(x.description||x.content||'');return `<article class="journal-card"><button class="journal-cover" onclick="openPublicArticle('${x.id}')" aria-label="${esc(x.title)} megnyitása">${image?`<img src="${esc(image.src)}" alt="${esc(image.caption||x.title)}" loading="lazy" decoding="async">`:`<span class="journal-placeholder"><strong>HUNOR</strong><span>${hasVideo?'Videóbeszámoló':esc(x.topic||'Hírek')}</span></span>`}</button><div class="journal-copy"><span class="journal-topic">${esc(x.topic||'Hírek')}</span><${lead?'h2':'h3'}><button class="journal-title" onclick="openPublicArticle('${x.id}')">${esc(x.title)}</button></${lead?'h2':'h3'}><div class="journal-meta">${esc(articleDate(x.createdAt))}${hasVideo?' · Videó':''}${x.media?.length?' · '+x.media.length+' média':''}</div><p>${esc(excerpt.slice(0,lead?280:160))}${excerpt.length>(lead?280:160)?'…':''}</p><div class="journal-footer"><button class="secondary" onclick="openPublicArticle('${x.id}')">Elolvasom →</button>${canEditArticle(x)?`<button class="secondary" onclick="openPublicItem('${x.id}')">Szerkesztés</button>`:''}</div></div></article>`;}
   function publicJournal(){articleStyles();const topics=[...new Set(publicItems.map(x=>x.topic||'Hírek'))].sort((a,b)=>a.localeCompare(b,'hu'));return `<section class="journal"><header class="journal-head"><div><div class="eyebrow">HUNOR · NYILVÁNOS HÍREK</div><h1>Hírek a mentőcsapattól</h1><p>Beszámolók, gyakorlatok és történetek a helyszínről.</p></div>${canUploadPublicContent()?'<button class="pill-btn" onclick="openPublicItem()">＋ Új cikk</button>':''}</header><nav class="journal-nav" aria-label="Cikkek témái"><button data-topic="" class="${!journalTopic?'active':''}" onclick="filterPublicTopic('')">Összes</button>${topics.map(t=>`<button data-topic="${esc(t)}" class="${journalTopic===t?'active':''}" onclick="filterPublicTopic(this.dataset.topic)">${esc(t)}</button>`).join('')}</nav><div class="journal-search"><input type="search" aria-label="Keresés a nyilvános cikkekben" placeholder="Keresés címre, témára vagy szövegre…" value="${esc(journalQuery)}" oninput="filterPublicArticles(this.value)"></div><div id="journalResults">${journalResults()}</div></section>`;}
   function journalResults(){const fold=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu');const words=fold(journalQuery).split(/\s+/).filter(Boolean),rows=publicItems.filter(x=>(!journalTopic||x.topic===journalTopic)&&words.every(w=>fold([x.title,x.description,x.content,x.topic].join(' ')).includes(w))).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));if(!rows.length)return '<div class="journal-empty">Ebben a témában vagy keresésben még nincs cikk.</div>';const lead=rows.find(x=>x.featured)||rows[0],rest=rows.filter(x=>x.id!==lead.id);return `<div class="journal-lead">${articleCard(lead,true)}<aside class="journal-latest"><h2>Legfrissebb hírek</h2>${rows.slice(0,6).map(x=>`<a href="#" data-article="${x.id}" onclick="event.preventDefault();openPublicArticle(this.dataset.article)"><small>${esc(articleDate(x.createdAt))} · ${esc(x.topic)}</small><b>${esc(x.title)}</b></a>`).join('')}${guestEvents.length?`<h2 style="margin-top:28px">Nyilvános programok</h2>${guestEvents.slice(0,4).map(x=>`<a href="#" onclick="event.preventDefault();openEventDetails('${x.id}')"><small>${esc(x.date)} · ${esc(x.place)}</small>${esc(x.title)}</a>`).join('')}`:''}</aside></div>${rest.length?`<div class="journal-grid">${rest.map(x=>articleCard(x)).join('')}</div>`:''}`;}
   window.filterPublicArticles=q=>{journalQuery=q;const el=document.querySelector('#journalResults');if(el)el.innerHTML=journalResults();};
@@ -2035,16 +3262,16 @@
   window.videoLibraryPage=()=>{articleStyles();return `<section class="journal"><header class="journal-head"><h1>Videóbeszámolók</h1>${canUploadPublicContent()?'<button class="pill-btn" onclick="openPublicItem()">＋ Új cikk / videó</button>':''}</header><div class="journal-grid">${publicItems.filter(x=>x.media?.some(m=>m.type==='video')||x.entryType==='Videó').map(x=>articleCard(x)).join('')||'<div class="journal-empty">Még nincs videóbeszámoló.</div>'}</div></section>`;};
   
   function articleReaderMedia(m){return `<figure>${m.src?m.type==='video'?`<video controls preload="metadata" playsinline src="${esc(m.src)}"></video>`:`<a href="${esc(m.src)}" target="_blank" rel="noopener noreferrer"><img src="${esc(m.src)}" alt="${esc(m.caption||m.name||'Cikk képe')}" loading="lazy" decoding="async"></a>`:'<p class="article-editor-help">A média most nem tölthető be. Nyisd meg újra a cikket.</p>'}${m.caption?`<figcaption>${esc(m.caption)}</figcaption>`:''}</figure>`;}
-  window.openPublicArticle=async id=>{articleStyles();const seq=++articleReadSeq;openModal('<div class="article-reader"><div class="modal-head"><h2>Cikk betöltése…</h2><button class="close" onclick="closeModal()">×</button></div></div>');try{const {data,error}=await sb.from('resources').select('*').eq('id',id).eq('visibility','public').single();if(error)throw error;const [x]=await mapArticleResources([data]);if(seq!==articleReadSeq||!document.querySelector('#overlay.show'))return;const paragraphs=(x.content||x.description||'').split(/\n\s*\n/).filter(Boolean);openModal(`<article class="article-reader"><div class="modal-head"><button class="secondary" onclick="closeModal()">← Vissza a hírekhez</button>${canEditArticle(x)?`<button class="secondary" onclick="openPublicItem('${x.id}')">Cikk szerkesztése</button>`:''}<button class="close" onclick="closeModal()" aria-label="Bezárás">×</button></div><header><span class="journal-topic">${esc(x.topic)}</span><h1>${esc(x.title)}</h1><div class="journal-meta">HUNOR · ${esc(articleDate(x.createdAt))}${x.updatedAt&&x.updatedAt!==x.createdAt?' · Módosítva: '+esc(articleDate(x.updatedAt)):''}</div>${x.content&&x.description?`<p class="article-intro">${esc(x.description)}</p>`:''}</header>${x.media?.[0]?articleReaderMedia(x.media[0]):''}<div class="article-reading">${paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}${safeLink(x.url)?`<a class="public-link" href="${esc(safeLink(x.url))}" target="_blank" rel="noopener noreferrer">Kapcsolódó hivatkozás ↗</a>`:''}</div>${x.media.length>1?`<h2 style="margin-top:32px">Képek és videók</h2><div class="article-gallery">${x.media.slice(1).map(articleReaderMedia).join('')}</div>`:''}</article>`);}catch(e){if(seq===articleReadSeq)openModal(`<div class="article-reader"><div class="modal-head"><h2>A cikk nem érhető el</h2><button class="close" onclick="closeModal()">×</button></div><p>${esc(e.message)}</p></div>`);}};
+  window.openPublicArticle=async id=>{articleStyles();ensureHunorMapAndRichStyles();const seq=++articleReadSeq;openModal('<div class="article-reader"><div class="modal-head"><h2>Cikk betöltése…</h2><button class="close" onclick="closeModal()">×</button></div></div>');try{const {data,error}=await sb.from('resources').select('*').eq('id',id).eq('visibility','public').single();if(error)throw error;const [x]=await mapArticleResources([data]);if(seq!==articleReadSeq||!document.querySelector('#overlay.show'))return;const bodyHtml=renderHunorRichHtml(x.content||x.description||'');openModal(`<article class="article-reader"><div class="modal-head"><button class="secondary" onclick="closeModal()">← Vissza a hírekhez</button>${canEditArticle(x)?`<button class="secondary" onclick="openPublicItem('${x.id}')">Cikk szerkesztése</button>`:''}<button class="close" onclick="closeModal()" aria-label="Bezárás">×</button></div><header><span class="journal-topic">${esc(x.topic)}</span><h1>${esc(x.title)}</h1><div class="journal-meta">HUNOR · ${esc(articleDate(x.createdAt))}${x.updatedAt&&x.updatedAt!==x.createdAt?' · Módosítva: '+esc(articleDate(x.updatedAt)):''}</div>${x.content&&x.description?`<div class="article-intro">${renderHunorRichHtml(x.description)}</div>`:''}</header>${x.media?.[0]?articleReaderMedia(x.media[0]):''}<div class="article-reading">${bodyHtml}${safeLink(x.url)?`<a class="public-link" href="${esc(safeLink(x.url))}" target="_blank" rel="noopener noreferrer">Kapcsolódó hivatkozás ↗</a>`:''}</div>${x.media.length>1?`<h2 style="margin-top:32px">Képek és videók</h2><div class="article-gallery">${x.media.slice(1).map(articleReaderMedia).join('')}</div>`:''}</article>`);}catch(e){if(seq===articleReadSeq)openModal(`<div class="article-reader"><div class="modal-head"><h2>A cikk nem érhető el</h2><button class="close" onclick="closeModal()">×</button></div><p>${esc(e.message)}</p></div>`);}};
   function clearArticleDraft(){for(const m of articleMediaDraft)if(m.preview)URL.revokeObjectURL(m.preview);articleMediaDraft=[];articleEdit=null;}
   const articleBaseClose=window.closeModal;window.closeModal=function(){if(articleBusy&&user?.id)return;articleReadSeq++;clearArticleDraft();articleBaseClose();};
-  window.openPublicItem=async id=>{if(!canUploadPublicContent())return notify('Nyilvános cikkhez sajtós, szerkesztői vagy admin jogosultság szükséges.');if(articleBusy)return;articleStyles();clearArticleDraft();const editorActor=user?.id;let x=null;if(id){const r=await sb.from('resources').select('*').eq('id',id).eq('visibility','public').single();if(r.error)return notify('A cikk nem tölthető be.');[x]=await mapArticleResources([r.data]);if(!canEditArticle(x))return notify('Ezt a cikket nem szerkesztheted.');}if(user?.id!==editorActor||!canUploadPublicContent())return;articleEdit=x||{id:crypto.randomUUID()};articleMediaDraft=(x?.media||[]).map(m=>({...m}));openModal(`<div class="article-editor"><div class="modal-head"><h2>${x?'Cikk szerkesztése':'Új nyilvános cikk'}</h2><button class="close" onclick="closeModal()" aria-label="Bezárás">×</button></div><form id="articleForm"><div class="field"><label for="articleTitle">Cím / esemény neve</label><input id="articleTitle" name="title" required maxlength="200" value="${esc(x?.title||'')}"></div><div class="field"><label for="articleTopic">Téma / rovat</label><input id="articleTopic" name="topic" required maxlength="100" list="articleTopics" value="${esc(x?.topic||'Hírek')}"><datalist id="articleTopics">${[...new Set(['Hírek','Bevetések','Gyakorlatok','Képzések','K9','Csapatélet',...publicItems.map(x=>x.topic)])].filter(Boolean).map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div><div class="field"><label for="articleDescription">Rövid leírás / bevezető</label><textarea id="articleDescription" name="description" maxlength="3000">${esc(x?.description||'')}</textarea></div><div class="field"><label for="articleContent">Cikk teljes szövege</label><textarea id="articleContent" name="content" maxlength="100000" placeholder="A bekezdések között hagyj egy üres sort.">${esc(x?.content||'')}</textarea></div><div class="field"><label for="articleUrl">Kapcsolódó hivatkozás (opcionális)</label><input id="articleUrl" name="url" type="url" value="${esc(x?.url||'')}" placeholder="https://…"></div><label class="article-editor-help"><input name="featured" type="checkbox" ${x?.featured?'checked':''}> Kiemelt cikk a híroldal tetején</label><h3>Képek és videók</h3><p class="article-editor-help">Egyszerre több fájl választható. Legfeljebb 30 csatolmány, fájlonként 50 MB. Az első kép lesz a cikk borítója; a sorrend módosítható. A képaláírás a nyilvános cikkben is megjelenik.</p><label class="field" for="articleFiles">Képek / videók hozzáadása<input id="articleFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" onchange="articleAddFiles(this)"></label><div id="articleMediaList" class="article-media-list"></div><div class="article-save"><p id="articleSaveStatus" role="status" aria-live="polite"></p><button class="pill-btn" type="submit">${x?'Módosítások közzététele':'Cikk közzététele'}</button></div></form><p class="article-editor-help">A mentett cikk és csatolmányai a nyilvános oldalon megjelennek.</p></div>`);articleRenderMedia();document.querySelector('#articleForm').onsubmit=savePublicArticle;};
+  window.openPublicItem=async id=>{if(!canUploadPublicContent())return notify('Nyilvános cikkhez sajtós, szerkesztői vagy admin jogosultság szükséges.');if(articleBusy)return;articleStyles();ensureHunorMapAndRichStyles();clearArticleDraft();const editorActor=user?.id;let x=null;if(id){const r=await sb.from('resources').select('*').eq('id',id).eq('visibility','public').single();if(r.error)return notify('A cikk nem tölthető be.');[x]=await mapArticleResources([r.data]);if(!canEditArticle(x))return notify('Ezt a cikket nem szerkesztheted.');}if(user?.id!==editorActor||!canUploadPublicContent())return;articleEdit=x||{id:crypto.randomUUID()};articleMediaDraft=(x?.media||[]).map(m=>({...m}));openModal(`<div class="article-editor"><div class="modal-head"><h2>${x?'Cikk szerkesztése':'Új nyilvános cikk'}</h2><button class="close" onclick="closeModal()" aria-label="Bezárás">×</button></div><form id="articleForm"><div class="field"><label for="articleTitle">Cím / esemény neve</label><input id="articleTitle" name="title" required maxlength="200" value="${esc(x?.title||'')}"></div><div class="field"><label for="articleTopic">Téma / rovat</label><input id="articleTopic" name="topic" required maxlength="100" list="articleTopics" value="${esc(x?.topic||'Hírek')}"><datalist id="articleTopics">${[...new Set(['Hírek','Bevetések','Gyakorlatok','Képzések','K9','Csapatélet',...publicItems.map(x=>x.topic)])].filter(Boolean).map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div><div class="field"><label for="articleDescription">Rövid leírás / bevezető</label>${hunorRichEditorHtml({name:'description',id:'articleDescription',value:x?.description||'',placeholder:'Rövid összefoglaló a cikkről…',maxLength:3000})}</div><div class="field"><label for="articleContent">Cikk teljes szövege</label>${hunorRichEditorHtml({name:'content',id:'articleContent',value:x?.content||'',placeholder:'A cikk teljes szövege…',maxLength:100000,tall:true})}</div><div class="field"><label for="articleUrl">Kapcsolódó hivatkozás (opcionális)</label><input id="articleUrl" name="url" type="url" value="${esc(x?.url||'')}" placeholder="https://…"></div><label class="article-editor-help"><input name="featured" type="checkbox" ${x?.featured?'checked':''}> Kiemelt cikk a híroldal tetején</label><h3>Képek és videók</h3><p class="article-editor-help">Egyszerre több fájl választható. Legfeljebb 30 csatolmány, fájlonként 50 MB. Az első kép lesz a cikk borítója; a sorrend módosítható. A képaláírás a nyilvános cikkben is megjelenik.</p><label class="field" for="articleFiles">Képek / videók hozzáadása<input id="articleFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" onchange="articleAddFiles(this)"></label><div id="articleMediaList" class="article-media-list"></div><div class="article-save"><p id="articleSaveStatus" role="status" aria-live="polite"></p><button class="pill-btn" type="submit">${x?'Módosítások közzététele':'Cikk közzététele'}</button></div></form><p class="article-editor-help">A mentett cikk és csatolmányai a nyilvános oldalon megjelennek.</p></div>`);scheduleHunorWidgetScan();articleRenderMedia();document.querySelector('#articleForm').onsubmit=savePublicArticle;};
   window.articleAddFiles=input=>{if(articleBusy)return;const files=[...input.files];if(articleMediaDraft.length+files.length>30){input.value='';return notify('Legfeljebb 30 csatolmány adható meg.');}if(files.some(f=>!articleTypes.includes(f.type)||f.size>PUBLIC_MEDIA_FILE_LIMIT)){input.value='';return notify('JPEG, PNG, WebP kép vagy MP4, MOV, WebM videó tölthető fel, fájlonként legfeljebb 50 MB.');}for(const file of files)articleMediaDraft.push({file,name:file.name,type:file.type.startsWith('image/')?'image':'video',caption:'',preview:URL.createObjectURL(file)});input.value='';articleRenderMedia();};
   window.articleMoveMedia=(i,d)=>{if(articleBusy)return;const target=i+d;if(target<0||target>=articleMediaDraft.length)return;[articleMediaDraft[i],articleMediaDraft[target]]=[articleMediaDraft[target],articleMediaDraft[i]];articleRenderMedia();};
   window.articleRemoveMedia=i=>{if(articleBusy)return;const [m]=articleMediaDraft.splice(i,1);if(m?.preview)URL.revokeObjectURL(m.preview);articleRenderMedia();};
   window.articleCaption=(i,v)=>{if(!articleBusy&&articleMediaDraft[i])articleMediaDraft[i].caption=v;};
   function articleRenderMedia(){const el=document.querySelector('#articleMediaList');if(!el)return;el.innerHTML=articleMediaDraft.map((m,i)=>`<div class="article-media-tile">${m.preview||m.src?m.type==='image'?`<img src="${esc(m.preview||m.src)}" alt="${esc(m.name)}">`:`<video src="${esc(m.preview||m.src)}" controls preload="metadata"></video>`:'<p>Média előnézet nem érhető el.</p>'}<small>${i+1}. ${esc(m.name||'Csatolmány')}</small><input aria-label="${i+1}. média képaláírása" maxlength="1000" placeholder="Képaláírás / videó leírása" value="${esc(m.caption||'')}" oninput="articleCaption(${i},this.value)"><button type="button" class="secondary" onclick="articleMoveMedia(${i},-1)" ${i===0?'disabled':''}>Előrébb</button><button type="button" class="secondary" onclick="articleMoveMedia(${i},1)" ${i===articleMediaDraft.length-1?'disabled':''}>Hátrébb</button><button type="button" class="secondary" onclick="articleRemoveMedia(${i})">Eltávolítás</button></div>`).join('')||'<p class="article-editor-help">Még nincs csatolt kép vagy videó.</p>';}
-  async function savePublicArticle(event){event.preventDefault();if(articleBusy||!canUploadPublicContent())return;const form=event.currentTarget,f=new FormData(form),value=k=>String(f.get(k)||'').trim(),record=articleEdit,actor=user?.id,media=articleMediaDraft.map(m=>({...m}));if(!value('title')||!value('topic'))return notify('A cím és a téma megadása kötelező.');if(value('url')&&!safeLink(value('url')))return notify('Csak http vagy https hivatkozás használható.');if(!value('description')&&!value('content')&&!media.length&&!value('url'))return notify('Adj meg szöveget, médiát vagy hivatkozást.');const fields=[...form.querySelectorAll('input,textarea,button')],status=document.querySelector('#articleSaveStatus');articleBusy=true;fields.forEach(x=>x.disabled=true);const uploaded=[];try{const savedMedia=[];for(let i=0;i<media.length;i++){const m=media[i];let path=m.path;if(m.file){path=await uploadEducationFile(m.file,pct=>{status.textContent=`Feltöltés: ${i+1}/${media.length} · ${pct}%`;},PUBLIC_MEDIA_BUCKET);uploaded.push(path);}savedMedia.push({path,type:m.type,name:m.name||'',caption:m.caption||''});}status.textContent='Cikk mentése…';if(user?.id!==actor)throw Error('A munkamenet megváltozott. Jelentkezz be újra.');const payload={title:value('title'),public_topic:value('topic'),description:value('description')||null,content:value('content')||null,url:value('url')||null,public_featured:f.has('featured'),public_media:savedMedia,resource_type:'article',visibility:'public',file_path:null,file_name:null};const q=record.createdAt?sb.from('resources').update(payload).eq('id',record.id).eq('updated_at',record.updatedAt):sb.from('resources').insert({...payload,id:record.id,created_by:actor});const {data,error}=await q.select('id').single();if(error)throw error;if(!data)throw Error('A cikk közben megváltozott. Nyisd meg újra.');articleBusy=false;closeModal();await window.setPage('events');notify('A cikket közzétettük.');}catch(e){if(uploaded.length&&user?.id===actor){const check=await sb.from('resources').select('public_media').eq('id',record.id).maybeSingle();if(!check.error){const used=(check.data?.public_media||[]).map(m=>m.path);const unused=uploaded.filter(p=>!used.includes(p));if(unused.length)await sb.storage.from(PUBLIC_MEDIA_BUCKET).remove(unused);}}status.textContent='Nem sikerült menteni: '+(e.code==='PGRST116'?'A cikket közben módosították. Nyisd meg újra, mielőtt szerkeszted.':e.message);articleBusy=false;fields.forEach(x=>x.disabled=false);}}
+  async function savePublicArticle(event){event.preventDefault();if(articleBusy||!canUploadPublicContent())return;const form=event.currentTarget;hunorRichSyncAll(form);const f=new FormData(form),value=k=>String(f.get(k)||'').trim(),record=articleEdit,actor=user?.id,media=articleMediaDraft.map(m=>({...m}));if(!value('title')||!value('topic'))return notify('A cím és a téma megadása kötelező.');if(value('url')&&!safeLink(value('url')))return notify('Csak http vagy https hivatkozás használható.');if(!value('description')&&!value('content')&&!media.length&&!value('url'))return notify('Adj meg szöveget, médiát vagy hivatkozást.');const fields=[...form.querySelectorAll('input,textarea,button')],status=document.querySelector('#articleSaveStatus');articleBusy=true;fields.forEach(x=>x.disabled=true);const uploaded=[];try{const savedMedia=[];for(let i=0;i<media.length;i++){const m=media[i];let path=m.path;if(m.file){path=await uploadEducationFile(m.file,pct=>{status.textContent=`Feltöltés: ${i+1}/${media.length} · ${pct}%`;},PUBLIC_MEDIA_BUCKET);uploaded.push(path);}savedMedia.push({path,type:m.type,name:m.name||'',caption:m.caption||''});}status.textContent='Cikk mentése…';if(user?.id!==actor)throw Error('A munkamenet megváltozott. Jelentkezz be újra.');const payload={title:value('title'),public_topic:value('topic'),description:value('description')||null,content:value('content')||null,url:value('url')||null,public_featured:f.has('featured'),public_media:savedMedia,resource_type:'article',visibility:'public',file_path:null,file_name:null};const q=record.createdAt?sb.from('resources').update(payload).eq('id',record.id).eq('updated_at',record.updatedAt):sb.from('resources').insert({...payload,id:record.id,created_by:actor});const {data,error}=await q.select('id').single();if(error)throw error;if(!data)throw Error('A cikk közben megváltozott. Nyisd meg újra.');articleBusy=false;closeModal();await window.setPage('events');notify('A cikket közzétettük.');}catch(e){if(uploaded.length&&user?.id===actor){const check=await sb.from('resources').select('public_media').eq('id',record.id).maybeSingle();if(!check.error){const used=(check.data?.public_media||[]).map(m=>m.path);const unused=uploaded.filter(p=>!used.includes(p));if(unused.length)await sb.storage.from(PUBLIC_MEDIA_BUCKET).remove(unused);}}status.textContent='Nem sikerült menteni: '+(e.code==='PGRST116'?'A cikket közben módosították. Nyisd meg újra, mielőtt szerkeszted.':e.message);articleBusy=false;fields.forEach(x=>x.disabled=false);}}
 
   let vwPallets=[],vwItems=[],vwHistory=[],vwRack=1,vwSelected=null,vwPicked=null,vwDrag=null,vwBusy=false,vwPoolQuery='',vwRotation=false,vwActor=null;
   const vwPal=id=>vwPallets.find(p=>p.id===id),vwAsset=id=>logistics.assets.find(a=>a.id===id),vwContents=id=>vwItems.filter(i=>i.pallet_id===id),vwOnPallet=id=>vwItems.find(i=>i.asset_id===id);
@@ -3594,7 +4821,7 @@
   setInterval(()=>phSyncSiren(),1000);
 
   // Public articles are equally visible to members; no map embed or duplicate article data.
-  function phNewsPanel(){const rows=publicItems.filter(x=>x.visibility==='public'&&x.entryType==='Cikk').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,3);return `<section class="panel ph-news-panel" aria-label="Nyilvános hírek a csapattagoknak"><header class="panel-head"><div><div class="eyebrow">HUNOR · A NYILVÁNOS OLDAL HÍREI</div><h3>Hírek a mentőcsapattól</h3></div><button class="text-btn" onclick="phOpenNews()">Minden hír →</button></header><div class="ph-news-grid">${rows.length?rows.map(x=>{const image=x.media?.find(m=>m.type==='image'&&m.src);return `<article class="ph-news-card"><button type="button" class="ph-news-link" data-article="${esc(x.id)}" onclick="openPublicArticle(this.dataset.article)">${image?`<img src="${esc(image.src)}" alt="" loading="lazy" decoding="async">`:'<span class="ph-news-placeholder" aria-hidden="true">HUNOR</span>'}<div><small>${esc(x.topic||'Hírek')} · ${esc(x.date||'')}</small><h4>${esc(x.title)}</h4><p>${esc((x.description||x.content||'').slice(0,160))}${(x.description||x.content||'').length>160?'…':''}</p><span>Beszámoló megnyitása →</span></div></button></article>`;}).join(''):'<p class="empty">Hamarosan új nyilvános beszámolókkal jelentkezünk.</p>'}</div></section>`;}
+  function phNewsPanel(){const rows=publicItems.filter(x=>x.visibility==='public'&&x.entryType==='Cikk').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,3);return `<section class="panel ph-news-panel" aria-label="Nyilvános hírek a csapattagoknak"><header class="panel-head"><div><div class="eyebrow">HUNOR · A NYILVÁNOS OLDAL HÍREI</div><h3>Hírek a mentőcsapattól</h3></div><button class="text-btn" onclick="phOpenNews()">Minden hír →</button></header><div class="ph-news-grid">${rows.length?rows.map(x=>{const image=x.media?.find(m=>m.type==='image'&&m.src),excerpt=stripHunorRichText(x.description||x.content||'');return `<article class="ph-news-card"><button type="button" class="ph-news-link" data-article="${esc(x.id)}" onclick="openPublicArticle(this.dataset.article)">${image?`<img src="${esc(image.src)}" alt="" loading="lazy" decoding="async">`:'<span class="ph-news-placeholder" aria-hidden="true">HUNOR</span>'}<div><small>${esc(x.topic||'Hírek')} · ${esc(x.date||'')}</small><h4>${esc(x.title)}</h4><p>${esc(excerpt.slice(0,160))}${excerpt.length>160?'…':''}</p><span>Beszámoló megnyitása →</span></div></button></article>`;}).join(''):'<p class="empty">Hamarosan új nyilvános beszámolókkal jelentkezünk.</p>'}</div></section>`;}
   window.phOpenNews=()=>openModal('<div class="modal-head"><h2>Nyilvános hírek</h2><button class="close" onclick="closeModal()" aria-label="Bezárás">×</button></div>'+publicJournal());
   const phOriginalHome=home;
   home=function(){return phOriginalHome().replace(/<div class="panel map-panel">[\s\S]*?<\/iframe><\/div>/,phNewsPanel());};
