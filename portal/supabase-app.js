@@ -927,6 +927,77 @@
     new MutationObserver(scheduleHunorWidgetScan).observe(document.body, { childList: true, subtree: true });
   }
 
+  /* --- Safe Backspace & Modal Editing Guard ---
+     1. Prevents Backspace (or Alt+Left) from triggering browser History Back / jumping to the main screen
+        whenever a modal editor is open or focus temporarily slipped off an input/editor (e.g. after clicking
+        map controls, toolbar buttons, selects, checkboxes, or dialog whitespace).
+     2. Prevents accidental modal dismissal when mouse-dragging text selection starts inside the modal
+        and mouseup lands on the #overlay backdrop.
+     3. Blocks background hashchange page switches while a form modal is open. */
+  function isEditableKeyTarget(target) {
+    if (!target || target.nodeType !== 1) return false;
+    const editableHost = target.closest?.('[contenteditable="true"], [contenteditable=""], .hrt-editor');
+    if (editableHost) return true;
+    const tag = (target.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA') return !target.disabled && !target.readOnly;
+    if (tag === 'INPUT') {
+      if (target.disabled || target.readOnly) return false;
+      const nonTextTypes = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file', 'image', 'hidden']);
+      return !nonTextTypes.has((target.type || 'text').toLowerCase());
+    }
+    return false;
+  }
+
+  function hasActiveFormModal() {
+    const overlay = document.querySelector('#overlay.show');
+    if (!overlay) return false;
+    return Boolean(overlay.querySelector('form, input, textarea, select, [contenteditable="true"]'));
+  }
+
+  window.addEventListener('keydown', ev => {
+    if (ev.key === 'Backspace') {
+      const target = ev.composedPath ? ev.composedPath()[0] : ev.target;
+      if (!isEditableKeyTarget(target)) {
+        // Focus is NOT inside an active text field/contenteditable (e.g. clicked map, select, checkbox, or modal background):
+        // swallow Backspace so the browser NEVER navigates back to the home/previous screen!
+        ev.preventDefault();
+      }
+      return;
+    }
+    // Also block accidental Alt+ArrowLeft / Meta+BracketLeft browser back shortcut while an editor modal is open
+    if (hasActiveFormModal() && ((ev.altKey && ev.key === 'ArrowLeft') || (ev.metaKey && ev.key === '['))) {
+      ev.preventDefault();
+    }
+  }, true);
+
+  // Prevent accidental backdrop close when dragging to select text inside a modal and releasing outside,
+  // or clicking backdrop by mistake while editing an event/news/article form.
+  let hunorOverlayDownOnBackdrop = false;
+  const overlayEl = document.querySelector('#overlay');
+  if (overlayEl) {
+    overlayEl.addEventListener('pointerdown', ev => {
+      hunorOverlayDownOnBackdrop = (ev.target === overlayEl);
+    }, true);
+    overlayEl.onclick = ev => {
+      if (ev.target.id !== 'overlay' || !hunorOverlayDownOnBackdrop) return;
+      hunorOverlayDownOnBackdrop = false;
+      // Do not close event / news / article editors on an accidental outside backdrop click; use × button
+      if (overlayEl.querySelector('#eventForm, #editEventForm, #newsEditorForm, #articleForm')) return;
+      closeModal();
+    };
+  }
+
+  // Intercept accidental hashchange / popstate navigation while an editor modal is open
+  window.addEventListener('hashchange', ev => {
+    if (hasActiveFormModal() && typeof page === 'string' && page) {
+      const wantedHash = '#' + page;
+      if (location.hash && location.hash !== wantedHash) {
+        ev.stopImmediatePropagation();
+        history.replaceState(null, '', wantedHash);
+      }
+    }
+  }, true);
+
   /* --- WYSIWYG Rich Text Editor & Safe Formatter ([center], [b], [lg], [xl]) --- */
   function renderHunorRichInline(rawText) {
     // 1. Escape all HTML characters first (100% XSS safe)

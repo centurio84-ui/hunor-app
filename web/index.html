@@ -37,6 +37,31 @@
   </style>
 </head>
 <body>
+  <script>
+    // Prevent Backspace outside of an active text input from triggering browser History Back
+    // (e.g. after toggling FilterChips, SwitchListTiles, or dropdowns while editing an event).
+    window.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Backspace') return;
+      var el = (ev.composedPath ? ev.composedPath()[0] : ev.target) || document.activeElement;
+      if (!el || !el.tagName) {
+        ev.preventDefault();
+        return;
+      }
+      var tag = el.tagName.toUpperCase();
+      var isEditable =
+        el.isContentEditable ||
+        (tag === 'TEXTAREA' && !el.disabled && !el.readOnly) ||
+        (tag === 'INPUT' &&
+          !el.disabled &&
+          !el.readOnly &&
+          !/^(button|submit|reset|checkbox|radio|range|color|file|image|hidden)$/i.test(el.type || 'text'));
+      // Let Flutter's hidden text-editing <input>/<textarea> (flt-text-editing) handle Backspace normally,
+      // but prevent browser page back-navigation whenever no text input holds focus.
+      if (!isEditable) {
+        ev.preventDefault();
+      }
+    }, false);
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
