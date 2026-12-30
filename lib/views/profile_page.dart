@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../models/member.dart';
 import '../models/theme_config.dart';
@@ -54,6 +55,12 @@ class ProfilePage extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton(onPressed: s.signOut, child: const Text('Kijelentkezés')),
           const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: _openPrivacyPolicy,
+            style: TextButton.styleFrom(foregroundColor: Colors.white70),
+            icon: const Icon(Icons.privacy_tip_outlined, size: 18, color: HunorColors.gold),
+            label: const Text('Adatkezelési tájékoztató (Privacy Policy)'),
+          ),
           TextButton.icon(
             onPressed: () => _confirmAccountDeletion(context, s),
             style: TextButton.styleFrom(foregroundColor: HunorColors.muted),
@@ -210,6 +217,25 @@ class ProfilePage extends StatelessWidget {
           label: const Text('Kijelentkezés és gyorsítótár ürítése'),
         ),
         const SizedBox(height: 12),
+
+        // Hivatalos Adatkezelési tájékoztató (Google Play User Data Policy)
+        Center(
+          child: TextButton.icon(
+            onPressed: _openPrivacyPolicy,
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white70,
+            ),
+            icon: const Icon(
+              Icons.privacy_tip_outlined,
+              size: 18,
+              color: HunorColors.gold,
+            ),
+            label: const Text(
+              'Adatkezelési tájékoztató (Privacy Policy)',
+              style: TextStyle(fontSize: 13, decoration: TextDecoration.underline),
+            ),
+          ),
+        ),
 
         // Fióktörlési kérelem (Google Play Account Deletion Policy követelmény)
         Center(
@@ -368,6 +394,11 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
+
+  static Future<void> _openPrivacyPolicy() async {
+    final uri = Uri.parse(AppConfig.privacyPolicyUrl);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
 
   static Future<void> _confirmAccountDeletion(BuildContext context, AppStore s) async {
     await showDialog(

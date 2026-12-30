@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adatkezelési tájékoztató / Privacy Policy – MADtech Rescue Platform (hu.madtech.rescue)</title>
+  <meta name="description" content="Official Privacy Policy and Account Deletion Policy for MADtech Rescue Platform (hu.madtech.rescue), developed and operated by Moldován András.">
+  <meta name="robots" content="index,follow">
+  <link rel="icon" type="image/svg+xml" href="/hunor-app-icon.svg">
+  <style>
+    :root {
+      --bg: #0b1427;
+      --surface: #13233d;
+      --surface-alt: #182c4b;
+      --border: #2c4365;
+      --text: #e8effa;
+      --muted: #a6b9d3;
+      --accent: #f0c852;
+      --link: #7dc6f3;
+      --danger-bg: rgba(217, 68, 54, 0.14);
+      --danger-border: rgba(239, 108, 95, 0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: radial-gradient(ellipse at top right, #162b4d 0%, transparent 55%), var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .lang-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lang-nav a {
+      display: inline-block;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .lang-nav a:hover {
+      background: var(--surface-alt);
+      border-color: var(--link);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 26px;
+      box-shadow: 0 12px 34px rgba(2, 8, 20, 0.35);
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: clamp(24px, 3.5vw, 32px);
+      line-height: 1.22;
+      margin: 0 0 12px;
+      color: #ffffff;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 26px 0 10px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(166, 185, 211, 0.18);
+      padding-bottom: 6px;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 18px 0 8px;
+      color: #dbeafe;
+    }
+    p { margin: 0 0 12px; color: var(--text); }
+    ul, ol { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--link); }
+    code {
+      background: rgba(11, 20, 39, 0.65);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      color: #bae6fd;
+    }
+    .id-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 16px 0 8px;
+      background: rgba(11, 20, 39, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .id-grid div small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .id-grid div strong {
+      font-size: 14px;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+    .deletion-box {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 28px;
+    }
+    @media (max-width: 640px) {
+      .card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-badge">🛡️ MADtech Rescue Platform · Privacy Policy</div>
+      <nav class="lang-nav" aria-label="Nyelvválasztó / Language switch">
+        <a href="#hu">🇭🇺 Magyar változat</a>
+        <a href="#en">🇬🇧 English Version</a>
+        <a href="#account-deletion">🗑️ Fióktörlés / Account Deletion</a>
+        <a href="https://hun01usar.hu/">← Vissza a portálra</a>
+      </nav>
+    </header>
+
+    <!-- ======================== MAGYAR VÁLTOZAT ======================== -->
+    <article class="card" id="hu" lang="hu">
+      <div class="eyebrow">HIVATALOS ADATKEZELÉSI TÁJÉKOZTATÓ · GDPR ÉS GOOGLE PLAY USER DATA POLICY</div>
+      <h1>Adatkezelési tájékoztató – MADtech Rescue Platform</h1>
+      <p>Hatályba lépés és utolsó frissítés dátuma: <strong>2026. december 30.</strong></p>
+      <p>Jelen adatkezelési tájékoztató a Google Play Áruházban közzétett <strong>MADtech Rescue Platform</strong> (más néven <em>MAD Tech Rescue Platform</em>, csomagazonosító: <code>hu.madtech.rescue</code>) mobilalkalmazásra, valamint a hozzá kapcsolódó <strong>https://hun01usar.hu</strong> webes mentésirányítási és csapatportálra vonatkozik, amelyet <strong>Moldován András</strong> fejleszt és üzemeltet.</p>
+
+      <div class="id-grid" aria-label="Alkalmazás és fejlesztő azonosító adatai">
+        <div>
+          <small>Alkalmazás neve (Google Play)</small>
+          <strong>MADtech Rescue Platform</strong>
+        </div>
+        <div>
+          <small>Csomagazonosító (Package ID)</small>
+          <strong><code>hu.madtech.rescue</code></strong>
+        </div>
+        <div>
+          <small>Fejlesztő és adatkezelő (Developer / Entity)</small>
+          <strong>Moldován András</strong>
+        </div>
+        <div>
+          <small>Adatvédelmi kapcsolat (Contact Email)</small>
+          <strong><a href="mailto:centurio84@gmail.com">centurio84@gmail.com</a></strong>
+        </div>
+      </div>
+
+      <h2>1. Az alkalmazás célja</h2>
+      <p>A <strong>MADtech Rescue Platform</strong> (<code>hu.madtech.rescue</code>) kutató-mentő (USAR) csapattagok és szervezők számára készült belső koordinációs, riaszthatósági, naptár-, tudástár-, gyakorlattervező, EXCON-értékelő és lakossági felkészültségi kvízplatform. Az alkalmazás nyilvános információi vendégmódban regisztráció nélkül is megtekinthetők.</p>
+
+      <h2>2. Kezelt adatok köre és az adatgyűjtés célja</h2>
+      <ul>
+        <li><strong>Fiók- és hitelesítési adatok:</strong> név, e-mail-cím, titkosított jelszó / munkamenet-azonosító token – a regisztrált csapattagok bejelentkeztetéséhez és jogosultságkezeléséhez.</li>
+        <li><strong>Szervezeti profil- és riaszthatósági adatok:</strong> telefonszám, szolgálati hely, megye, szervezeti beosztás, szakmai képességek, riaszthatósági állapot (riasztható / nem riasztható), eseményjelentkezések és EXCON értékelések – a mentőcsapat műveleti szervezéséhez.</li>
+        <li><strong>Felhasználó által feltöltött tartalmak (opcionális):</strong> profilkép, belső csapat-chat üzenetek, fórumhozzászólások, oktatási vagy hírfolyam-csatolmányok (képek, PDF dokumentumok, videók) – kizárólag akkor, ha a felhasználó maga választ ki és tölt fel fájlt.</li>
+        <li><strong>Eszköz- és push-értesítési adatok:</strong> Firebase Cloud Messaging (FCM) push regisztrációs token és platformtípus (Android / iOS / Web) – kizárólag a riasztási események és fontos szervezeti értesítések kézbesítéséhez.</li>
+        <li><strong>Lakossági rendezvénykvíz adatok (opcionális):</strong> a kvízt kitöltő látogató által megadott név/becenév, elért pontszám és kitöltési idő a rendezvényi ranglistához.</li>
+      </ul>
+      <p><strong>Mit NEM gyűjt az alkalmazás:</strong> A <em>MADtech Rescue Platform</em> nem gyűjt háttérbeli GPS-helyzetkövetést, nem kér hozzáférést a telefon névjegyzékéhez, SMS-eihez vagy hívásnaplójához, nem tartalmaz harmadik féltől származó reklám-SDK-t, és nem végez marketing célú profilalkotást.</p>
+
+      <h2>3. Engedélyek (Android Permissions) felhasználása</h2>
+      <ul>
+        <li><code>INTERNET</code>: biztonságos (HTTPS/TLS) kommunikáció a háttérszerverrel.</li>
+        <li><code>POST_NOTIFICATIONS</code>, <code>VIBRATE</code>, <code>WAKE_LOCK</code>, <code>USE_FULL_SCREEN_INTENT</code>: sürgős mentési riasztások és csapatüzenetek megjelenítése és hangjelzése a felhasználó engedélyével.</li>
+      </ul>
+
+      <h2>4. Adatfeldolgozók, adattovábbítás és adatbiztonság</h2>
+      <p>Személyes adatokat <strong>soha nem adunk el és nem továbbítunk hirdetőknek</strong>. Az alkalmazás működéséhez kizárólag az alábbi, iparági titkosítással védett technikai szolgáltatókat vesszük igénybe:</p>
+      <ul>
+        <li><strong>Supabase (Supabase Inc.):</strong> titkosított felhőalapú adatbázis, hitelesítés és fájltárolás (HTTPS / TLS átvitel közbeni titkosítás és nyugalmi adattitkosítás, szerepkör-alapú hozzáférés-védelem – RLS).</li>
+        <li><strong>Google Firebase Cloud Messaging (Google LLC):</strong> push értesítések technikai kézbesítése Android és iOS készülékekre.</li>
+        <li><strong>Netlify (Netlify Inc.):</strong> a <code>hun01usar.hu</code> webes felület HTTPS kiszolgálása.</li>
+      </ul>
+      <p>A mobilkészüléken a munkamenet-adatokat operációs rendszer szintű titkosított tároló (<code>flutter_secure_storage</code> / Android Keystore) védi.</p>
+
+      <h2 id="account-deletion">5. Adatmegőrzés, fióktörlés és személyes adatok törlése</h2>
+      <div class="deletion-box">
+        <strong>Fiók és személyes adatok törlésének menete (Account &amp; Data Deletion):</strong>
+        <ol>
+          <li><strong>Közvetlenül az alkalmazáson belül:</strong> Lépj be a <em>MADtech Rescue Platform</em> alkalmazásba → nyisd meg a <strong>Profil</strong> menüpontot → koppints a <strong>„Fiók és adatok törlésének kérelmezése”</strong> gombra, majd erősítsd meg a törlést.</li>
+          <li><strong>Weben / e-mailben (az alkalmazás telepítése nélkül is):</strong> Küldj egy rövid törlési kérelmet a regisztrált e-mail-címedről a <a href="mailto:centurio84@gmail.com?subject=MADtech%20Rescue%20Platform%20-%20Fioktorlesi%20kerelem"><strong>centurio84@gmail.com</strong></a> címre (tárgy: <em>„MADtech Rescue Platform – Fióktörlési kérelem”</em>).</li>
+        </ol>
+        <p style="margin-bottom:0">A törlési kérelem beérkezését követően a felhasználói fiókot, profiladatokat, elérhetőségeket és push-tokeneket legfeljebb <strong>30 napon belül véglegesen töröljük</strong> aktív adatbázisunkból (kivéve, ha jogszabály vagy kötelező biztonsági auditnapló ettől eltérő megőrzést ír elő).</p>
+      </div>
+
+      <h2>6. Felhasználói jogok és kapcsolat</h2>
+      <p>Az érintettek jogosultak tájékoztatást kérni személyes adataik kezeléséről, kérhetik azok helyesbítését, törlését, az adatkezelés korlátozását vagy adathordozhatóságot a fejlesztő és adatkezelő alábbi elérhetőségén:</p>
+      <p><strong>Fejlesztő / Adatkezelő:</strong> Moldován András<br>
+      <strong>E-mail:</strong> <a href="mailto:centurio84@gmail.com">centurio84@gmail.com</a><br>
+      <strong>Weboldal:</strong> <a href="https://hun01usar.hu/privacy">https://hun01usar.hu/privacy</a></p>
+    </article>
+
+    <!-- ======================== ENGLISH VERSION ======================== -->
+    <article class="card" id="en" lang="en">
+      <div class="eyebrow">OFFICIAL PRIVACY POLICY · GOOGLE PLAY STORE LISTING COMPLIANCE</div>
+      <h1>Privacy Policy – MADtech Rescue Platform</h1>
+      <p>Effective Date &amp; Last Updated: <strong>December 30, 2026</strong></p>
+      <p>This Privacy Policy governs the mobile application <strong>MADtech Rescue Platform</strong> (also displayed as <em>MAD Tech Rescue Platform</em>, Android Package ID: <code>hu.madtech.rescue</code>) published on Google Play, as well as the connected web portal at <strong>https://hun01usar.hu</strong>, developed, published, and operated by <strong>Moldován András</strong> ("Developer", "we", "us").</p>
+
+      <div class="id-grid" aria-label="Application and Developer Identification">
+        <div>
+          <small>App Name on Google Play</small>
+          <strong>MADtech Rescue Platform</strong>
+        </div>
+        <div>
+          <small>Android Package Name</small>
+          <strong><code>hu.madtech.rescue</code></strong>
+        </div>
+        <div>
+          <small>Developer &amp; Data Controller</small>
+          <strong>Moldován András</strong>
+        </div>
+        <div>
+          <small>Developer Contact Email</small>
+          <strong><a href="mailto:centurio84@gmail.com">centurio84@gmail.com</a></strong>
+        </div>
+      </div>
+
+      <h2>1. Purpose of the Application</h2>
+      <p><strong>MADtech Rescue Platform</strong> (<code>hu.madtech.rescue</code>) is an urban search and rescue (USAR) team coordination, alert readiness, event calendar, training knowledge base, exercise planning, and public emergency-preparedness quiz application. Public schedules and educational quizzes can also be accessed in Guest Mode without creating an account.</p>
+
+      <h2>2. Data We Access, Collect, and Use</h2>
+      <p>We only collect data strictly necessary to provide the core functionality of <strong>MADtech Rescue Platform</strong>:</p>
+      <ul>
+        <li><strong>Account &amp; Authentication Data:</strong> Full name, email address, and encrypted authentication credentials/session tokens used to sign in authorized rescue team members and manage role-based permissions.</li>
+        <li><strong>Team Profile &amp; Readiness Data:</strong> Phone number, duty station/workplace, county, team role/position, rescue qualifications/skills, alert readiness status (available / unavailable), event RSVPs, and exercise evaluation records.</li>
+        <li><strong>User-Provided Content (Optional):</strong> Profile photo, internal team chat messages, forum posts, and explicitly selected media/document uploads for training or news posts.</li>
+        <li><strong>Device &amp; Push Notification Identifiers:</strong> Firebase Cloud Messaging (FCM) registration token and device platform type, used solely to deliver emergency dispatch alerts and team notifications.</li>
+        <li><strong>Public Event Quiz Entries (Optional):</strong> Display name/nickname, quiz score, and completion time voluntarily submitted by participants in public preparedness quizzes.</li>
+      </ul>
+      <p><strong>Data We Do NOT Collect:</strong> <em>MADtech Rescue Platform</em> does <strong>not</strong> collect background GPS location tracking, does <strong>not</strong> access your device contacts, call logs, or SMS, contains <strong>no third-party advertising or tracking SDKs</strong>, and never sells user data.</p>
+
+      <h2>3. How We Share and Protect User Data</h2>
+      <p>We <strong>do not sell, rent, or share personal data with third parties for marketing or advertising purposes</strong>. Data is processed exclusively through secure infrastructure providers acting as data processors:</p>
+      <ul>
+        <li><strong>Supabase Inc.:</strong> Cloud database, user authentication, and encrypted object storage protected by Row-Level Security (RLS).</li>
+        <li><strong>Google Firebase Cloud Messaging (Google LLC):</strong> Push notification delivery for alerts and team messages.</li>
+        <li><strong>Netlify Inc.:</strong> HTTPS hosting for the companion web portal (<code>hun01usar.hu</code>).</li>
+      </ul>
+      <p>All data transmitted between the mobile app and our servers is encrypted in transit using <strong>HTTPS / TLS</strong>, and local session credentials on the device are stored in encrypted storage (<code>flutter_secure_storage</code> / Android Keystore).</p>
+
+      <h2>4. Data Retention &amp; Account / Data Deletion Policy</h2>
+      <div class="deletion-box">
+        <strong>How Users Can Request Account and Data Deletion:</strong>
+        <ol>
+          <li><strong>In-App Deletion Request:</strong> Open <strong>MADtech Rescue Platform</strong> → go to the <strong>Profile (Profil)</strong> tab → tap <strong>"Fiók és adatok törlésének kérelmezése" (Request Account &amp; Data Deletion)</strong> and confirm.</li>
+          <li><strong>Web / Email Deletion Request (without opening the app):</strong> Send an email from your registered email address to <a href="mailto:centurio84@gmail.com?subject=MADtech%20Rescue%20Platform%20-%20Account%20Deletion%20Request"><strong>centurio84@gmail.com</strong></a> with the subject <em>"MADtech Rescue Platform – Account Deletion Request"</em>.</li>
+        </ol>
+        <p style="margin-bottom:0">Upon receiving an in-app or email request, <strong>Moldován András</strong> permanently deletes the user's account, profile information, contact details, and push notification tokens within <strong>30 days</strong>, except where limited retention is strictly required by law or security audit obligations.</p>
+      </div>
+
+      <h2>5. Children's Privacy &amp; Policy Updates</h2>
+      <p>The authenticated team workspace of <strong>MADtech Rescue Platform</strong> is intended for adult emergency response personnel and authorized volunteers (18+). We do not knowingly collect personal information from children under 13. Any updates to this Privacy Policy will be published on this page (<code>https://hun01usar.hu/privacy</code>) with an updated revision date.</p>
+
+      <h2>6. Contact the Developer</h2>
+      <p>If you have any questions or requests regarding this Privacy Policy or your personal data in <strong>MADtech Rescue Platform</strong> (<code>hu.madtech.rescue</code>), please contact:</p>
+      <p><strong>Developer &amp; Data Controller:</strong> Moldován András<br>
+      <strong>Email:</strong> <a href="mailto:centurio84@gmail.com">centurio84@gmail.com</a><br>
+      <strong>Privacy Policy URL:</strong> <a href="https://hun01usar.hu/privacy">https://hun01usar.hu/privacy</a></p>
+    </article>
+
+    <footer>
+      © 2026 Moldován András · MADtech Rescue Platform (<code>hu.madtech.rescue</code>) · <a href="https://hun01usar.hu/">hun01usar.hu</a>
+    </footer>
+  </div>
+</body>
+</html>

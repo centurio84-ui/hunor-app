@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../services/app_store.dart';
 import '../theme/hunor_theme.dart';
@@ -266,11 +267,39 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
+
+                  // Hivatalos Adatkezelési tájékoztató link (Google Play User Data Policy)
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () async {
+                        final uri = Uri.parse(AppConfig.privacyPolicyUrl);
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.privacy_tip_outlined,
+                        size: 16,
+                        color: HunorColors.gold,
+                      ),
+                      label: const Text(
+                        'Adatkezelési tájékoztató (Privacy Policy)',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
 
                   // Verziószám nyomon követéshez
                   Text(
-                    AppConfig.displayVersion,
+                    'MADtech Rescue Platform · ${AppConfig.displayVersion}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: HunorColors.muted.withOpacity(0.55),

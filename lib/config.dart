@@ -1,7 +1,8 @@
 class AppConfig {
-  static const String version = '1.0.16';
-  static const String buildNumber = '10017';
+  static const String version = '1.0.17';
+  static const String buildNumber = '10018';
   static const String displayVersion = 'v$version ($buildNumber)';
+  static const String privacyPolicyUrl = 'https://hun01usar.hu/privacy';
 }
 
 class SupabaseConfig {

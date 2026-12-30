@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../config.dart';
 import '../features/event_quiz/device_hash_helper.dart';
 import '../features/event_quiz/event_quiz_admin_screen.dart';
 import '../features/event_quiz/event_quiz_models.dart';
@@ -490,6 +492,21 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onTap: () {
                 Navigator.pop(context);
                 setState(() => index = 8);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined, color: HunorColors.gold),
+              title: const Text('Adatkezelési tájékoztató'),
+              subtitle: const Text(
+                'Privacy Policy (hun01usar.hu/privacy)',
+                style: TextStyle(fontSize: 11, color: HunorColors.muted),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                await launchUrl(
+                  Uri.parse(AppConfig.privacyPolicyUrl),
+                  mode: LaunchMode.externalApplication,
+                );
               },
             ),
           ],

@@ -198,6 +198,30 @@ force = true
 
   [redirects.headers]
 
+[[headers]]
+for = "/privacy/*"
+
+  [headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+[[redirects]]
+from = "/privacy"
+to = "/privacy/index.html"
+status = 200
+force = true
+
+[[redirects]]
+from = "/privacy-policy"
+to = "/privacy/index.html"
+status = 200
+force = true
+
+[[redirects]]
+from = "/adatvedelem"
+to = "/privacy/index.html"
+status = 200
+force = true
+
 [[redirects]]
 from = "/*"
 to = "/index.html"
